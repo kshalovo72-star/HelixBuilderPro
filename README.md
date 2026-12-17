@@ -1,10 +1,5 @@
-# HelixBuilderPro
+# Молния — Android
 
-Android application for Helix 4990 MHz 12-turn antenna.
+Android-приложение FPV-клуба «Молния», собранное как WebView APK. Внутри сохранены разделы сайта и добавлен переход в AlpineQuest по координатам.
 
-Planned modules:
-- Assembly Wizard
-- Helix calculator
-- 3D viewer
-- STL/3MF preparation
-- Interactive instructions
+Сборка: GitHub Actions → Build Molniya APK. Готовый файл находится в артефакте `Molniya-debug-apk`.
