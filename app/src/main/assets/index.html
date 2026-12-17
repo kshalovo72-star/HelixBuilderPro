@@ -66,8 +66,13 @@ const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅',
 let data=get('zhuk',{}),cur=null,accs=get('zhukAccs',{});
 $('hint').textContent=Object.keys(accs).length?'Введите свой логин и пароль.':'Первый вход: придумайте свой логин и пароль — так добавится новый пилот.';
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).join('.');
-const toDataURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
-async function photoUrl(f){try{const assets=await window.claude?.use?.('assets');if(assets){const up=await assets.upload(f);return up.url}}catch{}return await toDataURL(f)}
+const DB_NAME='molniya-media',DB_STORE='files';
+const mediaDB=new Promise((resolve,reject)=>{const q=indexedDB.open(DB_NAME,1);q.onupgradeneeded=()=>q.result.createObjectStore(DB_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+async function saveMedia(file){const db=await mediaDB;const id='media-'+Date.now()+'-'+Math.random().toString(36).slice(2);await new Promise((ok,no)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(file,id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});return 'idb:'+id}
+async function loadMedia(id){const db=await mediaDB;return await new Promise((ok,no)=>{const q=db.transaction(DB_STORE).objectStore(DB_STORE).get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function mediaUrl(ref){if(!ref)return '';if(!ref.startsWith('idb:'))return ref;const blob=await loadMedia(ref.slice(4));return blob?URL.createObjectURL(blob):''}
+async function photoUrl(f){return await saveMedia(f)}
+try{navigator.storage?.persist?.()}catch{}
 function saveErr(){
   let n=$('saveerr');
   if(!n){n=document.createElement('div');n.id='saveerr';n.style.cssText='position:fixed;bottom:10px;left:10px;right:10px;background:#5a1c1c;color:#fff;padding:8px;border-radius:8px;text-align:center;z-index:9';document.body.append(n)}
@@ -113,14 +118,17 @@ if(q&&!isF){l=l.filter((x,orig)=>{const t=typeof x==='object'?(x.text||''):Strin
 const orig=data[cur]||[];const realIdx=i=>orig.indexOf(l[i]);
 if(isS){const fl=data['Вылеты']||[];const byB={},byS={};fl.forEach(x=>{byB[x.b]=(byB[x.b]||0)+1;byS[x.s]=(byS[x.s]||0)+1});const rows=[`Всего вылетов: ${fl.length}`,...Object.entries(byB).map(([k,v])=>`${k}: ${v}`),...Object.entries(byS).map(([k,v])=>`${k}: ${v}`)];$('stats').replaceChildren();const ul=document.createElement('ul');rows.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});$('stats').append(ul);if(!fl.length)$('stats').textContent='Пока нет вылетов для статистики.'}
 $('list').replaceChildren(...l.map((x,i)=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
-if(isF){const t=document.createElement('span');t.textContent=`${x.b} · ${x.d} · ${x.p}${x.l?' · '+x.l:''} · ${x.s}${x.n?' · '+x.n:''}`;s.style.cssText='display:flex;flex-direction:column;flex:1';s.append(t);if(x.v){const v=document.createElement('video');v.src=x.v;v.controls=true;v.style.cssText='display:block;max-width:100%;margin-top:6px;border-radius:6px';s.append(v)}}
-else if(x&&typeof x==='object'&&x.photo){const img=document.createElement('img');img.src=x.photo;img.alt='';img.style.cssText='max-width:72px;max-height:72px;border-radius:6px;margin-right:8px';s.style.cssText='display:flex;align-items:center';s.append(img,document.createTextNode(x.text||''))}
+if(isF){const t=document.createElement('span');t.textContent=`${x.b} · ${x.d} · ${x.p}${x.l?' · '+x.l:''} · ${x.s}${x.n?' · '+x.n:''}`;s.style.cssText='display:flex;flex-direction:column;flex:1';s.append(t);if(x.v){const v=document.createElement('video');v.controls=true;v.preload='metadata';v.style.cssText='display:block;max-width:100%;margin-top:6px;border-radius:6px';mediaUrl(x.v).then(u=>{if(u)v.src=u});s.append(v)}}
+else if(x&&typeof x==='object'&&x.photo){const img=document.createElement('img');img.alt='';img.style.cssText='max-width:72px;max-height:72px;border-radius:6px;margin-right:8px';mediaUrl(x.photo).then(u=>{if(u)img.src=u});s.style.cssText='display:flex;align-items:center';s.append(img,document.createTextNode(x.text||''))}
 else{s.textContent=typeof x==='object'?x.text:x;if(!isF){const eb=document.createElement('button');eb.textContent='Изм.';eb.style.marginRight='4px';eb.onclick=()=>{const ri=realIdx(i);const cv=typeof orig[ri]==='object'?orig[ri].text:orig[ri];const inp=document.createElement('input');inp.value=cv;inp.style.flex='1';const sv=document.createElement('button');sv.textContent='Сохр.';sv.onclick=()=>{const nv=inp.value;if(!nv.trim())return;if(typeof orig[ri]==='object')orig[ri].text=nv;else orig[ri]=nv;saveData();draw()};li.replaceChildren(inp,sv)};li.insertBefore(eb,b)}}
 b.textContent='Удалить';b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.c='';b.textContent='Удалить'},2500);return}const ri=realIdx(i);if(ri>-1)orig.splice(ri,1);saveData();draw()};li.append(s,b);if(cur==='Нужды по оборудованию')li.classList.add('note');return li}));
 if(!l.length&&!isS)$('list').textContent='Пока пусто. Добавьте первую запись.'}
 $('flight').onsubmit=async e=>{e.preventDefault();const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,s:$('fs').value,n:$('fn').value};
 const vf=$('fv').files[0];
-if(vf&&vf.size>32*1024*1024){$('fvs').textContent='Файл больше 32 МБ — это максимум, который допускает хранилище страницы. Сжмите видео или загрузите без него.';(data[cur]??=[]).push(entry);$('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';saveData();draw();return}
+if(vf){$('fvs').textContent='Сохраняю видео в память приложения...';
+try{entry.v=await saveMedia(vf);$('fvs').textContent='Видео сохранено на телефоне.'}
+catch(err){$('fvs').textContent='Не удалось сохранить видео: проверьте свободное место на телефоне.';return}}
+(data[cur]??=[]).push(entry);$('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';saveData();draw();return}
 if(vf){$('fvs').textContent='Загружаю видео...';
 try{const assets=await window.claude?.use?.('assets');
 if(!assets)throw 0;
