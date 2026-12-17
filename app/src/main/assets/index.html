@@ -46,7 +46,7 @@ ul{padding:0}
 <div id="clock" style="text-align:center;font-size:2.4rem;font-variant-numeric:tabular-nums"></div>
 <div id="date" style="text-align:center"></div>
 </header>
-<div id="gate"><p id="hint"></p><form id="login"><input id="u" placeholder="Логин" required><input id="p" type="password" placeholder="Пароль" required><button>Войти</button></form><p id="err" role="alert"></p></div>
+<div id="gate"><p id="hint"></p><form id="login"><input id="u" placeholder="Логин" required><input id="p" type="password" placeholder="Пароль" required><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="rememberDevice" type="checkbox" checked style="width:auto"> Запомнить это устройство — входить автоматически</label><button>Войти</button></form><p id="err" role="alert"></p></div>
 <div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><span id="pilot"></span> <button id="exportBtn" type="button">Экспорт ⬇</button> <button id="logoutBtn" type="button">Выйти</button></div><nav id="nav"></nav><div id="page" hidden><button id="back">Назад к разделам</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
 <div id="timer" hidden style="text-align:center;margin-bottom:6px"><div id="tdisp" style="font-size:2.4rem;font-variant-numeric:tabular-nums">00:00</div><button id="tstart">Старт</button> <button id="tpause">Пауза</button> <button id="treset">Сброс</button></div>
 <form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
@@ -98,7 +98,7 @@ $('login').onsubmit=async e=>{e.preventDefault();const u=$('u').value,p=$('p').v
 if(accs[u]===undefined){if(Object.keys(accs).length>=10){$('err').textContent='Уже 10 пилотов — лимит аккаунтов достигнут. Обратитесь к существующему пилоту.';return}accs[u]=h;set('zhukAccs',accs)}
 else if(accs[u]!==h){$('err').textContent='Неверный логин или пароль.';return}
 $('pilot').textContent=`Пилот: ${u}`;
-localStorage.setItem('zhukRemember',u);
+if($('rememberDevice').checked)localStorage.setItem('zhukRemember',u);else localStorage.removeItem('zhukRemember');
 $('gate').hidden=true;$('app').hidden=false;draw();checkBackup()};
 function enterApp(u){$('pilot').textContent=`Пилот: ${u}`;$('gate').hidden=true;$('app').hidden=false;draw();checkBackup()}
 const remembered=localStorage.getItem('zhukRemember');
