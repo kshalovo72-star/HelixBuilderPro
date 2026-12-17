@@ -82,8 +82,8 @@ a{color:#63dfff}
 <div id="clock" style="text-align:center;font-size:2.4rem;font-variant-numeric:tabular-nums"></div>
 <div id="date" style="text-align:center"></div>
 </header>
-<div id="gate"><p id="hint"></p><form id="login"><input id="u" placeholder="Логин" required><input id="p" type="password" placeholder="Пароль" required><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="rememberDevice" type="checkbox" checked style="width:auto"> Запомнить это устройство — входить автоматически</label><button>Войти</button></form><p id="err" role="alert"></p></div>
-<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><span id="pilot"></span> <button id="exportBtn" type="button">Экспорт ⬇</button> <button id="logoutBtn" type="button">Выйти</button></div><nav id="nav"></nav><div id="page" hidden><button id="back">Назад к разделам</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
+
+<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><span id="pilot">Режим без пароля</span> <button id="exportBtn" type="button">Экспорт ⬇</button></div><nav id="nav"></nav><div id="page" hidden><button id="back">Назад к разделам</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
 <div id="timer" hidden style="text-align:center;margin-bottom:6px"><div id="tdisp" style="font-size:2.4rem;font-variant-numeric:tabular-nums">00:00</div><button id="tstart">Старт</button> <button id="tpause">Пауза</button> <button id="treset">Сброс</button></div>
 <form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
 <span id="fsort" hidden><button type="button" id="sortDate">По дате</button> <button type="button" id="sortBoard">По борту</button></span>
@@ -99,9 +99,8 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал']
 const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔'};
-let data=get('zhuk',{}),cur=null,accs=get('zhukAccs',{});
-$('hint').textContent=Object.keys(accs).length?'Введите свой логин и пароль.':'Первый вход: придумайте свой логин и пароль — так добавится новый пилот.';
-const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).join('.');
+let data=get('zhuk',{}),cur=null;
+
 const DB_NAME='molniya-media',DB_STORE='files';
 const mediaDB=new Promise((resolve,reject)=>{const q=indexedDB.open(DB_NAME,1);q.onupgradeneeded=()=>q.result.createObjectStore(DB_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
 async function saveMedia(file){const db=await mediaDB;const id='media-'+Date.now()+'-'+Math.random().toString(36).slice(2);await new Promise((ok,no)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(file,id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});return 'idb:'+id}
@@ -130,17 +129,8 @@ function checkBackup(){
   n.append(t,btn);$('toolbar').after(n);
 }
 
-$('login').onsubmit=async e=>{e.preventDefault();const u=$('u').value,p=$('p').value,h=await hash(p);
-if(accs[u]===undefined){if(Object.keys(accs).length>=10){$('err').textContent='Уже 10 пилотов — лимит аккаунтов достигнут. Обратитесь к существующему пилоту.';return}accs[u]=h;set('zhukAccs',accs)}
-else if(accs[u]!==h){$('err').textContent='Неверный логин или пароль.';return}
-$('pilot').textContent=`Пилот: ${u}`;
-if($('rememberDevice').checked)localStorage.setItem('zhukRemember',u);else localStorage.removeItem('zhukRemember');
-$('gate').hidden=true;$('app').hidden=false;draw();checkBackup()};
-function enterApp(u){$('pilot').textContent=`Пилот: ${u}`;$('gate').hidden=true;$('app').hidden=false;draw();checkBackup()}
-const remembered=localStorage.getItem('zhukRemember');
-if(remembered&&accs[remembered]!==undefined)enterApp(remembered);
+$('app').hidden=false;draw();checkBackup();
 $('exportBtn').onclick=async()=>{localStorage.setItem('zhukLastExport',Date.now());const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const dl=await window.claude?.use?.('downloads').catch(()=>null);if(dl){dl.save({filename:'molniya-data.json',data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='molniya-data.json';a.click()};
-$('logoutBtn').onclick=()=>{localStorage.removeItem('zhukRemember');$('app').hidden=true;$('gate').hidden=false;$('u').value='';$('p').value=''};
 function draw(){
 $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
 $('nav').hidden=!!cur;$('page').hidden=!cur;
