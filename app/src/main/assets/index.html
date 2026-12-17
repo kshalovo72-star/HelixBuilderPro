@@ -86,7 +86,8 @@ a{color:var(--hi)}
 #stats,#weather,#mapPanel{padding:14px!important}
 #back{margin-bottom:12px}
 @media(max-width:360px){#nav{grid-template-columns:1fr}#nav button{min-height:76px}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body><main>
 <header id="topbar">
 <div id="snow"></div>
 <h1>Молния</h1>
@@ -117,7 +118,42 @@ a{color:var(--hi)}
  <p style="font-size:.86rem;color:var(--muted,#9aa8b8);line-height:1.5;margin-bottom:0">Модель стандартной атмосферы (коэффициент эффективного радиуса Земли k = 4/3): D ≈ 4,12 × (√h₁ + √h₂), где высоты — в метрах, дальность — в километрах. Геометрический горизонт без рефракции рассчитывается с коэффициентом 3,57. Реальная связь может быть значительно хуже из-за рельефа, препятствий, помех, частоты и характеристик антенн. Это не расчёт безопасной дальности полёта.</p>
 </div>
 </div></div>
+
+<div id="rfLab" hidden style="padding:14px;background:var(--card);border:1px solid var(--acc);border-radius:14px">
+ <p style="color:var(--hi);font-weight:700">RF LAB · ВИДЕО И УПРАВЛЕНИЕ</p>
+ <p>Точка А — наземная станция, точка Б — место назначения. Координаты вводятся в десятичных градусах.</p>
+ <b>Маршрут</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <label>А: широта<input id="rfALat" type="number" step="any" value="55.7558" style="width:100%;box-sizing:border-box"></label><label>А: долгота<input id="rfALon" type="number" step="any" value="37.6173" style="width:100%;box-sizing:border-box"></label>
+ <label>Б: широта<input id="rfBLat" type="number" step="any" value="55.8000" style="width:100%;box-sizing:border-box"></label><label>Б: долгота<input id="rfBLon" type="number" step="any" value="37.7000" style="width:100%;box-sizing:border-box"></label></div>
+ <hr><b>1. Видеоканал</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <label>Приёмник / модель<input id="rfVideoModel" value="Аналоговый 5.8 GHz" style="width:100%;box-sizing:border-box"></label>
+ <label>Частота, МГц<input id="rfVideoFreq" type="number" value="5800" style="width:100%;box-sizing:border-box"></label>
+ <label>Мощность VTX, мВт<input id="rfVideoPower" type="number" value="800" min="1" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна самолёта, dBi<input id="rfVideoTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна приёмника, dBi<input id="rfVideoRxGain" type="number" step=".1" value="8" style="width:100%;box-sizing:border-box"></label>
+ <label>Чувствительность RX, dBm<input id="rfVideoSens" type="number" value="-90" style="width:100%;box-sizing:border-box"></label>
+ </div>
+ <hr><b>2. Радиоуправление</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <label>Система / приёмник<input id="rfControlModel" value="ELRS / указать свой" style="width:100%;box-sizing:border-box"></label>
+ <label>Частота, МГц<input id="rfControlFreq" type="number" value="2400" style="width:100%;box-sizing:border-box"></label>
+ <label>Мощность передатчика, мВт<input id="rfControlPower" type="number" value="100" min="1" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна передатчика, dBi<input id="rfControlTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна приёмника, dBi<input id="rfControlRxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Чувствительность RX, dBm<input id="rfControlSens" type="number" value="-105" style="width:100%;box-sizing:border-box"></label>
+ </div>
+ <hr><b>3. Высоты и потери</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <label>Высота самолёта над землёй, м<input id="rfAltitude" type="number" min="1" value="120" style="width:100%;box-sizing:border-box"></label>
+ <label>Высота наземной антенны, м<input id="rfGround" type="number" min="0" value="5" style="width:100%;box-sizing:border-box"></label>
+ <label>Потери видеолинии, dB<input id="rfVideoLoss" type="number" min="0" step=".5" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Потери управления, dB<input id="rfControlLoss" type="number" min="0" step=".5" value="1" style="width:100%;box-sizing:border-box"></label>
+ <label>Требуемый запас, dB<input id="rfMargin" type="number" min="0" value="10" style="width:100%;box-sizing:border-box"></label></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" id="rfCalc">Рассчитать маршрут</button><button type="button" id="rfPlay">▶ Полёт</button><button type="button" id="rfStop">Стоп</button></div>
+ <div id="rfMap" style="height:340px;min-height:280px;border-radius:12px;overflow:hidden;background:#182536"></div>
+ <div id="rfStatus" aria-live="polite" style="margin-top:10px;padding:12px;border:1px solid var(--hi);border-radius:10px;line-height:1.55">Введи координаты и параметры оборудования.</div>
+ <p style="font-size:.84rem;color:var(--muted,#9aa8b8);line-height:1.5">Цвет маршрута: зелёный — запас выше заданного; жёлтый — запас ниже требуемого; красный — сигнал ниже чувствительности приёмника. Это упрощённый расчёт свободного пространства: пока без рельефа, зданий, помех, поляризации и диаграмм антенн. Указанная высота самолёта считается постоянной над местностью по всему маршруту. Расчёт не гарантирует связь и не определяет безопасную дальность полёта. Проверяй местные нормы частот и EIRP.</p>
+</div>
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 // Показываем интерфейс сразу: ошибка одного модуля не должна оставлять пустой экран.
@@ -127,8 +163,8 @@ window.addEventListener('unhandledrejection',e=>{let n=$('appError');if(!n){n=do
 for(let i=0;i<42;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=9+Math.random()*12+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','Радиогоризонт']
-const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔','Радиогоризонт':'📡'};
+const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','Радиогоризонт','RF LAB']
+const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔','Радиогоризонт':'📡','RF LAB':'📶'};
 let data=get('zhuk',{}),cur=null,taskDetailIndex=null;
 const themeNames={classic:'Классика',tech:'Технологии',aurora:'Аврора'};
 function applyTheme(name){if(!themeNames[name])name='tech';document.documentElement.dataset.theme=name;const picker=$('themeSelect');if(picker)picker.value=name;try{localStorage.setItem('molniyaTheme',name)}catch{}}
@@ -184,6 +220,31 @@ $('rhGround').addEventListener('input',calcRadioHorizon);
 $('rhReset').onclick=()=>{$('rhAircraft').value=100;$('rhGround').value=2;calcRadioHorizon()};
 calcRadioHorizon();
 
+
+let rfMap=null,rfPlane=null,rfSegments=[],rfTimer=null,rfPoints=[],rfStep=0;
+function rfVal(id){return Number($(id).value)}
+function rfInit(){if(rfMap||!window.L)return;rfMap=L.map('rfMap').setView([55.75,37.62],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(rfMap);setTimeout(()=>rfMap.invalidateSize(),200)}
+function rfDist(a,b){const r=6371,q=x=>x*Math.PI/180,dl=q(b.lat-a.lat),dn=q(b.lon-a.lon),z=Math.sin(dl/2)**2+Math.cos(q(a.lat))*Math.cos(q(b.lat))*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(z))}
+function rfPos(a,b,t){return [a.lat+(b.lat-a.lat)*t,a.lon+(b.lon-a.lon)*t]}
+function rfCalc(){
+ const a={lat:rfVal('rfALat'),lon:rfVal('rfALon')},b={lat:rfVal('rfBLat'),lon:rfVal('rfBLon')};
+ if(![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)||Math.abs(a.lat)>90||Math.abs(b.lat)>90||Math.abs(a.lon)>180||Math.abs(b.lon)>180){$('rfStatus').textContent='Координаты неверны: широта −90…90°, долгота −180…180°.';return}
+ const fields=['rfVideoFreq','rfVideoPower','rfVideoTxGain','rfVideoRxGain','rfVideoSens','rfControlFreq','rfControlPower','rfControlTxGain','rfControlRxGain','rfControlSens','rfAltitude','rfGround','rfVideoLoss','rfControlLoss','rfMargin'];
+ if(fields.some(id=>!Number.isFinite(rfVal(id)))||['rfVideoFreq','rfVideoPower','rfControlFreq','rfControlPower','rfAltitude'].some(id=>rfVal(id)<=0)||['rfGround','rfVideoLoss','rfControlLoss','rfMargin'].some(id=>rfVal(id)<0)){$('rfStatus').textContent='Проверь частоты, мощности, высоты и потери.';return}
+ if(!window.L){$('rfStatus').textContent='Карта не загрузилась. Нужен интернет для картографической подложки.';return}
+ rfInit();const d=rfDist(a,b),alt=rfVal('rfAltitude'),ground=rfVal('rfGround'),margin=rfVal('rfMargin'),n=100;rfSegments.forEach(x=>rfMap.removeLayer(x));rfSegments=[];if(rfPlane)rfMap.removeLayer(rfPlane);
+ const links=[{name:'Видео',f:rfVal('rfVideoFreq'),p:rfVal('rfVideoPower'),tg:rfVal('rfVideoTxGain'),rg:rfVal('rfVideoRxGain'),sens:rfVal('rfVideoSens'),loss:rfVal('rfVideoLoss')},{name:'Управление',f:rfVal('rfControlFreq'),p:rfVal('rfControlPower'),tg:rfVal('rfControlTxGain'),rg:rfVal('rfControlRxGain'),sens:rfVal('rfControlSens'),loss:rfVal('rfControlLoss')}];
+ rfPoints=[];const rows=links.map(()=>[]);
+ for(let i=0;i<=n;i++){const t=i/n,pt=rfPos(a,b,t),km=d*t;rfPoints.push(pt);links.forEach((l,j)=>{const fs=km>0?32.44+20*Math.log10(l.f)+20*Math.log10(km):0,rx=10*Math.log10(l.p)+l.tg+l.rg-l.loss-fs;rows[j].push({rx,m:rx-l.sens,km})})}
+ rows.forEach((row,j)=>{for(let i=0;i<n;i++){const m=(row[i].m+row[i+1].m)/2,col=m<0?'#ef4444':m<margin?'#f0b429':j===0?'#28c76f':'#38a5ff';rfSegments.push(L.polyline([rfPoints[i],rfPoints[i+1]],{color:col,weight:j===0?7:3,opacity:j===0?.92:.95,dashArray:j===0?null:'7 7'}).addTo(rfMap))}});
+ L.marker([a.lat,a.lon]).addTo(rfMap).bindPopup('Точка А · наземная станция');L.marker([b.lat,b.lon]).addTo(rfMap).bindPopup('Точка Б · цель');rfPlane=L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:'<div style="font-size:27px;text-shadow:0 1px 4px #000">🛩️</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(rfMap);rfMap.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[24,24]});setTimeout(()=>rfMap.invalidateSize(),100);
+ const summary=rows.map((row,j)=>{const l=links[j],min=row.reduce((x,y)=>x.m<y.m?x:y),eirp=10*Math.log10(l.p)+l.tg;return '<b>'+l.name+' ('+(j===0?$('rfVideoModel').value:$('rfControlModel').value)+')</b>: минимум '+min.m.toFixed(1)+' dB на '+min.km.toFixed(2)+' км от А; EIRP '+eirp.toFixed(1)+' dBm. '+(min.m<0?'<span style="color:#ef4444">Сигнал ниже заданной чувствительности</span>':min.m<margin?'<span style="color:#f0b429">Запас ниже требуемого</span>':'<span style="color:#28c76f">Запас выдерживается в модели</span>')}).join('<br>');
+ const horizon=4.12*(Math.sqrt(alt)+Math.sqrt(ground));$('rfStatus').innerHTML='Длина маршрута: <b>'+d.toFixed(2)+' км</b><br>Наземная антенна: <b>'+ground+' м</b> над землёй · самолёт: <b>'+alt+' м</b> над землёй.<br>Теоретический радиогоризонт: <b>'+horizon.toFixed(1)+' км</b><br>'+summary+'<br><small>На карте сплошная линия — видео, пунктир — управление. Если линии накладываются, ориентируйся также по показателям ниже.</small>';
+}
+$('rfCalc').onclick=rfCalc;
+$('rfPlay').onclick=()=>{if(!rfPoints.length)rfCalc();if(!rfPoints.length||!rfPlane)return;clearInterval(rfTimer);rfStep=0;rfTimer=setInterval(()=>{if(rfStep>=rfPoints.length-1){clearInterval(rfTimer);return}rfPlane.setLatLng(rfPoints[rfStep++])},90)};
+$('rfStop').onclick=()=>clearInterval(rfTimer);
+
 function draw(){
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
@@ -191,7 +252,7 @@ $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button
 $('nav').hidden=!!cur;$('newYearBanner').hidden=!!cur;$('page').hidden=!cur;
 if(cur){$('page').classList.remove('anim');void $('page').offsetWidth;$('page').classList.add('anim')}else{$('nav').classList.remove('anim');void $('nav').offsetWidth;$('nav').classList.add('anim')}
 $('h').textContent=`${icons[cur]||''} ${cur}`;
-const isF=cur==='Вылеты',isW=cur==='Погода',isM=cur==='Карта (AlpineQuest)',isS=cur==='Статистика',isJ=cur==='Журнал',isRH=cur==='Радиогоризонт';$('add').hidden=isF||isW||isM||isS||isRH;$('flight').hidden=!isF;$('weather').hidden=!isW;$('mapPanel').hidden=!isM;$('radioHorizon').hidden=!isRH;$('stats').hidden=!isS;$('list').hidden=isW||isM||isS||isRH;$('timer').hidden=!isF;const isN=cur==='Нужды по оборудованию';$('tphoto').hidden=!(isJ||isN);$('search').hidden=isF||isW||isM||isS||isRH;$('fsort').hidden=!isF;
+const isF=cur==='Вылеты',isW=cur==='Погода',isM=cur==='Карта (AlpineQuest)',isS=cur==='Статистика',isJ=cur==='Журнал',isRH=cur==='Радиогоризонт',isRF=cur==='RF LAB';$('add').hidden=isF||isW||isM||isS||isRH||isRF;$('flight').hidden=!isF;$('weather').hidden=!isW;$('mapPanel').hidden=!isM;$('radioHorizon').hidden=!isRH;$('rfLab').hidden=!isRF;$('stats').hidden=!isS;$('list').hidden=isW||isM||isS||isRH||isRF;$('timer').hidden=!isF;const isN=cur==='Нужды по оборудованию';$('tphoto').hidden=!(isJ||isN);$('search').hidden=isF||isW||isM||isS||isRH||isRF;$('fsort').hidden=!isF;
 let l=(data[cur]||[]).slice();
 if(isF){if(flightSort==='date')l.sort((a,b)=>(a.d||'').localeCompare(b.d||''));else if(flightSort==='board')l.sort((a,b)=>(a.b||'').localeCompare(b.b||''))}
 const q=($('search').value||'').toLowerCase();
