@@ -253,7 +253,7 @@ async function rfGetBuildings(a,b){
  const j=await r.json();
  return (j.elements||[]).filter(x=>x.type==='way'&&x.geometry?.length>=4).map(x=>({
   id:x.id,poly:x.geometry.map(p=>({lat:p.lat,lon:p.lon})),
-  height:rfHeight(x.tags?.height)||rfHeight(x.tags?.['building:levels'])*3||10,
+  height:(x.tags?.height?rfHeight(x.tags.height):(x.tags?.['building:levels']?rfHeight(x.tags['building:levels'])*3:10)),
   name:x.tags?.name||x.tags?.building||'Здание'
  }));
 }
