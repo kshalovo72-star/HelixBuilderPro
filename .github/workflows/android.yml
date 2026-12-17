@@ -38,3 +38,5 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after Molniya startup fix
+
+# Rebuild after JavaScript startup syntax fix
