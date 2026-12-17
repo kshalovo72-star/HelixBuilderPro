@@ -148,9 +148,11 @@ a{color:var(--hi)}
  <label>Потери управления, dB<input id="rfControlLoss" type="number" min="0" step=".5" value="1" style="width:100%;box-sizing:border-box"></label>
  <label>Требуемый запас, dB<input id="rfMargin" type="number" min="0" value="10" style="width:100%;box-sizing:border-box"></label></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" id="rfCalc">Рассчитать маршрут</button><button type="button" id="rfPlay">▶ Полёт</button><button type="button" id="rfStop">Стоп</button></div>
- <div id="rfMap" style="height:340px;min-height:280px;border-radius:12px;overflow:hidden;background:#182536"></div>
+ <div id="rfMap" style="height:380px;min-height:320px;border-radius:12px;overflow:hidden;background:#182536"></div>
+ <div id="rfTerrain" style="margin-top:10px;padding:10px;border:1px solid var(--acc);border-radius:10px;font-size:.9rem">Рельеф и здания ещё не загружены. Нажми «Рассчитать маршрут».</div>
+ <div id="rfProfile" style="margin-top:8px;overflow:hidden"></div>
  <div id="rfStatus" aria-live="polite" style="margin-top:10px;padding:12px;border:1px solid var(--hi);border-radius:10px;line-height:1.55">Введи координаты и параметры оборудования.</div>
- <p style="font-size:.84rem;color:var(--muted,#9aa8b8);line-height:1.5">Цвет маршрута: зелёный — запас выше заданного; жёлтый — запас ниже требуемого; красный — сигнал ниже чувствительности приёмника. Это упрощённый расчёт свободного пространства: пока без рельефа, зданий, помех, поляризации и диаграмм антенн. Указанная высота самолёта считается постоянной над местностью по всему маршруту. Расчёт не гарантирует связь и не определяет безопасную дальность полёта. Проверяй местные нормы частот и EIRP.</p>
+ <p style="font-size:.84rem;color:var(--muted,#9aa8b8);line-height:1.5">Карта использует OpenStreetMap; доступны обычная и спутниковая подложки. Профиль рельефа загружается из цифровой модели высот (EU-DEM в Европе, SRTM в других регионах), здания — из OpenStreetMap. Прогноз учитывает обнаруженные препятствия и 60% первой зоны Френеля. Полнота зависит от покрытия и качества исходных данных: подземные/внутренние помещения, растительность, временные объекты, точная высота зданий и реальные диаграммы антенн могут отсутствовать. Высота самолёта задана над землёй, а не над уровнем моря. Это оценка радиовидимости, не гарантия связи и не расчёт безопасного полёта; соблюдай местные ограничения частот и EIRP.</p>
 </div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -221,28 +223,90 @@ $('rhReset').onclick=()=>{$('rhAircraft').value=100;$('rhGround').value=2;calcRa
 calcRadioHorizon();
 
 
-let rfMap=null,rfPlane=null,rfSegments=[],rfTimer=null,rfPoints=[],rfStep=0;
+
+let rfMap=null,rfPlane=null,rfSegments=[],rfTimer=null,rfPoints=[],rfStep=0,rfBuildings=null,rfBaseLayers=null,rfLastRows=null;
 function rfVal(id){return Number($(id).value)}
-function rfInit(){if(rfMap||!window.L)return;rfMap=L.map('rfMap').setView([55.75,37.62],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(rfMap);setTimeout(()=>rfMap.invalidateSize(),200)}
+function rfInit(){
+ if(rfMap||!window.L)return;
+ rfMap=L.map('rfMap').setView([55.75,37.62],10);
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
+ osm.addTo(rfMap);rfBaseLayers={'Улицы · OpenStreetMap':osm,'Спутник · Esri':sat};
+ L.control.layers(rfBaseLayers,{}, {collapsed:true}).addTo(rfMap);
+ setTimeout(()=>rfMap.invalidateSize(),250);
+}
 function rfDist(a,b){const r=6371,q=x=>x*Math.PI/180,dl=q(b.lat-a.lat),dn=q(b.lon-a.lon),z=Math.sin(dl/2)**2+Math.cos(q(a.lat))*Math.cos(q(b.lat))*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(z))}
-function rfPos(a,b,t){return [a.lat+(b.lat-a.lat)*t,a.lon+(b.lon-a.lon)*t]}
-function rfCalc(){
+function rfPos(a,b,t){return {lat:a.lat+(b.lat-a.lat)*t,lon:a.lon+(b.lon-a.lon)*t}}
+function rfHeight(h){if(!Number.isFinite(h))return 10;const m=String(h).match(/[0-9]+(?:[.,][0-9]+)?/);return m?Number(m[0].replace(',','.')):10}
+function rfInside(pt,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a.lat>pt.lat)!==(b.lat>pt.lat))&&(pt.lon<(b.lon-a.lon)*(pt.lat-a.lat)/(b.lat-a.lat)+a.lon))inside=!inside}return inside}
+async function rfGetElevations(points){
+ const locations=points.map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join('|');
+ const ask=async dataset=>{const u='https://api.opentopodata.org/v1/'+dataset+'?locations='+encodeURIComponent(locations);const r=await fetch(u);if(!r.ok)throw new Error('Сервис высот ответил '+r.status);const j=await r.json();if(j.status!=='OK'||!Array.isArray(j.results))throw new Error('Нет данных высот');return j.results.map(x=>x.elevation)};
+ try{return {values:await ask('eudem25m'),dataset:'EU-DEM 25 м'}}
+ catch(eu){return {values:await ask('srtm30m'),dataset:'SRTM 30 м (резерв)'}}
+}
+async function rfGetBuildings(a,b){
+ const pad=0.0018,s=Math.min(a.lat,b.lat)-pad,n=Math.max(a.lat,b.lat)+pad,w=Math.min(a.lon,b.lon)-pad,e=Math.max(a.lon,b.lon)+pad;
+ const q='[out:json][timeout:25];way["building"]('+s+','+w+','+n+','+e+');out geom;';
+ const url='https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q);
+ const r=await fetch(url);if(!r.ok)throw new Error('OpenStreetMap buildings HTTP '+r.status);
+ const j=await r.json();
+ return (j.elements||[]).filter(x=>x.type==='way'&&x.geometry?.length>=4).map(x=>({
+  id:x.id,poly:x.geometry.map(p=>({lat:p.lat,lon:p.lon})),
+  height:rfHeight(x.tags?.height)||rfHeight(x.tags?.['building:levels'])*3||10,
+  name:x.tags?.name||x.tags?.building||'Здание'
+ }));
+}
+function rfDrawProfile(points,elev){
+ const box=$('rfProfile');if(!elev?.length||elev.some(x=>!Number.isFinite(x))){box.textContent='Профиль высот недоступен.';return}
+ const W=600,H=130,p=12,min=Math.min(...elev),max=Math.max(...elev),span=Math.max(2,max-min);
+ const coords=elev.map((v,i)=>(p+i*(W-2*p)/(elev.length-1))+','+(H-p-(v-min)*(H-2*p)/span)).join(' ');
+ box.innerHTML='<div style="font-size:.82rem;margin-bottom:4px">Профиль рельефа · высота над уровнем моря</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--card);border-radius:8px"><polyline points="'+coords+'" fill="none" stroke="#38a5ff" stroke-width="3"/><text x="12" y="13" fill="currentColor" font-size="10">'+max.toFixed(0)+' м</text><text x="12" y="'+(H-3)+'" fill="currentColor" font-size="10">'+min.toFixed(0)+' м</text></svg>';
+}
+async function rfCalc(){
  const a={lat:rfVal('rfALat'),lon:rfVal('rfALon')},b={lat:rfVal('rfBLat'),lon:rfVal('rfBLon')};
  if(![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)||Math.abs(a.lat)>90||Math.abs(b.lat)>90||Math.abs(a.lon)>180||Math.abs(b.lon)>180){$('rfStatus').textContent='Координаты неверны: широта −90…90°, долгота −180…180°.';return}
  const fields=['rfVideoFreq','rfVideoPower','rfVideoTxGain','rfVideoRxGain','rfVideoSens','rfControlFreq','rfControlPower','rfControlTxGain','rfControlRxGain','rfControlSens','rfAltitude','rfGround','rfVideoLoss','rfControlLoss','rfMargin'];
  if(fields.some(id=>!Number.isFinite(rfVal(id)))||['rfVideoFreq','rfVideoPower','rfControlFreq','rfControlPower','rfAltitude'].some(id=>rfVal(id)<=0)||['rfGround','rfVideoLoss','rfControlLoss','rfMargin'].some(id=>rfVal(id)<0)){$('rfStatus').textContent='Проверь частоты, мощности, высоты и потери.';return}
- if(!window.L){$('rfStatus').textContent='Карта не загрузилась. Нужен интернет для картографической подложки.';return}
- rfInit();const d=rfDist(a,b),alt=rfVal('rfAltitude'),ground=rfVal('rfGround'),margin=rfVal('rfMargin'),n=100;rfSegments.forEach(x=>rfMap.removeLayer(x));rfSegments=[];if(rfPlane)rfMap.removeLayer(rfPlane);
+ if(!window.L){$('rfStatus').textContent='Карта не загрузилась. Нужен интернет.';return}
+ rfInit();clearInterval(rfTimer);$('rfTerrain').textContent='Загружаю цифровую модель высот и здания из OpenStreetMap…';
+ const d=rfDist(a,b),n=60,points=Array.from({length:n+1},(_,i)=>rfPos(a,b,i/n));
+ if(d>30){$('rfTerrain').textContent='Маршрут длиннее 30 км: подробный анализ препятствий ограничен. Укажи более короткий участок для профиля рельефа и зданий.';return}
+ let elevResult,buildings=[],terrainError='',buildingError='';
+ try{elevResult=await rfGetElevations(points)}catch(e){terrainError=e.message}
+ if(d<=20){try{buildings=await rfGetBuildings(a,b)}catch(e){buildingError=e.message}}
+ else buildingError='Для маршрутов свыше 20 км здания не запрашиваются, чтобы не перегружать общедоступный сервер.';
+ rfSegments.forEach(x=>rfMap.removeLayer(x));rfSegments=[];if(rfPlane)rfMap.removeLayer(rfPlane);if(rfBuildings)rfMap.removeLayer(rfBuildings);
+ if(buildings.length){rfBuildings=L.geoJSON({type:'FeatureCollection',features:buildings.map(x=>({type:'Feature',id:x.id,properties:{name:x.name,height:x.height},geometry:{type:'Polygon',coordinates:[[...x.poly.map(p=>[p.lon,p.lat]),[x.poly[0].lon,x.poly[0].lat]]]}}))},{style:{color:'#ff9f43',weight:1,fillColor:'#ff9f43',fillOpacity:.22},onEachFeature:(f,l)=>l.bindPopup((f.properties.name||'Здание')+' · оценочная высота '+f.properties.height+' м')}).addTo(rfMap)}
+ const heights=elevResult?.values||Array(n+1).fill(null),groundA=Number.isFinite(heights[0])?heights[0]:0,groundB=Number.isFinite(heights[n])?heights[n]:0;
+ const alt=rfVal('rfAltitude'),ground=rfVal('rfGround'),margin=rfVal('rfMargin');
  const links=[{name:'Видео',f:rfVal('rfVideoFreq'),p:rfVal('rfVideoPower'),tg:rfVal('rfVideoTxGain'),rg:rfVal('rfVideoRxGain'),sens:rfVal('rfVideoSens'),loss:rfVal('rfVideoLoss')},{name:'Управление',f:rfVal('rfControlFreq'),p:rfVal('rfControlPower'),tg:rfVal('rfControlTxGain'),rg:rfVal('rfControlRxGain'),sens:rfVal('rfControlSens'),loss:rfVal('rfControlLoss')}];
- rfPoints=[];const rows=links.map(()=>[]);
- for(let i=0;i<=n;i++){const t=i/n,pt=rfPos(a,b,t),km=d*t;rfPoints.push(pt);links.forEach((l,j)=>{const fs=km>0?32.44+20*Math.log10(l.f)+20*Math.log10(km):0,rx=10*Math.log10(l.p)+l.tg+l.rg-l.loss-fs;rows[j].push({rx,m:rx-l.sens,km})})}
+ rfPoints=points.map(p=>[p.lat,p.lon]);const rows=links.map(()=>[]);
+ links.forEach((l,j)=>{
+  for(let i=0;i<=n;i++){
+   const t=i/n,km=Math.max(.01,d*t),terrain=heights[i],ray=(groundA+ground)+(groundB+alt-groundA-ground)*t;
+   const f1=17.32*Math.sqrt(Math.max(.000001,(km*t)*(km*(1-t))/(l.f/1000*km)));
+   let obstruction=0,reason='';
+   if(Number.isFinite(terrain)&&terrain+f1*.6>ray){obstruction=25;reason='Рельеф перекрывает 60% зоны Френеля'}
+   const p=points[i],hit=buildings.find(bu=>rfInside(p,bu.poly));
+   if(hit&&Number.isFinite(terrain)&&terrain+hit.height+f1*.6>ray){obstruction=Math.max(obstruction,30);reason='Здание перекрывает радиотрассу'}
+   const fs=32.44+20*Math.log10(l.f)+20*Math.log10(km),rx=10*Math.log10(l.p)+l.tg+l.rg-l.loss-fs-obstruction;
+   rows[j].push({rx,m:rx-l.sens,km,obstruction,reason,terrain})
+  }
+ });
  rows.forEach((row,j)=>{for(let i=0;i<n;i++){const m=(row[i].m+row[i+1].m)/2,col=m<0?'#ef4444':m<margin?'#f0b429':j===0?'#28c76f':'#38a5ff';rfSegments.push(L.polyline([rfPoints[i],rfPoints[i+1]],{color:col,weight:j===0?7:3,opacity:j===0?.92:.95,dashArray:j===0?null:'7 7'}).addTo(rfMap))}});
- L.marker([a.lat,a.lon]).addTo(rfMap).bindPopup('Точка А · наземная станция');L.marker([b.lat,b.lon]).addTo(rfMap).bindPopup('Точка Б · цель');rfPlane=L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:'<div style="font-size:27px;text-shadow:0 1px 4px #000">🛩️</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(rfMap);rfMap.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[24,24]});setTimeout(()=>rfMap.invalidateSize(),100);
- const summary=rows.map((row,j)=>{const l=links[j],min=row.reduce((x,y)=>x.m<y.m?x:y),eirp=10*Math.log10(l.p)+l.tg;return '<b>'+l.name+' ('+(j===0?$('rfVideoModel').value:$('rfControlModel').value)+')</b>: минимум '+min.m.toFixed(1)+' dB на '+min.km.toFixed(2)+' км от А; EIRP '+eirp.toFixed(1)+' dBm. '+(min.m<0?'<span style="color:#ef4444">Сигнал ниже заданной чувствительности</span>':min.m<margin?'<span style="color:#f0b429">Запас ниже требуемого</span>':'<span style="color:#28c76f">Запас выдерживается в модели</span>')}).join('<br>');
- const horizon=4.12*(Math.sqrt(alt)+Math.sqrt(ground));$('rfStatus').innerHTML='Длина маршрута: <b>'+d.toFixed(2)+' км</b><br>Наземная антенна: <b>'+ground+' м</b> над землёй · самолёт: <b>'+alt+' м</b> над землёй.<br>Теоретический радиогоризонт: <b>'+horizon.toFixed(1)+' км</b><br>'+summary+'<br><small>На карте сплошная линия — видео, пунктир — управление. Если линии накладываются, ориентируйся также по показателям ниже.</small>';
+ L.marker([a.lat,a.lon]).addTo(rfMap).bindPopup('Точка А · наземная станция');L.marker([b.lat,b.lon]).addTo(rfMap).bindPopup('Точка Б · цель');
+ rfPlane=L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:'<div style="font-size:27px;text-shadow:0 1px 4px #000">🛩️</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(rfMap);
+ rfMap.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[24,24]});setTimeout(()=>rfMap.invalidateSize(),150);
+ if(elevResult)rfDrawProfile(points,heights);else $('rfProfile').textContent='Не удалось получить профиль высот.';
+ const summary=rows.map((row,j)=>{const l=links[j],min=row.reduce((x,y)=>x.m<y.m?x:y),bad=row.filter(x=>x.obstruction>0).length,eirp=10*Math.log10(l.p)+l.tg;return '<b>'+l.name+' ('+(j===0?$('rfVideoModel').value:$('rfControlModel').value)+')</b>: минимальный запас '+min.m.toFixed(1)+' dB на '+min.km.toFixed(2)+' км от А; EIRP '+eirp.toFixed(1)+' dBm; точек с препятствием: '+bad+'. '+(min.m<0?'<span style="color:#ef4444">Сигнал ниже чувствительности</span>':min.m<margin?'<span style="color:#f0b429">Запас ниже требуемого</span>':'<span style="color:#28c76f">Запас выдерживается в модели</span>')+(min.reason?' · '+min.reason:'')}).join('<br>');
+ const status=(elevResult?'Высоты: '+elevResult.dataset+'. ':'Рельеф не получен. ')+(buildings.length?'Зданий на карте: '+buildings.length+'. ':'Здания не найдены или не загружены. ')+(terrainError?'Ошибка высот: '+terrainError+'. ':'')+(buildingError?'Здания: '+buildingError+'.':'');
+ $('rfTerrain').textContent=status;
+ const horizon=4.12*(Math.sqrt(alt)+Math.sqrt(ground));
+ $('rfStatus').innerHTML='Длина маршрута: <b>'+d.toFixed(2)+' км</b><br>Наземная антенна: <b>'+ground+' м</b> над землёй · самолёт: <b>'+alt+' м</b> над землёй.<br>Теоретический радиогоризонт: <b>'+horizon.toFixed(1)+' км</b><br>'+summary+'<br><small>Сплошная линия — видео; пунктир — управление. Здания выделены оранжевым. Красный/жёлтый/зелёный — расчётный запас. Анализ использует профиль высот и здания OSM в пределах доступных данных.</small>';
 }
 $('rfCalc').onclick=rfCalc;
-$('rfPlay').onclick=()=>{if(!rfPoints.length)rfCalc();if(!rfPoints.length||!rfPlane)return;clearInterval(rfTimer);rfStep=0;rfTimer=setInterval(()=>{if(rfStep>=rfPoints.length-1){clearInterval(rfTimer);return}rfPlane.setLatLng(rfPoints[rfStep++])},90)};
+$('rfPlay').onclick=()=>{if(!rfPoints.length){$('rfStatus').textContent='Сначала нажми «Рассчитать маршрут».';return}clearInterval(rfTimer);rfStep=0;rfTimer=setInterval(()=>{if(rfStep>=rfPoints.length-1){clearInterval(rfTimer);return}rfPlane.setLatLng(rfPoints[rfStep++])},90)};
 $('rfStop').onclick=()=>clearInterval(rfTimer);
 
 function draw(){
