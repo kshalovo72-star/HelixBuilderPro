@@ -155,19 +155,19 @@ else if(x&&typeof x==='object'&&x.photo){const img=document.createElement('img')
 else{s.textContent=typeof x==='object'?x.text:x;if(!isF){const eb=document.createElement('button');eb.textContent='Изм.';eb.style.marginRight='4px';eb.onclick=()=>{const ri=realIdx(i);const cv=typeof orig[ri]==='object'?orig[ri].text:orig[ri];const inp=document.createElement('input');inp.value=cv;inp.style.flex='1';const sv=document.createElement('button');sv.textContent='Сохр.';sv.onclick=()=>{const nv=inp.value;if(!nv.trim())return;if(typeof orig[ri]==='object')orig[ri].text=nv;else orig[ri]=nv;saveData();draw()};li.replaceChildren(inp,sv)};li.insertBefore(eb,b)}}
 b.textContent='Удалить';b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.c='';b.textContent='Удалить'},2500);return}const ri=realIdx(i);if(ri>-1)orig.splice(ri,1);saveData();draw()};li.append(s,b);if(cur==='Нужды по оборудованию')li.classList.add('note');return li}));
 if(!l.length&&!isS)$('list').textContent='Пока пусто. Добавьте первую запись.'}
-$('flight').onsubmit=async e=>{e.preventDefault();const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,s:$('fs').value,n:$('fn').value};
-const vf=$('fv').files[0];
-if(vf){$('fvs').textContent='Сохраняю видео в память приложения...';
-try{entry.v=await saveMedia(vf);$('fvs').textContent='Видео сохранено на телефоне.'}
-catch(err){$('fvs').textContent='Не удалось сохранить видео: проверьте свободное место на телефоне.';return}}
-(data[cur]??=[]).push(entry);$('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';saveData();draw();return}
-if(vf){$('fvs').textContent='Загружаю видео...';
-try{const assets=await window.claude?.use?.('assets');
-if(!assets)throw 0;
-const up=await assets.upload(vf);
-entry.v=up.url;$('fvs').textContent=''}
-catch{$('fvs').textContent='Видео загрузить не удалось (нужен доступ редактора). Запись добавлена без видео.'}}
-(data[cur]??=[]).push(entry);$('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';saveData();draw()};
+$('flight').onsubmit=async e=>{
+ e.preventDefault();
+ const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,s:$('fs').value,n:$('fn').value};
+ const vf=$('fv').files[0];
+ if(vf){
+  $('fvs').textContent='Сохраняю видео в память приложения...';
+  try{entry.v=await saveMedia(vf);$('fvs').textContent='Видео сохранено на телефоне.'}
+  catch(err){$('fvs').textContent='Не удалось сохранить видео: '+(err.message||'проверьте свободное место');return}
+ }
+ (data['Вылеты']??=[]).push(entry);
+ $('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';
+ await saveData();draw();
+};
 $('back').onclick=()=>{cur=null;draw()};
 let swX=0,swY=0;
 $('page').addEventListener('touchstart',e=>{swX=e.touches[0].clientX;swY=e.touches[0].clientY},{passive:true});
