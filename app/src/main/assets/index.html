@@ -38,7 +38,43 @@ li.note{background:#3a2e0c;border-left:5px solid var(--hi);box-shadow:0 3px 8px 
 @keyframes fall{to{transform:translateY(110vh)}}
 h1::after{content:'❄ ☃ ❄';font-size:1.4rem;display:block}
 ul{padding:0}
-</style><style>:root,:root[data-theme],:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1a1204;--ink:#ffeec2;--acc:#a8741a;--hi:#ffc845}h1{border:0;text-align:center;font-size:2.8rem;margin:0;color:var(--hi);text-shadow:0 0 18px #e08a00}#clock{color:var(--hi)}button[aria-pressed=true],nav button{color:var(--ink)}nav button{text-align:left;padding:14px;box-shadow:0 0 8px #a8741a55}</style></head><body><main>
+</style><style>:root,:root[data-theme],:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1a1204;--ink:#ffeec2;--acc:#a8741a;--hi:#ffc845}h1{border:0;text-align:center;font-size:2.8rem;margin:0;color:var(--hi);text-shadow:0 0 18px #e08a00}#clock{color:var(--hi)}button[aria-pressed=true],nav button{color:var(--ink)}nav button{text-align:left;padding:14px;box-shadow:0 0 8px #a8741a55}</style>
+<style id="molniya-tech-theme">
+:root{color-scheme:dark;--bg:#030817;--card:rgba(9,25,55,.88);--ink:#eef7ff;--acc:#168cff;--hi:#35d8ff}
+*{box-sizing:border-box}
+body{margin:0!important;background:radial-gradient(ellipse at 50% -10%,#123b78 0,#07152f 42%,#020611 100%)!important;color:#eef7ff!important;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:linear-gradient(115deg,transparent 48%,#19a9ff 49%,transparent 50%),linear-gradient(25deg,transparent 75%,#145b9d 76%,transparent 77%);background-size:100% 240px,100% 320px;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+#snow{display:none!important}
+#topbar{padding:18px 12px 20px!important;margin:0 0 16px!important;border:1px solid #168cff66;border-radius:22px;background:linear-gradient(140deg,#102c57dd,#06142de8 68%,#082d55dd);box-shadow:0 0 30px #087eff33,inset 0 1px #ffffff20;overflow:hidden}
+h1{font-size:clamp(2rem,9vw,3rem)!important;font-weight:900!important;letter-spacing:.04em;color:#f5fbff!important;text-shadow:0 0 12px #1e9dff,0 0 28px #087eff!important;margin:0!important}
+h1:after{content:"FLIGHT CONTROL • ЛИЧНЫЙ КАБИНЕТ"!important;display:block!important;font-size:.72rem!important;letter-spacing:.18em;color:#52dfff!important;margin-top:5px}
+#topbar img{display:none!important}
+#clock{font-size:1.15rem!important;color:#79dcff!important;margin-top:12px}
+#date{font-size:.82rem;color:#a8c8ed}
+#gate,#toolbar,#nav button,#page,#stats,#weather,#mapPanel{background:linear-gradient(145deg,#10284c,#07152c)!important;border:1px solid #168cff88!important;border-radius:18px!important;box-shadow:0 8px 26px #0008,0 0 16px #078bff20!important;color:#eef7ff!important}
+#gate{padding:18px!important}
+#toolbar{padding:12px;margin:0 0 14px!important;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#pilot{color:#8fe8ff;font-weight:700}
+button{background:linear-gradient(135deg,#087dff,#0646a5)!important;color:white!important;border:1px solid #55dfff!important;border-radius:13px!important;padding:12px 15px!important;font-weight:700!important;box-shadow:0 0 12px #078bff55!important}
+button:active{transform:scale(.98)}
+#nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;margin:0!important}
+#nav button{min-height:96px;text-align:left!important;padding:18px 14px!important;font-size:1.02rem!important;font-weight:750!important;position:relative;overflow:hidden;background:linear-gradient(135deg,#123c70,#07172f 75%)!important}
+#nav button:before{content:"";position:absolute;right:-24px;top:-28px;width:90px;height:90px;border:1px solid #39caff66;border-radius:50%;box-shadow:0 0 24px #148cff44}
+#nav button:nth-child(3n+2){border-color:#a17aff!important;background:linear-gradient(135deg,#28245f,#0a1531 78%)!important}
+#nav button:nth-child(3n){border-color:#16d9c1!important;background:linear-gradient(135deg,#07524e,#071c30 78%)!important}
+#nav button:nth-child(4n){border-color:#ffb84d!important;background:linear-gradient(135deg,#62401b,#1b1a2a 78%)!important}
+#page{padding:16px!important}
+h2{color:#80e5ff!important;text-shadow:0 0 12px #168cff66}
+input,select{background:#061329!important;color:#f4faff!important;border:1px solid #287dc4!important;border-radius:11px!important;padding:12px!important;max-width:100%}
+input::placeholder{color:#91a9c5}
+ul{padding-left:0!important;list-style:none}
+li{background:#0b1c35!important;border:1px solid #1d5b8b!important;border-radius:12px!important;padding:12px!important;margin:8px 0!important;display:flex;align-items:center;gap:8px;color:#eef7ff}
+a{color:#63dfff}
+#stats,#weather,#mapPanel{padding:14px!important}
+#back{margin-bottom:12px}
+@media(max-width:360px){#nav{grid-template-columns:1fr}#nav button{min-height:76px}}
+</style></head><body><main>
 <header id="topbar">
 <div id="snow"></div>
 <h1>Молния</h1>
