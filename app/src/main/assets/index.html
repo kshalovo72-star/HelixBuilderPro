@@ -113,7 +113,7 @@ a{color:var(--hi)}
  <label>Видеопередатчик<select id="rfVideoTxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="rush25">RUSHFPV MAX SOLO 5.8 GHz</option><option value="tbs1w">TBS Unify Pro32 HV 5.8 GHz</option><option value="hglrc350">HGLRC Zeus Nano 5.8 GHz</option><option value="darwin600">DarwinFPV HULK 5.8 GHz</option><option value="iflight1600">iFlight BLITZ 5.8 GHz</option><option value="hdzero">HDZero Race V2</option></select></label>
  <label>Видеоприёмник<select id="rfVideoRxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="skyzone">Skyzone SteadyView X (аналоговый)</option><option value="boscam">Boscam RC5808 (аналоговый)</option><option value="flyspark">FlySpark VRX-F1 (мультидиапазонный)</option><option value="skyzoneDigital">Skyzone SteadyDigital 10 PRO (цифровой)</option></select></label>
  <label>Модель видеопередатчика / примечание<input id="rfVideoModel" value="Аналоговый 5.8 GHz" style="width:100%;box-sizing:border-box"></label><label>Модель видеоприёмника / примечание<input id="rfVideoRxModel" value="Аналоговый 5.8 GHz" style="width:100%;box-sizing:border-box"></label>
- <label>Частота, МГц<input id="rfVideoFreq" type="number" value="5800" style="width:100%;box-sizing:border-box"></label>
+ <label>Частота VTX, МГц<input id="rfVideoFreq" type="number" value="5800" style="width:100%;box-sizing:border-box"></label><label>Диапазон VRX, МГц<input id="rfVideoRxFreq" type="number" value="5800" style="width:100%;box-sizing:border-box"></label>
  <label>Мощность VTX, мВт<input id="rfVideoPower" type="number" value="800" min="1" style="width:100%;box-sizing:border-box"></label>
  <label>Антенна VTX на борту, dBi<input id="rfVideoTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
  <label>Антенна наземного видеоприёмника, dBi<input id="rfVideoRxGain" type="number" step=".1" value="8" style="width:100%;box-sizing:border-box"></label>
@@ -123,7 +123,7 @@ a{color:var(--hi)}
  <label>Передатчик управления<select id="rfControlTxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="radiomaster">RadioMaster Ranger Nano ELRS 2.4 GHz</option><option value="happymodel">HappyModel ES24TX Pro 2.4 GHz</option><option value="betafpv24">BETAFPV Micro TX 2.4 GHz</option><option value="betafpv900">BETAFPV Micro TX 900 MHz</option><option value="happymodel900">HappyModel ES900TX 900 MHz</option><option value="nomad">RadioMaster Nomad Dual Band</option></select></label>
  <label>Приёмник управления<select id="rfControlRxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="rp1">RadioMaster RP1 2.4 GHz</option><option value="rp4td">RadioMaster RP4TD 2.4 GHz diversity</option><option value="ep1">HappyModel EP1 2.4 GHz</option><option value="epdual">HappyModel EP Dual 2.4 GHz diversity</option><option value="betanano24">BETAFPV Nano RX 2.4 GHz</option><option value="betanano900">BETAFPV Nano RX 900 MHz</option><option value="es900rx">HappyModel ES900RX 900 MHz</option><option value="geprc900">GEPRC Nano 900 MHz</option></select></label>
  <label>Модель передатчика управления<input id="rfControlModel" value="ExpressLRS / указать свой" style="width:100%;box-sizing:border-box"></label><label>Модель приёмника управления<input id="rfControlRxModel" value="ExpressLRS / указать свой" style="width:100%;box-sizing:border-box"></label>
- <label>Частота, МГц<input id="rfControlFreq" type="number" value="2400" style="width:100%;box-sizing:border-box"></label>
+ <label>Частота TX управления, МГц<input id="rfControlFreq" type="number" value="2400" style="width:100%;box-sizing:border-box"></label><label>Диапазон RX управления, МГц<input id="rfControlRxFreq" type="number" value="2400" style="width:100%;box-sizing:border-box"></label>
  <label>Мощность передатчика, мВт<input id="rfControlPower" type="number" value="100" min="1" style="width:100%;box-sizing:border-box"></label>
  <label>Антенна наземного TX управления, dBi<input id="rfControlTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
  <label>Антенна приёмника управления на борту, dBi<input id="rfControlRxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
@@ -235,9 +235,9 @@ const rfCatalog={
 function rfApplyCatalog(id){
  const sel=$(id),item=rfCatalog[id]?.[sel.value];if(!item)return;
  if(id==='rfVideoTxSelect'){$('rfVideoModel').value=item.name;$('rfVideoFreq').value=item.f;$('rfVideoPower').value=item.p}
- if(id==='rfVideoRxSelect'){$('rfVideoRxModel').value=item.name;$('rfVideoFreq').value=item.f}
+ if(id==='rfVideoRxSelect'){$('rfVideoRxModel').value=item.name;$('rfVideoRxFreq').value=item.f}
  if(id==='rfControlTxSelect'){$('rfControlModel').value=item.name;$('rfControlFreq').value=item.f;$('rfControlPower').value=item.p}
- if(id==='rfControlRxSelect'){$('rfControlRxModel').value=item.name;$('rfControlFreq').value=item.f}
+ if(id==='rfControlRxSelect'){$('rfControlRxModel').value=item.name;$('rfControlRxFreq').value=item.f}
 }
 ['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>$(id).addEventListener('change',()=>rfApplyCatalog(id)));
 ['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('molniya-'+id,$(id).value)}catch{}}));
@@ -283,11 +283,12 @@ function rfDrawProfile(points,elev){
 async function rfCalc(){
  const a={lat:rfVal('rfALat'),lon:rfVal('rfALon')},b={lat:rfVal('rfBLat'),lon:rfVal('rfBLon')};
  if(![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)||Math.abs(a.lat)>90||Math.abs(b.lat)>90||Math.abs(a.lon)>180||Math.abs(b.lon)>180){$('rfStatus').textContent='Координаты неверны: широта −90…90°, долгота −180…180°.';return}
- const fields=['rfVideoFreq','rfVideoPower','rfVideoTxGain','rfVideoRxGain','rfVideoSens','rfControlFreq','rfControlPower','rfControlTxGain','rfControlRxGain','rfControlSens','rfAltitude','rfGround','rfVideoLoss','rfControlLoss','rfMargin'];
- if(fields.some(id=>!Number.isFinite(rfVal(id)))||['rfVideoFreq','rfVideoPower','rfControlFreq','rfControlPower','rfAltitude'].some(id=>rfVal(id)<=0)||['rfGround','rfVideoLoss','rfControlLoss','rfMargin'].some(id=>rfVal(id)<0)){$('rfStatus').textContent='Проверь частоты, мощности, высоты и потери.';return}
+ const fields=['rfVideoFreq','rfVideoRxFreq','rfVideoPower','rfVideoTxGain','rfVideoRxGain','rfVideoSens','rfControlFreq','rfControlRxFreq','rfControlPower','rfControlTxGain','rfControlRxGain','rfControlSens','rfAltitude','rfGround','rfVideoLoss','rfControlLoss','rfMargin'];
+ if(fields.some(id=>!Number.isFinite(rfVal(id)))||['rfVideoFreq','rfVideoRxFreq','rfVideoPower','rfControlFreq','rfControlRxFreq','rfControlPower','rfAltitude'].some(id=>rfVal(id)<=0)||['rfGround','rfVideoLoss','rfControlLoss','rfMargin'].some(id=>rfVal(id)<0)){$('rfStatus').textContent='Проверь частоты, мощности, высоты и потери.';return}
  if(!window.L){$('rfStatus').textContent='Карта не загрузилась. Нужен интернет.';return}
  rfInit();clearInterval(rfTimer);$('rfTerrain').textContent='Загружаю цифровую модель высот и здания из OpenStreetMap…';
  const d=rfDist(a,b),n=60,points=Array.from({length:n+1},(_,i)=>rfPos(a,b,i/n));
+ const mismatch=[];if(Math.abs(rfVal('rfVideoFreq')-rfVal('rfVideoRxFreq'))/rfVal('rfVideoFreq')>.02)mismatch.push('частоты видеопередатчика и видеоприёмника не совпадают');if(Math.abs(rfVal('rfControlFreq')-rfVal('rfControlRxFreq'))/rfVal('rfControlFreq')>.02)mismatch.push('частоты передатчика и приёмника управления не совпадают');
  if(d>30){$('rfTerrain').textContent='Маршрут длиннее 30 км: подробный анализ препятствий ограничен. Укажи более короткий участок для профиля рельефа и зданий.';return}
  let elevResult,buildings=[],terrainError='',buildingError='';
  try{elevResult=await rfGetElevations(points)}catch(e){terrainError=e.message}
@@ -317,7 +318,7 @@ async function rfCalc(){
  rfMap.fitBounds([[a.lat,a.lon],[b.lat,b.lon]],{padding:[24,24]});setTimeout(()=>rfMap.invalidateSize(),150);
  if(elevResult)rfDrawProfile(points,heights);else $('rfProfile').textContent='Не удалось получить профиль высот.';
  const summary=rows.map((row,j)=>{const l=links[j],min=row.reduce((x,y)=>x.m<y.m?x:y),bad=row.filter(x=>x.obstruction>0).length,eirp=10*Math.log10(l.p)+l.tg;return '<b>'+l.name+' ('+(j===0?$('rfVideoModel').value+' → '+$('rfVideoRxModel').value:$('rfControlModel').value+' → '+$('rfControlRxModel').value)+')</b>: минимальный запас '+min.m.toFixed(1)+' dB на '+min.km.toFixed(2)+' км от А; EIRP '+eirp.toFixed(1)+' dBm; точек с препятствием: '+bad+'. '+(min.m<0?'<span style="color:#ef4444">Сигнал ниже чувствительности</span>':min.m<margin?'<span style="color:#f0b429">Запас ниже требуемого</span>':'<span style="color:#28c76f">Запас выдерживается в модели</span>')+(min.reason?' · '+min.reason:'')}).join('<br>');
- const status=(elevResult?'Высоты: '+elevResult.dataset+'. ':'Рельеф не получен. ')+(buildings.length?'Зданий на карте: '+buildings.length+'. ':'Здания не найдены или не загружены. ')+(terrainError?'Ошибка высот: '+terrainError+'. ':'')+(buildingError?'Здания: '+buildingError+'.':'');
+ const status=(mismatch.length?'ПРЕДУПРЕЖДЕНИЕ: '+mismatch.join('; ')+'. ':'')+(elevResult?'Высоты: '+elevResult.dataset+'. ':'Рельеф не получен. ')+(buildings.length?'Зданий на карте: '+buildings.length+'. ':'Здания не найдены или не загружены. ')+(terrainError?'Ошибка высот: '+terrainError+'. ':'')+(buildingError?'Здания: '+buildingError+'.':'');
  $('rfTerrain').textContent=status;
  const horizon=4.12*(Math.sqrt(alt)+Math.sqrt(ground));
  $('rfStatus').innerHTML='Длина маршрута: <b>'+d.toFixed(2)+' км</b><br>Наземная антенна: <b>'+ground+' м</b> над землёй · самолёт: <b>'+alt+' м</b> над землёй.<br>Теоретический радиогоризонт: <b>'+horizon.toFixed(1)+' км</b><br>'+summary+'<br><small>Сплошная линия — видео; пунктир — управление. Здания выделены оранжевым. Красный/жёлтый/зелёный — расчётный запас. Анализ использует профиль высот и здания OSM в пределах доступных данных.</small>';
