@@ -45,7 +45,9 @@ ul{padding:0}
 body{margin:0!important;background:radial-gradient(ellipse at 50% -10%,#123b78 0,#07152f 42%,#020611 100%)!important;color:#eef7ff!important;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:linear-gradient(115deg,transparent 48%,#19a9ff 49%,transparent 50%),linear-gradient(25deg,transparent 75%,#145b9d 76%,transparent 77%);background-size:100% 240px,100% 320px;z-index:0}
 main{position:relative;z-index:1;max-width:760px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
-#snow{display:none!important}
+#snow{display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:20!important;overflow:hidden!important}
+#snow span{position:absolute!important;top:-12%!important;color:#eaf8ff!important;opacity:.78!important;text-shadow:0 0 7px #65caff,0 0 15px #168cff!important;animation:snowFall linear infinite!important;will-change:transform!important}
+@keyframes snowFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(22px,52vh,0) rotate(180deg)}100%{transform:translate3d(-12px,112vh,0) rotate(360deg)}}
 #topbar{padding:18px 12px 20px!important;margin:0 0 16px!important;border:1px solid #168cff66;border-radius:22px;background:linear-gradient(140deg,#102c57dd,#06142de8 68%,#082d55dd);box-shadow:0 0 30px #087eff33,inset 0 1px #ffffff20;overflow:hidden}
 h1{font-size:clamp(2rem,9vw,3rem)!important;font-weight:900!important;letter-spacing:.04em;color:#f5fbff!important;text-shadow:0 0 12px #1e9dff,0 0 28px #087eff!important;margin:0!important}
 h1:after{content:"FLIGHT CONTROL • ЛИЧНЫЙ КАБИНЕТ"!important;display:block!important;font-size:.72rem!important;letter-spacing:.18em;color:#52dfff!important;margin-top:5px}
@@ -98,7 +100,7 @@ const $=i=>document.getElementById(i);
 $('app').hidden=false;
 window.addEventListener('error',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка загрузки разделов: '+(e.message||'неизвестная ошибка')+'. Перезапустите приложение; данные не удалены.';});
 window.addEventListener('unhandledrejection',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка внутреннего хранилища: '+(e.reason?.message||'операция не выполнена')+'. Основные разделы должны оставаться доступны.';});
-for(let i=0;i<22;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=6+Math.random()*8+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
+for(let i=0;i<42;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=9+Math.random()*12+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал']
