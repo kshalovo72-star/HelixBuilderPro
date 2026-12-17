@@ -94,12 +94,18 @@ a{color:#63dfff}
 </main>
 <script>
 const $=i=>document.getElementById(i);
+// Показываем интерфейс сразу: ошибка одного модуля не должна оставлять пустой экран.
+$('app').hidden=false;
+window.addEventListener('error',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка загрузки разделов: '+(e.message||'неизвестная ошибка')+'. Перезапустите приложение; данные не удалены.';});
+window.addEventListener('unhandledrejection',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка внутреннего хранилища: '+(e.reason?.message||'операция не выполнена')+'. Основные разделы должны оставаться доступны.';});
 for(let i=0;i<22;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=6+Math.random()*8+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал']
 const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔'};
 let data=get('zhuk',{}),cur=null;
+if(!data||typeof data!=='object'||Array.isArray(data))data={};
+for(const n of names)if(!Array.isArray(data[n]))data[n]=[];
 
 const DB_NAME='molniya-media',DB_STORE='files';
 const mediaDB=new Promise((resolve,reject)=>{const q=indexedDB.open(DB_NAME,1);q.onupgradeneeded=()=>q.result.createObjectStore(DB_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
@@ -129,7 +135,7 @@ function checkBackup(){
   n.append(t,btn);$('toolbar').after(n);
 }
 
-$('app').hidden=false;draw();checkBackup();
+try{draw();checkBackup()}catch(e){console.error('Molniya startup:',e);const n=document.createElement('div');n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';n.textContent='Не удалось построить список разделов: '+(e.message||e);$('toolbar').after(n);}
 $('exportBtn').onclick=async()=>{localStorage.setItem('zhukLastExport',Date.now());const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const dl=await window.claude?.use?.('downloads').catch(()=>null);if(dl){dl.save({filename:'molniya-data.json',data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='molniya-data.json';a.click()};
 function draw(){
 $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
