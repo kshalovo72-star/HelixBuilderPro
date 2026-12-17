@@ -1,4 +1,5 @@
 name: Build Molniya APK
+# Rebuild after removing the app login screen
 
 on:
   workflow_dispatch:
