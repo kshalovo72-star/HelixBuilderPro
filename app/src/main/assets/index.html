@@ -96,49 +96,37 @@ a{color:var(--hi)}
 <div id="date" style="text-align:center"></div>
 </header>
 
-<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><label for="themeSelect" style="margin-left:6px">Тема</label> <select id="themeSelect" aria-label="Тема оформления" style="max-width:145px"><option value="classic">Классика</option><option value="tech">Технологии</option><option value="aurora">Аврора</option></select> <button id="exportBtn" type="button">Экспорт ⬇</button></div><section id="newYearBanner" aria-label="Новогоднее поздравление" style="text-align:center;padding:18px 14px;margin:10px 0 14px;border:1px solid var(--acc);border-radius:18px;background:linear-gradient(135deg,var(--card),rgba(30,120,180,.18));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);"><div aria-hidden="true" style="font-size:4.2rem;line-height:1.15;margin:2px 0 10px;filter:drop-shadow(0 0 12px var(--acc))">☃️</div><div style="font-size:2rem;margin-bottom:4px">🎄 ✨ ❄️</div><div style="font-size:1.35rem;font-weight:800;color:var(--hi);text-shadow:0 0 12px var(--acc)">С наступающим Новым годом!</div><div style="margin-top:7px">Пусть новый год принесёт удачу, мир и яркие победы! 🥂</div></section><nav id="nav"></nav><div id="page" hidden><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
+<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><label for="themeSelect" style="margin-left:6px">Тема</label> <select id="themeSelect" aria-label="Тема оформления" style="max-width:145px"><option value="classic">Классика</option><option value="tech">Технологии</option><option value="aurora">Аврора</option></select> <button id="exportBtn" type="button">Экспорт ⬇</button></div><section id="newYearBanner" aria-label="Новогоднее поздравление" style="text-align:center;padding:18px 14px;margin:10px 0 14px;border:1px solid var(--acc);border-radius:18px;background:linear-gradient(135deg,var(--card),rgba(30,120,180,.18));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);"><div aria-hidden="true" style="font-size:4.2rem;line-height:1.15;margin:2px 0 10px;filter:drop-shadow(0 0 12px var(--acc))">☃️</div><div style="font-size:2rem;margin-bottom:4px">🎄 ✨ ❄️</div><div style="font-size:1.35rem;font-weight:800;color:var(--hi);text-shadow:0 0 12px var(--acc)">С наступающим Новым годом!</div><div style="margin-top:7px">Пусть новый год принесёт удачу, мир и яркие победы! 🥂</div></section><nav id="nav"></nav><div id="page" hidden><button type="button" id="backPage" style="margin:0 0 10px">← Все разделы</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
 <div id="timer" hidden style="text-align:center;margin-bottom:6px"><div id="tdisp" style="font-size:2.4rem;font-variant-numeric:tabular-nums">00:00</div><button id="tstart">Старт</button> <button id="tpause">Пауза</button> <button id="treset">Сброс</button></div>
 <form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
 <span id="fsort" hidden><button type="button" id="sortDate">По дате</button> <button type="button" id="sortBoard">По борту</button></span>
 <div id="taskDetail" hidden style="padding:14px;border:1px solid var(--acc);border-radius:14px;background:var(--card);margin-top:10px"><h3 id="taskDetailTitle"></h3><div id="taskDetailBody" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0"></div><img id="taskDetailPhoto" alt="Фото задачи" hidden style="display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto"></div><ul id="list"></ul>
 <div id="weather" hidden><div id="wanim" class="w-clear" aria-hidden="true"></div><a id="wlink" href="https://www.windy.com/" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:10px">Открыть Windy ↗</a><form id="wf"><input id="wc" placeholder="Город или место" required><button>Узнать</button></form><p id="wr"></p><button id="wf3" type="button">Прогноз на 3 дня</button><p id="wr3"></p></div>
 <div id="mapPanel" hidden style="padding:12px;background:var(--card);border:1px solid var(--acc);border-radius:10px"><p>Откройте точку в AlpineQuest. Введите координаты широты и долготы в десятичных градусах.</p><input id="mapName" placeholder="Название точки" value="Точка FPV" style="width:100%;margin:4px 0"><input id="mapLat" type="number" step="any" placeholder="Широта, например 55.7558" style="width:100%;margin:4px 0"><input id="mapLon" type="number" step="any" placeholder="Долгота, например 37.6173" style="width:100%;margin:4px 0"><button type="button" id="mapOpen" style="width:100%;margin-top:8px">Открыть в AlpineQuest ↗</button><p id="mapStatus"></p><small>Если AlpineQuest не установлен, откроется его страница в Google Play.</small></div>
-<div id="radioHorizon" hidden style="padding:14px;background:var(--card);border:1px solid var(--acc);border-radius:14px;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 18%,transparent)">
- <p style="margin-top:0;color:var(--hi);font-weight:700;letter-spacing:.08em">РАСЧЁТ РАДИОВИДИМОСТИ</p>
- <p>Укажи высоту самолёта и наземной антенны над местностью в точке установки.</p>
- <label for="rhAircraft" style="display:block;margin:10px 0 4px">Высота самолёта над землёй, м</label>
- <input id="rhAircraft" type="number" min="0" max="50000" step="1" value="100" style="width:100%;box-sizing:border-box">
- <label for="rhGround" style="display:block;margin:10px 0 4px">Высота наземной антенны, м</label>
- <input id="rhGround" type="number" min="0" max="1000" step="0.5" value="2" style="width:100%;box-sizing:border-box">
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" id="rhCalc">Рассчитать</button><button type="button" id="rhReset">Сбросить</button></div>
- <div id="rhResult" aria-live="polite" style="margin-top:14px;padding:13px;border:1px solid var(--hi);border-radius:12px;background:color-mix(in srgb,var(--hi) 8%,var(--card))">
-  <div style="font-size:.85rem;color:var(--hi)">ТЕОРЕТИЧЕСКИЙ РАДИОГОРИЗОНТ</div><div id="rhTotal" style="font-size:2rem;font-weight:800;margin:3px 0">— км</div>
-  <div id="rhParts" style="color:var(--ink);line-height:1.6"></div>
- </div>
- <p style="font-size:.86rem;color:var(--muted,#9aa8b8);line-height:1.5;margin-bottom:0">Модель стандартной атмосферы (коэффициент эффективного радиуса Земли k = 4/3): D ≈ 4,12 × (√h₁ + √h₂), где высоты — в метрах, дальность — в километрах. Геометрический горизонт без рефракции рассчитывается с коэффициентом 3,57. Реальная связь может быть значительно хуже из-за рельефа, препятствий, помех, частоты и характеристик антенн. Это не расчёт безопасной дальности полёта.</p>
-</div>
-</div></div>
-
 <div id="rfLab" hidden style="padding:14px;background:var(--card);border:1px solid var(--acc);border-radius:14px">
- <p style="color:var(--hi);font-weight:700">RF LAB · ВИДЕО И УПРАВЛЕНИЕ</p>
+ <p style="color:var(--hi);font-weight:700">RF LAB · ВИДЕО И УПРАВЛЕНИЕ</p><p style="font-size:.84rem;line-height:1.45">Каталог — стартовые справочные данные. Уточняй ревизию, региональную версию и паспортные параметры конкретного устройства. Чувствительность приёмника оставлена редактируемой: она зависит от стандарта, режима и прошивки.</p>
  <p>Точка А — наземная станция, точка Б — место назначения. Координаты вводятся в десятичных градусах.</p>
  <b>Маршрут</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
  <label>А: широта<input id="rfALat" type="number" step="any" value="55.7558" style="width:100%;box-sizing:border-box"></label><label>А: долгота<input id="rfALon" type="number" step="any" value="37.6173" style="width:100%;box-sizing:border-box"></label>
  <label>Б: широта<input id="rfBLat" type="number" step="any" value="55.8000" style="width:100%;box-sizing:border-box"></label><label>Б: долгота<input id="rfBLon" type="number" step="any" value="37.7000" style="width:100%;box-sizing:border-box"></label></div>
  <hr><b>1. Видеоканал</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
- <label>Приёмник / модель<input id="rfVideoModel" value="Аналоговый 5.8 GHz" style="width:100%;box-sizing:border-box"></label>
+ <label>Видеопередатчик<select id="rfVideoTxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="rush25">RUSHFPV MAX SOLO 5.8 GHz</option><option value="tbs1w">TBS Unify Pro32 HV 5.8 GHz</option><option value="hglrc350">HGLRC Zeus Nano 5.8 GHz</option><option value="darwin600">DarwinFPV HULK 5.8 GHz</option><option value="iflight1600">iFlight BLITZ 5.8 GHz</option><option value="hdzero">HDZero Race V2</option></select></label>
+ <label>Видеоприёмник<select id="rfVideoRxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="skyzone">Skyzone SteadyView X (аналоговый)</option><option value="boscam">Boscam RC5808 (аналоговый)</option><option value="flyspark">FlySpark VRX-F1 (мультидиапазонный)</option><option value="skyzoneDigital">Skyzone SteadyDigital 10 PRO (цифровой)</option></select></label>
+ <label>Модель VTX / примечание<input id="rfVideoModel" value="Аналоговый 5.8 GHz" style="width:100%;box-sizing:border-box"></label>
  <label>Частота, МГц<input id="rfVideoFreq" type="number" value="5800" style="width:100%;box-sizing:border-box"></label>
  <label>Мощность VTX, мВт<input id="rfVideoPower" type="number" value="800" min="1" style="width:100%;box-sizing:border-box"></label>
- <label>Антенна самолёта, dBi<input id="rfVideoTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
- <label>Антенна приёмника, dBi<input id="rfVideoRxGain" type="number" step=".1" value="8" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна VTX на борту, dBi<input id="rfVideoTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна наземного видеоприёмника, dBi<input id="rfVideoRxGain" type="number" step=".1" value="8" style="width:100%;box-sizing:border-box"></label>
  <label>Чувствительность RX, dBm<input id="rfVideoSens" type="number" value="-90" style="width:100%;box-sizing:border-box"></label>
  </div>
  <hr><b>2. Радиоуправление</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
- <label>Система / приёмник<input id="rfControlModel" value="ELRS / указать свой" style="width:100%;box-sizing:border-box"></label>
+ <label>Передатчик управления<select id="rfControlTxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="radiomaster">RadioMaster Ranger Nano ELRS 2.4 GHz</option><option value="happymodel">HappyModel ES24TX Pro 2.4 GHz</option><option value="betafpv24">BETAFPV Micro TX 2.4 GHz</option><option value="betafpv900">BETAFPV Micro TX 900 MHz</option><option value="happymodel900">HappyModel ES900TX 900 MHz</option><option value="nomad">RadioMaster Nomad Dual Band</option></select></label>
+ <label>Приёмник управления<select id="rfControlRxSelect" style="width:100%;box-sizing:border-box"><option value="custom">Свой / не указан</option><option value="rp1">RadioMaster RP1 2.4 GHz</option><option value="rp4td">RadioMaster RP4TD 2.4 GHz diversity</option><option value="ep1">HappyModel EP1 2.4 GHz</option><option value="epdual">HappyModel EP Dual 2.4 GHz diversity</option><option value="betanano24">BETAFPV Nano RX 2.4 GHz</option><option value="betanano900">BETAFPV Nano RX 900 MHz</option><option value="es900rx">HappyModel ES900RX 900 MHz</option><option value="geprc900">GEPRC Nano 900 MHz</option></select></label>
+ <label>Система / примечание<input id="rfControlModel" value="ExpressLRS / указать свой" style="width:100%;box-sizing:border-box"></label>
  <label>Частота, МГц<input id="rfControlFreq" type="number" value="2400" style="width:100%;box-sizing:border-box"></label>
  <label>Мощность передатчика, мВт<input id="rfControlPower" type="number" value="100" min="1" style="width:100%;box-sizing:border-box"></label>
- <label>Антенна передатчика, dBi<input id="rfControlTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
- <label>Антенна приёмника, dBi<input id="rfControlRxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна наземного TX управления, dBi<input id="rfControlTxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
+ <label>Антенна приёмника управления на борту, dBi<input id="rfControlRxGain" type="number" step=".1" value="2" style="width:100%;box-sizing:border-box"></label>
  <label>Чувствительность RX, dBm<input id="rfControlSens" type="number" value="-105" style="width:100%;box-sizing:border-box"></label>
  </div>
  <hr><b>3. Высоты и потери</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -165,12 +153,14 @@ window.addEventListener('unhandledrejection',e=>{let n=$('appError');if(!n){n=do
 for(let i=0;i<42;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=9+Math.random()*12+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','Радиогоризонт','RF LAB']
-const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔','Радиогоризонт':'📡','RF LAB':'📶'};
+const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','RF LAB']
+const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔','RF LAB':'📶'};
 let data=get('zhuk',{}),cur=null,taskDetailIndex=null;
 const themeNames={classic:'Классика',tech:'Технологии',aurora:'Аврора'};
 function applyTheme(name){if(!themeNames[name])name='tech';document.documentElement.dataset.theme=name;const picker=$('themeSelect');if(picker)picker.value=name;try{localStorage.setItem('molniyaTheme',name)}catch{}}
 applyTheme(localStorage.getItem('molniyaTheme')||'tech');
+['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>{const v=localStorage.getItem('molniya-'+id);if(v&&$(id))$(id).value=v});
+
 $('themeSelect').onchange=e=>applyTheme(e.target.value);
 if(!data||typeof data!=='object'||Array.isArray(data))data={};
 for(const n of names)if(!Array.isArray(data[n]))data[n]=[];
@@ -206,26 +196,53 @@ function checkBackup(){
 try{draw()}catch(e){console.error('Molniya startup:',e);const n=document.createElement('div');n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';n.textContent='Не удалось построить список разделов: '+(e.message||e);$('toolbar').after(n);}
 $('exportBtn').onclick=async()=>{localStorage.setItem('zhukLastExport',Date.now());const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const dl=await window.claude?.use?.('downloads').catch(()=>null);if(dl){dl.save({filename:'molniya-data.json',data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='molniya-data.json';a.click()};
 
-function calcRadioHorizon(){
- const h1=Number($('rhAircraft').value),h2=Number($('rhGround').value);
- const out=$('rhTotal'),parts=$('rhParts');
- if(!Number.isFinite(h1)||!Number.isFinite(h2)||h1<0||h2<0||h1>50000||h2>1000){out.textContent='Проверь высоты';parts.textContent='Допустимые значения: самолёт 0–50 000 м, антенна 0–1 000 м.';return}
- const a=4.12*(Math.sqrt(h1)+Math.sqrt(h2));
- const g=3.57*(Math.sqrt(h1)+Math.sqrt(h2));
- const fmt=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
- out.textContent=fmt(a)+' км';
- parts.textContent='Горизонт самолёта: '+fmt(4.12*Math.sqrt(h1))+' км · наземной антенны: '+fmt(4.12*Math.sqrt(h2))+' км. Геометрический горизонт без рефракции: '+fmt(g)+' км.';
-}
-$('rhCalc').onclick=calcRadioHorizon;
-$('rhAircraft').addEventListener('input',calcRadioHorizon);
-$('rhGround').addEventListener('input',calcRadioHorizon);
-$('rhReset').onclick=()=>{$('rhAircraft').value=100;$('rhGround').value=2;calcRadioHorizon()};
-calcRadioHorizon();
-
-
-
 let rfMap=null,rfPlane=null,rfSegments=[],rfTimer=null,rfPoints=[],rfStep=0,rfBuildings=null,rfBaseLayers=null,rfLastRows=null;
 function rfVal(id){return Number($(id).value)}
+const rfCatalog={
+ rfVideoTxSelect:{
+  rush25:{name:'RUSHFPV MAX SOLO',f:5800,p:2500},
+  tbs1w:{name:'TBS Unify Pro32 HV',f:5800,p:1000},
+  hglrc350:{name:'HGLRC Zeus Nano',f:5800,p:350},
+  darwin600:{name:'DarwinFPV HULK',f:5800,p:600},
+  iflight1600:{name:'iFlight BLITZ',f:5800,p:1600},
+  hdzero:{name:'HDZero Race V2',f:5800,p:200}
+ },
+ rfVideoRxSelect:{
+  skyzone:{name:'Skyzone SteadyView X · аналоговый 5.8 GHz',f:5800},
+  boscam:{name:'Boscam RC5808 · аналоговый 5.8 GHz',f:5800},
+  flyspark:{name:'FlySpark VRX-F1 · диапазон 4.9–6 GHz',f:5800},
+  skyzoneDigital:{name:'Skyzone SteadyDigital 10 PRO · цифровой 5.8 GHz',f:5800}
+ },
+ rfControlTxSelect:{
+  radiomaster:{name:'RadioMaster Ranger Nano ELRS',f:2400,p:1000},
+  happymodel:{name:'HappyModel ES24TX Pro',f:2400,p:1000},
+  betafpv24:{name:'BETAFPV Micro TX 2.4 GHz',f:2400,p:500},
+  betafpv900:{name:'BETAFPV Micro TX 900 MHz',f:915,p:500},
+  happymodel900:{name:'HappyModel ES900TX',f:915,p:1000},
+  nomad:{name:'RadioMaster Nomad Dual Band',f:2400,p:1000}
+ },
+ rfControlRxSelect:{
+  rp1:{name:'RadioMaster RP1',f:2400},
+  rp4td:{name:'RadioMaster RP4TD True Diversity',f:2400},
+  ep1:{name:'HappyModel EP1',f:2400},
+  epdual:{name:'HappyModel EP Dual',f:2400},
+  betanano24:{name:'BETAFPV Nano RX',f:2400},
+  betanano900:{name:'BETAFPV Nano RX',f:915},
+  es900rx:{name:'HappyModel ES900RX',f:915},
+  geprc900:{name:'GEPRC Nano 900MHz RX',f:915}
+ }
+};
+function rfApplyCatalog(id){
+ const sel=$(id),item=rfCatalog[id]?.[sel.value];if(!item)return;
+ if(id==='rfVideoTxSelect'){$('rfVideoModel').value=item.name;$('rfVideoFreq').value=item.f;$('rfVideoPower').value=item.p}
+ if(id==='rfVideoRxSelect'){$('rfVideoModel').value=item.name;$('rfVideoFreq').value=item.f}
+ if(id==='rfControlTxSelect'){$('rfControlModel').value=item.name;$('rfControlFreq').value=item.f;$('rfControlPower').value=item.p}
+ if(id==='rfControlRxSelect'){$('rfControlModel').value=item.name;$('rfControlFreq').value=item.f}
+}
+['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>$(id).addEventListener('change',()=>rfApplyCatalog(id)));
+['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('molniya-'+id,$(id).value)}catch{}}));
+
+
 function rfInit(){
  if(rfMap||!window.L)return;
  rfMap=L.map('rfMap').setView([55.75,37.62],10);
@@ -313,10 +330,10 @@ function draw(){
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
 $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
-$('nav').hidden=!!cur;$('newYearBanner').hidden=!!cur;$('page').hidden=!cur;
+$('nav').hidden=!!cur;$('newYearBanner').hidden=!!cur;$('page').hidden=!cur;$('backPage').hidden=!cur;
 if(cur){$('page').classList.remove('anim');void $('page').offsetWidth;$('page').classList.add('anim')}else{$('nav').classList.remove('anim');void $('nav').offsetWidth;$('nav').classList.add('anim')}
-$('h').textContent=`${icons[cur]||''} ${cur}`;
-const isF=cur==='Вылеты',isW=cur==='Погода',isM=cur==='Карта (AlpineQuest)',isS=cur==='Статистика',isJ=cur==='Журнал',isRH=cur==='Радиогоризонт',isRF=cur==='RF LAB';$('add').hidden=isF||isW||isM||isS||isRH||isRF;$('flight').hidden=!isF;$('weather').hidden=!isW;$('mapPanel').hidden=!isM;$('radioHorizon').hidden=!isRH;$('rfLab').hidden=!isRF;$('stats').hidden=!isS;$('list').hidden=isW||isM||isS||isRH||isRF;$('timer').hidden=!isF;const isN=cur==='Нужды по оборудованию';$('tphoto').hidden=!(isJ||isN);$('search').hidden=isF||isW||isM||isS||isRH||isRF;$('fsort').hidden=!isF;
+$('h').textContent=`${icons[cur]||''} ${cur}`;$('backPage').hidden=!cur;
+const isF=cur==='Вылеты',isW=cur==='Погода',isM=cur==='Карта (AlpineQuest)',isS=cur==='Статистика',isJ=cur==='Журнал',isRF=cur==='RF LAB';$('add').hidden=isF||isW||isM||isS||isRF;$('flight').hidden=!isF;$('weather').hidden=!isW;$('mapPanel').hidden=!isM;$('rfLab').hidden=!isRF;$('stats').hidden=!isS;$('list').hidden=isW||isM||isS||isRF;$('timer').hidden=!isF;const isN=cur==='Нужды по оборудованию';$('tphoto').hidden=!(isJ||isN);$('search').hidden=isF||isW||isM||isS||isRF;$('fsort').hidden=!isF;
 let l=(data[cur]||[]).slice();
 if(isF){if(flightSort==='date')l.sort((a,b)=>(a.d||'').localeCompare(b.d||''));else if(flightSort==='board')l.sort((a,b)=>(a.b||'').localeCompare(b.b||''))}
 const q=($('search').value||'').toLowerCase();
@@ -330,7 +347,8 @@ else{s.textContent=typeof x==='object'?x.text:x;if(!isF){const eb=document.creat
 if(cur==='Задачи'){li.style.cursor='pointer';li.title='Открыть задачу';li.onclick=e=>{if(e.target.closest('button'))return;taskDetailIndex=realIdx(i);renderTaskDetail()}}
 b.textContent='Удалить';b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.c='';b.textContent='Удалить'},2500);return}const ri=realIdx(i);if(ri>-1)orig.splice(ri,1);saveData();draw()};li.append(s,b);if(cur==='Нужды по оборудованию')li.classList.add('note');return li}));
 if(!l.length&&!isS)$('list').textContent='Пока пусто. Добавьте первую запись.'}
-function renderTaskDetail(){const item=(data['Задачи']||[])[taskDetailIndex];if(item===undefined){taskDetailIndex=null;draw();return}$('nav').hidden=true;$('page').hidden=false;$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('taskDetail').hidden=false;$('h').textContent='✅ Задача';$('taskDetailTitle').textContent='Задача №'+(taskDetailIndex+1);$('taskDetailBody').textContent=typeof item==='object'?(item.text||''):String(item);const photo=$('taskDetailPhoto');photo.hidden=true;photo.removeAttribute('src');if(item&&typeof item==='object'&&item.photo){mediaUrl(item.photo).then(u=>{if(u&&taskDetailIndex!==null){photo.src=u;photo.hidden=false}})}}
+$('backPage').onclick=()=>{taskDetailIndex=null;cur=null;draw()};
+function renderTaskDetail(){const item=(data['Задачи']||[])[taskDetailIndex];if(item===undefined){taskDetailIndex=null;draw();return}$('nav').hidden=true;$('page').hidden=false;$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('taskDetail').hidden=false;$('backPage').hidden=false;$('h').textContent='✅ Задача';$('taskDetailTitle').textContent='Задача №'+(taskDetailIndex+1);$('taskDetailBody').textContent=typeof item==='object'?(item.text||''):String(item);const photo=$('taskDetailPhoto');photo.hidden=true;photo.removeAttribute('src');if(item&&typeof item==='object'&&item.photo){mediaUrl(item.photo).then(u=>{if(u&&taskDetailIndex!==null){photo.src=u;photo.hidden=false}})}}
 $('flight').onsubmit=async e=>{
  e.preventDefault();
  const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,s:$('fs').value,n:$('fn').value};
