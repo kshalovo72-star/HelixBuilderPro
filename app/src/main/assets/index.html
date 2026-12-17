@@ -30,7 +30,7 @@ main{max-width:640px;margin:auto;padding:10px}
 h1{border-bottom:4px solid var(--hi);font-size:1.5rem;margin:4px 0}
 input,button{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--acc);background:var(--card);color:var(--ink)}
 button{cursor:pointer}
-nav{display:flex;flex-direction:column;gap:5px}[hidden]{display:none!important}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}nav button{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:8px 4px;border-radius:12px;font-size:.88rem;line-height:1.2;overflow-wrap:anywhere;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 13%,transparent)}nav button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}[hidden]{display:none!important}
 nav button[aria-pressed=true]{background:var(--hi);color:#16231a}
 form{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}form input{flex:1;min-width:140px}
 li{background:var(--card);list-style:none;padding:6px 8px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;gap:6px;overflow-wrap:anywhere;font-size:.92rem}
