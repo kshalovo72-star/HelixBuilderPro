@@ -9,6 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -169,12 +173,15 @@ class MainActivity:ComponentActivity(){
  }){ pad->
   LazyColumn(Modifier.fillMaxSize().padding(pad),contentPadding=PaddingValues(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
    item{
+    Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
     Row(verticalAlignment=Alignment.CenterVertically){
      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
       Text("МОЛНИЯ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.5.sp)
       Text(if(selected=="Обзор")"Центр управления" else selected,fontSize=23.sp,fontWeight=FontWeight.Bold)
      }
      Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(Color(0xFF3A2A0A),Color(0xFF17120A))),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){ TechIcon("bolt",Modifier.size(25.dp),MaterialTheme.colorScheme.primary) }
+    }
+    ClockPanel()
     }
    }
    if(selected=="Меню"){
@@ -271,6 +278,7 @@ class MainActivity:ComponentActivity(){
    item{Text("MOLNIYA • PREMIUM",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.32f),fontSize=9.sp,letterSpacing=1.2.sp)}
   }
  }
+ SnowfallOverlay(Modifier.fillMaxSize())
 }
 @Composable private fun QuickAction(icon:String,title:String,subtitle:String,modifier:Modifier,onClick:()->Unit){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
@@ -313,6 +321,56 @@ class MainActivity:ComponentActivity(){
   }
  }
 }
+@Composable private fun ClockPanel(){
+ var now by remember { mutableStateOf(System.currentTimeMillis()) }
+ LaunchedEffect(Unit){ while(true){ now=System.currentTimeMillis(); delay(1000) } }
+ val time=java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.getDefault()).format(java.util.Date(now))
+ val date=java.text.SimpleDateFormat("EEEE, d MMMM",java.util.Locale("ru")).format(java.util.Date(now))
+ Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF17130B))){
+  Row(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
+    Text(time,fontSize=30.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp,color=Color(0xFFFFD66B))
+    Text(date.replaceFirstChar{it.uppercase(java.util.Locale("ru"))},fontSize=12.sp,color=Color(0xFFD0C3A2))
+   }
+   Box(Modifier.size(42.dp).background(Color(0xFF30240E),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){
+    TechIcon("reminder",Modifier.size(23.dp),Color(0xFFFFC52E))
+   }
+  }
+ }
+}
+@Composable private fun SnowCap(modifier:Modifier=Modifier){
+ val transition=rememberInfiniteTransition(label="snow-cap")
+ val alpha by transition.animateFloat(.25f,.92f,infiniteRepeatable(tween(2100),RepeatMode.Reverse),label="snow-melt")
+ Canvas(modifier){
+  val p=Path().apply{
+   moveTo(0f,size.height*.48f)
+   quadraticTo(size.width*.22f,size.height*.10f,size.width*.43f,size.height*.42f)
+   quadraticTo(size.width*.70f,size.height*.02f,size.width,size.height*.38f)
+   lineTo(size.width,size.height*.68f)
+   quadraticTo(size.width*.72f,size.height*.86f,size.width*.48f,size.height*.68f)
+   quadraticTo(size.width*.20f,size.height*.92f,0f,size.height*.62f)
+   close()
+  }
+  drawPath(p,Color(0xFFEAF6FF).copy(alpha=alpha))
+  drawLine(Color.White.copy(alpha=alpha),Offset(size.width*.12f,size.height*.43f),Offset(size.width*.86f,size.height*.38f),1.2.dp.toPx(),StrokeCap.Round)
+ }
+}
+@Composable private fun SnowfallOverlay(modifier:Modifier=Modifier){
+ val transition=rememberInfiniteTransition(label="snowfall")
+ val phase by transition.animateFloat(0f,1f,infiniteRepeatable(tween(9500),RepeatMode.Restart),label="snowfall-phase")
+ Canvas(modifier){
+  for(i in 0 until 42){
+   val seed=i*7919
+   val x=((seed%997)/997f)*size.width
+   val start=((seed*13%991)/991f)
+   val y=((start+phase*(.72f+(i%5)*.10f))%1.08f)*size.height
+   val radius=(1.1f+(i%4)*.55f)*density
+   val alpha=.28f+(i%5)*.12f
+   drawCircle(Color(0xFFEAF5FF).copy(alpha=alpha),radius,Offset(x,y))
+   if(i%7==0) drawLine(Color.White.copy(alpha=alpha*.55f),Offset(x-radius*2,y-radius*2),Offset(x+radius*2,y+radius*2),.7f*density,StrokeCap.Round)
+  }
+ }
+}
 @Composable private fun MenuTile(section:Section,modifier:Modifier,onClick:()->Unit){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(17.dp),
   colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)) {
@@ -320,6 +378,7 @@ class MainActivity:ComponentActivity(){
    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
    Box(Modifier.size(42.dp).background(Color(0xFF30240E),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){
     TechIcon(section.glyph,Modifier.size(24.dp),Color(0xFFFFC52E))
+    SnowCap(Modifier.fillMaxWidth().height(13.dp).align(Alignment.TopCenter))
    }
    Spacer(Modifier.height(7.dp))
    Text(section.name,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
