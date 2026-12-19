@@ -108,7 +108,8 @@ class MainActivity:ComponentActivity(){
     (listOf("Обзор") + sections.map{it.name}).forEach{FilterChip(selected==it,{selected=it},label={Text(it)})}
    }}
    if(selected=="Задачи"){ item{ TaskScreen(store) }
-   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
+   }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
    }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
    }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
