@@ -40,12 +40,12 @@ import androidx.compose.ui.unit.sp
 
 private data class Section(val name:String,val detail:String,val glyph:String)
 private val sections=listOf(
- Section("Задачи","Планы и чек-листы","✓"),Section("Вылеты","Полёты и маршруты","✈"),
- Section("Погода","Условия и прогноз","☼"),Section("Карта","Точки и ориентиры","⌖"),
- Section("Статистика","Сводки и динамика","▥"),Section("Напоминания","События и уведомления","◷"),
- Section("Оборудование","Состояние и обслуживание","⌁"),Section("Журнал","История работ","▤"),
- Section("RF LAB","Радиочастоты и расчёты","〰"),Section("Медиа","Фото и файлы","▧"),
- Section("3D-студия","Модели и визуализация","◇"),Section("Гоша","Голосовой помощник","◉")
+ Section("Задачи","Планы и чек-листы","task"),Section("Вылеты","Полёты и маршруты","flight"),
+ Section("Погода","Условия и прогноз","weather"),Section("Карта","Точки и ориентиры","map"),
+ Section("Статистика","Сводки и динамика","stats"),Section("Напоминания","События и уведомления","reminder"),
+ Section("Оборудование","Состояние и обслуживание","equipment"),Section("Журнал","История работ","journal"),
+ Section("RF LAB","Радиочастоты и расчёты","rf"),Section("Медиа","Фото и файлы","media"),
+ Section("3D-студия","Модели и визуализация","studio"),Section("Гоша","Голосовой помощник","gosha")
 )
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
@@ -97,55 +97,55 @@ class MainActivity:ComponentActivity(){
  val progress= remember { Animatable(0f) }
  val fade= remember { Animatable(1f) }
  LaunchedEffect(Unit) {
-  progress.animateTo(1f, animationSpec=tween(durationMillis=1250))
-  delay(520)
-  fade.animateTo(0f, animationSpec=tween(durationMillis=320))
+  progress.animateTo(1f, animationSpec=tween(durationMillis=1700))
+  delay(850)
+  fade.animateTo(0f, animationSpec=tween(durationMillis=420))
   onFinished()
  }
- val gold=Color(0xFFFFC928)
- val paleGold=Color(0xFFFFE9A3)
- Box(Modifier.fillMaxSize().background(Color(0xFF050505)),contentAlignment=Alignment.Center) {
+ val gold=Color(0xFFFFC52E)
+ val pale=Color(0xFFFFF1C2)
+ Box(Modifier.fillMaxSize().background(Color(0xFF030405)),contentAlignment=Alignment.Center) {
   Canvas(Modifier.fillMaxSize()) {
    val p=progress.value
-   val cx=size.width/2f
-   val cy=size.height/2f
-   val reach=(p.coerceIn(0f,1f)*cx*1.08f)
-   fun bolt(fromLeft:Boolean):Path {
-    val path=Path()
-    val sign=if(fromLeft)1f else -1f
-    val startX=if(fromLeft)-size.width*.06f else size.width*1.06f
-    path.moveTo(startX,cy-size.height*.10f)
-    val fractions=listOf(.00f,.16f,.29f,.43f,.57f,.72f,.86f,1f)
-    val offsets=listOf(-.10f,.025f,-.075f,.045f,-.035f,.055f,-.015f,0f)
-    fractions.forEachIndexed { index,t ->
-     val x=if(fromLeft) startX+reach*t else startX-reach*t
-     val y=cy+offsets[index]*size.height
-     path.lineTo(x,y)
-    }
-    return path
+   val cx=size.width/2f; val cy=size.height/2f
+   val radius=size.minDimension*.31f
+   val ringAlpha=(p*.9f).coerceIn(0f,1f)
+   drawCircle(gold.copy(alpha=ringAlpha*.12f),radius*1.35f,Offset(cx,cy))
+   drawCircle(gold.copy(alpha=ringAlpha*.75f),radius,Offset(cx,cy),style=Stroke(width=2.2.dp.toPx()))
+   drawCircle(pale.copy(alpha=ringAlpha*.32f),radius*.88f,Offset(cx,cy),style=Stroke(width=1.dp.toPx()))
+   for(i in 0 until 48) {
+    val a=i*Math.PI/24.0
+    val inner=radius*1.12f
+    val outer=inner+(if(i%4==0) 13f else 5f)*density
+    val x1=cx+kotlin.math.cos(a).toFloat()*inner
+    val y1=cy+kotlin.math.sin(a).toFloat()*inner
+    val x2=cx+kotlin.math.cos(a).toFloat()*outer
+    val y2=cy+kotlin.math.sin(a).toFloat()*outer
+    drawLine(gold.copy(alpha=ringAlpha*.65f),Offset(x1,y1),Offset(x2,y2),if(i%4==0) 2.dp.toPx() else 1.dp.toPx(),StrokeCap.Round)
    }
-   val left=bolt(true)
-   val right=bolt(false)
-   val glowAlpha=(p*.62f).coerceIn(0f,.62f)
-   drawPath(left,gold.copy(alpha=glowAlpha),style=Stroke(width=13.dp.toPx()))
-   drawPath(right,gold.copy(alpha=glowAlpha),style=Stroke(width=13.dp.toPx()))
-   drawPath(left,paleGold.copy(alpha=p),style=Stroke(width=3.dp.toPx()))
-   drawPath(right,paleGold.copy(alpha=p),style=Stroke(width=3.dp.toPx()))
-   val flash=((p-.78f)/.22f).coerceIn(0f,1f)
-   if(flash>0f) {
-    drawCircle(gold.copy(alpha=(1f-flash)*.45f),radius=(24f+flash*130f).dp.toPx(),center=Offset(cx,cy))
-    drawCircle(Color.White.copy(alpha=(1f-flash)*.72f),radius=(5f+flash*24f).dp.toPx(),center=Offset(cx,cy))
+   val bolt=Path().apply {
+    moveTo(cx+radius*.16f,cy-radius*.67f)
+    lineTo(cx-radius*.37f,cy+radius*.04f)
+    lineTo(cx-radius*.04f,cy+radius*.04f)
+    lineTo(cx-radius*.19f,cy+radius*.67f)
+    lineTo(cx+radius*.39f,cy-radius*.10f)
+    lineTo(cx+radius*.08f,cy-radius*.10f)
+    close()
    }
+   val boltScale=(p*1.35f).coerceIn(0f,1f)
+   drawPath(bolt, gold.copy(alpha=boltScale),style=Stroke(width=5.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+   drawPath(bolt,pale.copy(alpha=boltScale),style=Stroke(width=1.8.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+   val flash=((p-.72f)/.28f).coerceIn(0f,1f)
+   drawCircle(Color.White.copy(alpha=(1f-flash)*.45f),radius=flash*radius*.75f,center=Offset(cx,cy))
   }
-  Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp),
+  Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp),
    modifier=Modifier.graphicsLayer {
-    alpha=(((progress.value-.62f)/.28f).coerceIn(0f,1f))*fade.value
-    scaleX=.88f+.12f*progress.value
-    scaleY=.88f+.12f*progress.value
+    alpha=(((progress.value-.48f)/.35f).coerceIn(0f,1f))*fade.value
+    scaleX=.82f+.18f*progress.value; scaleY=.82f+.18f*progress.value
    }) {
-   Text("⚡",fontSize=54.sp,color=gold)
-   Text("МОЛНИЯ",fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp,color=paleGold)
-   Text("PREMIUM",fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=5.sp,color=gold.copy(alpha=.78f))
+   Text("МОЛНИЯ",fontSize=34.sp,fontWeight=FontWeight.Black,letterSpacing=5.sp,color=pale)
+   Box(Modifier.width(116.dp).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent,gold,Color.Transparent))))
+   Text("СИСТЕМА АКТИВИРОВАНА",fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=2.3.sp,color=gold.copy(alpha=.9f))
   }
  }
 }
@@ -163,7 +163,7 @@ class MainActivity:ComponentActivity(){
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
   NavigationBar(containerColor=androidx.compose.ui.graphics.Color(0xFF100E0B),modifier=Modifier.height(64.dp)){
    nav.forEach{n->NavigationBarItem(selected==n,{selected=n},
-    icon={Text(when(n){"Обзор"->"⌂";"Задачи"->"✓";"Вылеты"->"✈";else->"◉"},fontSize=18.sp)},
+    icon={TechIcon(when(n){"Обзор"->"home";"Задачи"->"task";"Вылеты"->"flight";else->"gosha"},Modifier.size(22.dp),if(selected==n) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))},
     label={Text(n,fontSize=10.sp)},alwaysShowLabel=true)}
   }
  }){ pad->
@@ -171,10 +171,10 @@ class MainActivity:ComponentActivity(){
    item{
     Row(verticalAlignment=Alignment.CenterVertically){
      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
-      Text("⚡ МОЛНИЯ / PREMIUM",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
+      Text("МОЛНИЯ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.5.sp)
       Text(if(selected=="Обзор")"Центр управления" else selected,fontSize=23.sp,fontWeight=FontWeight.Bold)
      }
-     Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,CircleShape),contentAlignment=Alignment.Center){Text("⚡",fontSize=21.sp)}
+     Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(Color(0xFF3A2A0A),Color(0xFF17120A))),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){ TechIcon("bolt",Modifier.size(25.dp),MaterialTheme.colorScheme.primary) }
     }
    }
    if(selected=="Задачи"){item{TaskScreen(store)}
@@ -202,15 +202,15 @@ class MainActivity:ComponentActivity(){
     item{
      Text("БЫСТРЫЙ ДОСТУП",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.2.sp)
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      QuickAction("＋","Задачи","Добавить план",Modifier.weight(1f)){selected="Задачи"}
-      QuickAction("✈","Вылеты","Журнал полётов",Modifier.weight(1f)){selected="Вылеты"}
+      QuickAction("task","Задачи","Добавить план",Modifier.weight(1f)){selected="Задачи"}
+      QuickAction("flight","Вылеты","Журнал полётов",Modifier.weight(1f)){selected="Вылеты"}
      }
     }
     item{
      Text("ИНСТРУМЕНТЫ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.2.sp)
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      QuickAction("☼","Погода","Прогноз",Modifier.weight(1f)){selected="Погода"}
-      QuickAction("⌖","Карта","Координаты",Modifier.weight(1f)){selected="Карта"}
+      QuickAction("weather","Погода","Прогноз",Modifier.weight(1f)){selected="Погода"}
+      QuickAction("map","Карта","Координаты",Modifier.weight(1f)){selected="Карта"}
      }
     }
     item{Text("ВСЕ РАЗДЕЛЫ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.2.sp)}
@@ -246,7 +246,7 @@ class MainActivity:ComponentActivity(){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
   Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically){
    Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
-    Text(icon,fontSize=21.sp,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+    TechIcon(icon,Modifier.size(23.dp),MaterialTheme.colorScheme.primary)
    }
    Column(Modifier.weight(1f).padding(start=9.dp)){
     Text(title,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
@@ -260,9 +260,32 @@ class MainActivity:ComponentActivity(){
   Column(Modifier.padding(11.dp)){Text(title,color=MaterialTheme.colorScheme.primary,fontSize=9.sp,fontWeight=FontWeight.Bold);Text(value,fontSize=21.sp,fontWeight=FontWeight.Bold);Text(sub,fontSize=9.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.55f))}
  }
 }
+@Composable private fun TechIcon(name:String,modifier:Modifier=Modifier,color:Color=MaterialTheme.colorScheme.primary) {
+ Canvas(modifier) {
+  val w=size.width; val h=size.height; val sw=(w*.075f).coerceAtLeast(1.6f)
+  fun line(x1:Float,y1:Float,x2:Float,y2:Float,width:Float=sw){drawLine(color,Offset(x1*w,y1*h),Offset(x2*w,y2*h),width,StrokeCap.Round)}
+  fun circle(x:Float,y:Float,r:Float,fill:Boolean=false){drawCircle(color,r*w,Offset(x*w,y*h),style=if(fill) androidx.compose.ui.graphics.drawscope.Fill else Stroke(sw))}
+  when(name) {
+   "bolt" -> { val p=Path().apply{moveTo(w*.57f,h*.05f);lineTo(w*.27f,h*.53f);lineTo(w*.48f,h*.53f);lineTo(w*.40f,h*.95f);lineTo(w*.76f,h*.40f);lineTo(w*.55f,h*.40f);close()};drawPath(p,color) }
+   "task" -> { for(i in 0..2){val y=.25f+i*.25f;line(.38f,y,.78f,y);line(.12f,y,.19f,y+.07f);line(.19f,y+.07f,.31f,y-.07f)} }
+   "flight" -> { val p=Path().apply{moveTo(w*.08f,h*.54f);lineTo(w*.92f,h*.12f);lineTo(w*.65f,h*.91f);lineTo(w*.49f,h*.60f);close()};drawPath(p,color,style=Stroke(sw,cap=StrokeCap.Round));line(.49f,.60f,.92f,.12f) }
+   "weather" -> { circle(.42f,.42f,.20f);line(.42f,.08f,.42f,.16f);line(.42f,.68f,.42f,.78f);line(.08f,.42f,.17f,.42f);line(.68f,.42f,.79f,.42f);line(.68f,.70f,.83f,.83f) }
+   "map" -> { val p=Path().apply{moveTo(w*.5f,h*.92f);cubicTo(w*.05f,h*.48f,w*.25f,h*.08f,w*.5f,h*.08f);cubicTo(w*.8f,h*.08f,w*.95f,h*.48f,w*.5f,h*.92f)};drawPath(p,color,style=Stroke(sw));circle(.5f,.39f,.10f) }
+   "stats" -> {line(.12f,.9f,.12f,.12f);line(.12f,.9f,.9f,.9f);line(.25f,.72f,.43f,.52f);line(.43f,.52f,.61f,.62f);line(.61f,.62f,.84f,.25f,sw*1.3f);circle(.25f,.72f,.035f,true);circle(.43f,.52f,.035f,true);circle(.61f,.62f,.035f,true)}
+   "reminder" -> {circle(.5f,.46f,.31f);line(.5f,.15f,.5f,.47f);line(.5f,.47f,.69f,.59f);line(.34f,.88f,.66f,.88f)}
+   "equipment" -> {circle(.5f,.5f,.23f);circle(.5f,.5f,.08f);for(i in 0..7){val a=i*Math.PI/4;line(.5f+kotlin.math.cos(a).toFloat()*.30f,.5f+kotlin.math.sin(a).toFloat()*.30f,.5f+kotlin.math.cos(a).toFloat()*.43f,.5f+kotlin.math.sin(a).toFloat()*.43f)}}
+   "journal" -> {line(.24f,.12f,.76f,.12f);line(.24f,.12f,.24f,.88f);line(.24f,.88f,.80f,.88f);for(i in 0..2)line(.38f,.34f+i*.20f,.70f,.34f+i*.20f)}
+   "rf" -> {val p=Path().apply{moveTo(0f,h*.5f);cubicTo(w*.18f,h*.05f,w*.30f,h*.95f,w*.48f,h*.5f);cubicTo(w*.66f,h*.05f,w*.78f,h*.95f,w,h*.5f)};drawPath(p,color,style=Stroke(sw,cap=StrokeCap.Round))}
+   "media" -> {line(.16f,.22f,.84f,.22f);line(.16f,.22f,.16f,.80f);line(.16f,.80f,.84f,.80f);line(.84f,.80f,.84f,.22f);circle(.36f,.42f,.07f,true);val p=Path().apply{moveTo(w*.22f,h*.72f);lineTo(w*.43f,h*.52f);lineTo(w*.58f,h*.66f);lineTo(w*.70f,h*.53f);lineTo(w*.82f,h*.72f);close()};drawPath(p,color,style=Stroke(sw))}
+   "studio" -> {val p=Path().apply{moveTo(w*.5f,h*.08f);lineTo(w*.9f,h*.5f);lineTo(w*.5f,h*.92f);lineTo(w*.1f,h*.5f);close()};drawPath(p,color,style=Stroke(sw));line(.5f,.08f,.5f,.92f);line(.1f,.5f,.9f,.5f)}
+   "gosha" -> {circle(.5f,.5f,.34f);circle(.5f,.5f,.19f);circle(.5f,.5f,.055f,true);line(.5f,.05f,.5f,.16f);line(.5f,.84f,.5f,.95f)}
+   "home" -> {val p=Path().apply{moveTo(w*.1f,h*.48f);lineTo(w*.5f,h*.12f);lineTo(w*.9f,h*.48f);lineTo(w*.82f,h*.48f);lineTo(w*.82f,h*.88f);lineTo(w*.58f,h*.88f);lineTo(w*.58f,h*.62f);lineTo(w*.40f,h*.62f);lineTo(w*.40f,h*.88f);lineTo(w*.18f,h*.88f);lineTo(w*.18f,h*.48f);close()};drawPath(p,color,style=Stroke(sw,join=androidx.compose.ui.graphics.StrokeJoin.Round))}
+  }
+ }
+}
 @Composable private fun SectionTile(section:Section,modifier:Modifier,onClick:()->Unit){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
-  Column(Modifier.fillMaxWidth().padding(13.dp)){Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(section.glyph,fontSize=21.sp,color=MaterialTheme.colorScheme.primary)}
+  Column(Modifier.fillMaxWidth().padding(13.dp)){Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){TechIcon(section.glyph,Modifier.size(23.dp),MaterialTheme.colorScheme.primary)}
    Spacer(Modifier.height(9.dp));Text(section.name,fontWeight=FontWeight.SemiBold,fontSize=14.sp);Text(section.detail,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.55f))
   }
  }
@@ -1035,11 +1058,11 @@ private fun loadNativeWeather(query: String): WeatherReport {
         Text("ГОША • ГОЛОСОВОЙ ПОМОЩНИК", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("⚡ Гоша", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){ TechIcon("gosha",Modifier.size(34.dp),MaterialTheme.colorScheme.primary); Text("Гоша", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
                 Text(reply)
                 if (transcript.isNotBlank()) Text("Распознано: $transcript", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
                 Button(onClick = { permission.launch(android.Manifest.permission.RECORD_AUDIO) }, enabled = recognizer != null && !listening, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (listening) "Слушаю…" else if (recognizer == null) "Распознавание речи недоступно" else "🎙 Сказать команду")
+                    Text(if (listening) "Слушаю…" else if (recognizer == null) "Распознавание речи недоступно" else "Сказать команду")
                 }
                 OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth(), label = { Text("Или введи команду") })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
