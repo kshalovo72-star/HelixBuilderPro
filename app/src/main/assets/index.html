@@ -378,6 +378,7 @@ if(cur==='Задачи'){
  if(taskArea){renderTaskArea();}else{renderTaskHub();}
  return;
 }
+$('taskHub').hidden=true;$('taskWorkspace').hidden=true;
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
 $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
