@@ -527,8 +527,6 @@ function netStatus(){
 }
 window.addEventListener('online',netStatus);window.addEventListener('offline',netStatus);netStatus();
 $('add').onsubmit=async e=>{e.preventDefault();let entry=$('t').value||'(без описания)';if((cur==='Журнал'||cur==='Нужды по оборудованию')&&$('tphoto').files[0]){entry={text:entry,photo:await photoUrl($('tphoto').files[0])}}(data[cur]??=[]).push(entry);$('t').value='';$('tphoto').value='';saveData();draw()};
-$('wf3').onclick=async()=>{const city=$('wc').value;if(!city){$('wr3').textContent='Введите город выше.';return}$('wr3').textContent='Ищу прогноз...';if(!sampleP)sampleP=window.claude?.use?.('sample');const sample=await sampleP;if(!sample){$('wr3').textContent='Прогноз здесь недоступен.';return}try{const r=await sample(`Прогноз погоды на 3 дня вперёд для полётов FPV в: ${city}. По каждому дню коротко: температура, ветер, осадки. Без вступлений.`,{webSearch:true});$('wr3').textContent=r.text;setWAnim(r.text)}catch{$('wr3').textContent='Не удалось получить прогноз.'}};
-function setWAnim(t){const w=$('wanim');w.className='';const s=(t||'').toLowerCase();if(/дожд|ливен|гроз/.test(s))w.classList.add('w-rain');else if(/снег/.test(s))w.classList.add('w-snow');else if(/ветер|порыв/.test(s))w.classList.add('w-wind');else w.classList.add('w-clear')}
 let tLeft=0,tInt=null;
 const tFmt=()=>{$('tdisp').textContent=`${String(Math.floor(tLeft/60)).padStart(2,'0')}:${String(tLeft%60).padStart(2,'0')}`;};
 $('tstart').onclick=()=>{if(tInt)return;tInt=setInterval(()=>{tLeft++;tFmt()},1000)};
