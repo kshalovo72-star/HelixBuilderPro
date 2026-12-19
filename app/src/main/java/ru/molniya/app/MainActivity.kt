@@ -159,6 +159,7 @@ class MainActivity:ComponentActivity(){
 
 @Composable private fun TaskScreen(store: NativeStore) {
     val tasks = remember { mutableStateListOf<NativeTask>().apply { addAll(store.tasks()) } }
+    var area by remember { mutableStateOf("Все") }
     var editing by remember { mutableStateOf<NativeTask?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -169,8 +170,15 @@ class MainActivity:ComponentActivity(){
             }
             Button(onClick = { editing = null; showEditor = true }) { Text("＋ Добавить") }
         }
-        if (tasks.isEmpty()) Text("Пока задач нет. Добавь первую задачу.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-        tasks.sortedWith(compareBy<NativeTask> { it.done }.thenBy { it.dueDate }).forEach { task ->
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf("Все", "Полёты", "Обслуживание", "Ремонт", "Оборудование", "Личные", "Общие").forEachIndexed { index, label ->
+                val key = listOf("Все", "flight", "maintenance", "repair", "equipment", "personal", "general")[index]
+                FilterChip(area == key, { area = key }, label = { Text(label, fontSize = 10.sp) })
+            }
+        }
+        val visibleTasks = tasks.filter { area == "Все" || it.area == area }
+        if (visibleTasks.isEmpty()) Text("В этой категории пока задач нет.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        visibleTasks.sortedWith(compareBy<NativeTask> { it.done }.thenBy { it.dueDate }).forEach { task ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = task.done, onCheckedChange = { checked ->
@@ -209,7 +217,7 @@ class MainActivity:ComponentActivity(){
             Text("Приоритет")
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf("Низкий","Обычный","Высокий").forEach { FilterChip(priority == it, { priority = it }, label = { Text(it) }) } }
         } },
-        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { onSave(NativeTask(initial?.id ?: System.currentTimeMillis(), title.trim(), notes, priority, due, initial?.done ?: false)) }) { Text("Сохранить") } },
+        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { onSave(NativeTask(initial?.id ?: System.currentTimeMillis(), title.trim(), notes, priority, due, initial?.done ?: false, initial?.area ?: "general")) }) { Text("Сохранить") } },
         dismissButton = { Row { if (initial != null) TextButton(onClick = { onDelete(initial) }) { Text("Удалить") }; TextButton(onClick = onDismiss) { Text("Отмена") } } }
     )
 }
@@ -231,6 +239,8 @@ class MainActivity:ComponentActivity(){
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text(flight.date, fontWeight = FontWeight.SemiBold)
                     Text("${flight.durationMinutes} мин • ${flight.distanceKm} км", color = MaterialTheme.colorScheme.primary)
+                    Text("Борт: ${flight.board.ifBlank { "—" }} • Пилот: ${flight.pilot.ifBlank { "—" }}")
+                    Text("Место: ${flight.location.ifBlank { "—" }} • Статус: ${flight.status}", fontSize = 12.sp)
                     if (flight.notes.isNotBlank()) Text(flight.notes, fontSize = 12.sp)
                     TextButton(onClick = { flights.remove(flight); store.saveFlights(flights) }) { Text("Удалить запись") }
                 }
@@ -245,14 +255,23 @@ class MainActivity:ComponentActivity(){
     var duration by remember { mutableStateOf("30") }
     var distance by remember { mutableStateOf("0") }
     var notes by remember { mutableStateOf("") }
+    var board by remember { mutableStateOf("") }
+    var pilot by remember { mutableStateOf("") }
+    var location by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("Выполнено") }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Новый вылет") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(date, { date = it }, label = { Text("Дата") }, singleLine = true)
             OutlinedTextField(duration, { duration = it.filter(Char::isDigit).take(5) }, label = { Text("Длительность, минут") }, singleLine = true)
             OutlinedTextField(distance, { distance = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.replace(',', '.') }, label = { Text("Дистанция, км") }, singleLine = true)
+            OutlinedTextField(board, { board = it }, label = { Text("Борт / аппарат") }, singleLine = true)
+            OutlinedTextField(pilot, { pilot = it }, label = { Text("Пилот") }, singleLine = true)
+            OutlinedTextField(location, { location = it }, label = { Text("Место / маршрут") }, singleLine = true)
+            Text("Статус")
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf("Выполнено","Отменено","Перенесено").forEach { FilterChip(status == it, { status = it }, label = { Text(it, fontSize = 10.sp) }) } }
             OutlinedTextField(notes, { notes = it }, label = { Text("Заметки") }, minLines = 2)
         } },
-        confirmButton = { TextButton(enabled = date.isNotBlank() && (duration.toIntOrNull() ?: 0) > 0 && (distance.toDoubleOrNull() ?: -1.0) >= 0, onClick = { onSave(NativeFlight(System.currentTimeMillis(), date, duration.toInt(), distance.toDouble(), notes)) }) { Text("Сохранить") } },
+        confirmButton = { TextButton(enabled = date.isNotBlank() && (duration.toIntOrNull() ?: 0) > 0 && (distance.toDoubleOrNull() ?: -1.0) >= 0, onClick = { onSave(NativeFlight(System.currentTimeMillis(), date, duration.toInt(), distance.toDouble(), notes, board, pilot, location, status)) }) { Text("Сохранить") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
     )
 }
@@ -260,11 +279,11 @@ class MainActivity:ComponentActivity(){
 object NativeBackup {
     fun create(store: NativeStore): String {
         val root = JSONObject().put("format", "molniya-native-backup").put("version", 1)
-            .put("createdAt", java.time.Instant.now().toString())
+            .put("createdAt", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()))
         val tasks = JSONArray()
-        store.tasks().forEach { tasks.put(JSONObject().put("id", it.id).put("title", it.title).put("notes", it.notes).put("priority", it.priority).put("dueDate", it.dueDate).put("done", it.done)) }
+        store.tasks().forEach { tasks.put(JSONObject().put("id", it.id).put("title", it.title).put("notes", it.notes).put("priority", it.priority).put("dueDate", it.dueDate).put("done", it.done).put("area", it.area)) }
         val flights = JSONArray()
-        store.flights().forEach { flights.put(JSONObject().put("id", it.id).put("date", it.date).put("durationMinutes", it.durationMinutes).put("distanceKm", it.distanceKm).put("notes", it.notes)) }
+        store.flights().forEach { flights.put(JSONObject().put("id", it.id).put("date", it.date).put("durationMinutes", it.durationMinutes).put("distanceKm", it.distanceKm).put("notes", it.notes).put("board", it.board).put("pilot", it.pilot).put("location", it.location).put("status", it.status)) }
         return root.put("tasks", tasks).put("flights", flights).toString(2)
     }
 }
