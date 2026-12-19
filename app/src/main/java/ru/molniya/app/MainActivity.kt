@@ -36,6 +36,11 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var wakeEnabled = false
     private var oneShot = false
     private var ttsReady = false
+    private var goshaVoiceName = ""
+    private var goshaRate = 0.98f
+    private var goshaPitch = 1.02f
+    private var goshaVolume = 1.0f
+    private var goshaSoundEnabled = true
 
     private val locationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true || result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
@@ -72,7 +77,17 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
-        if (ttsReady) { tts?.language = Locale("ru", "RU"); tts?.setPitch(0.94f); tts?.setSpeechRate(0.97f); tts?.voices?.filter { it.locale.language == "ru" }?.sortedBy { voice -> val n=voice.name.lowercase(Locale.ROOT); if (n.contains("male") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1 }?.firstOrNull()?.let { tts?.voice = it }
+        if (ttsReady) {
+            tts?.language = Locale("ru", "RU")
+            val voices = tts?.voices.orEmpty().filter { it.locale.language == "ru" }
+            val preferred = voices.firstOrNull { it.name == goshaVoiceName }
+                ?: voices.sortedBy { voice ->
+                    val n = voice.name.lowercase(Locale.ROOT)
+                    if (n.contains("male") || n.contains("man") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1
+                }.firstOrNull()
+            preferred?.let { tts?.voice = it }
+            tts?.setPitch(goshaPitch)
+            tts?.setSpeechRate(goshaRate)
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
                 override fun onDone(id: String?) { handler.post { if (wakeEnabled) startRecognition(true) } }
@@ -146,14 +161,43 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun startGoshaWake() { runOnUiThread { wakeEnabled = true; oneShot = false; if (ensureAudioPermission()) startRecognition(true) } }
         @JavascriptInterface fun stopGoshaWake() { runOnUiThread { wakeEnabled = false; oneShot = false; stopRecognition() } }
         @JavascriptInterface fun listenGoshaOnce() { runOnUiThread { wakeEnabled = false; oneShot = true; stopRecognition(); if (ensureAudioPermission()) startRecognition(false) } }
-        @JavascriptInterface fun speakGosha(message: String, emotion: String) { runOnUiThread {
-            if (ttsReady && message.isNotBlank()) {
+        @JavascriptInterface fun getGoshaVoices(): String {
+            val voices = tts?.voices.orEmpty().filter { it.locale.language == "ru" }.sortedBy { voice ->
+                val n = voice.name.lowercase(Locale.ROOT)
+                if (n.contains("male") || n.contains("man") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1
+            }
+            val result = org.json.JSONArray()
+            voices.forEach { voice ->
+                val item = org.json.JSONObject()
+                item.put("name", voice.name)
+                item.put("label", "${voice.name} · ${voice.locale.displayName}")
+                item.put("quality", voice.quality)
+                result.put(item)
+            }
+            return result.toString()
+        }
+        @JavascriptInterface fun setGoshaVoice(name: String) { runOnUiThread {
+            goshaVoiceName = name
+            val voice = tts?.voices?.firstOrNull { it.name == name && it.locale.language == "ru" }
+            if (voice != null) { tts?.voice = voice; tts?.language = voice.locale }
+        } }
+        @JavascriptInterface fun setGoshaSpeechSettings(rate: Double, pitch: Double, volume: Double) { runOnUiThread {
+            goshaRate = rate.toFloat().coerceIn(0.75f, 1.25f)
+            goshaPitch = pitch.toFloat().coerceIn(0.75f, 1.3f)
+            goshaVolume = volume.toFloat().coerceIn(0f, 1f)
+            tts?.setSpeechRate(goshaRate); tts?.setPitch(goshaPitch)
+        } }
+        @JavascriptInterface fun setGoshaSoundEnabled(enabled: Boolean) { runOnUiThread { goshaSoundEnabled = enabled } }
+        @JavascriptInterface fun speakGosha(message: String, emotion: String, volume: Double) { runOnUiThread {
+            if (ttsReady && goshaSoundEnabled && message.isNotBlank()) {
                 if (wakeEnabled) stopRecognition()
                 val mood = emotion.lowercase(Locale.ROOT)
-                val pitch = when (mood) { "happy" -> 1.08f; "joke" -> 1.13f; "calm" -> 0.96f; else -> 1.02f }
-                val rate = when (mood) { "happy" -> 1.02f; "joke" -> 1.07f; "calm" -> 0.94f; else -> 0.98f }
-                tts?.setPitch(pitch); tts?.setSpeechRate(rate)
-                tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, null, "gosha-${System.currentTimeMillis()}")
+                val pitchFactor = when (mood) { "happy" -> 1.06f; "joke" -> 1.10f; "calm" -> 0.96f; else -> 1.0f }
+                val rateFactor = when (mood) { "happy" -> 1.02f; "joke" -> 1.05f; "calm" -> 0.96f; else -> 1.0f }
+                tts?.setPitch((goshaPitch * pitchFactor).coerceIn(0.75f, 1.5f))
+                tts?.setSpeechRate((goshaRate * rateFactor).coerceIn(0.75f, 1.25f))
+                val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (volume.toFloat() * goshaVolume).coerceIn(0f, 1f)) }
+                tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, params, "gosha-${System.currentTimeMillis()}")
             }
         } }
     }
