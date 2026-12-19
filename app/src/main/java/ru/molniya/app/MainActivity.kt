@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
@@ -110,6 +111,7 @@ class MainActivity:ComponentActivity(){
    if(selected=="Задачи"){ item{ TaskScreen(store) }
    }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
    }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="Карта"){ item{ NativeMapScreen() }
    }else if(selected=="Погода"){ item{ WeatherScreen() }
    }else if(selected=="RF LAB"){ item{ RfLabScreen() }
    }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
@@ -704,5 +706,45 @@ private fun loadNativeWeather(query: String): WeatherReport {
             }
         }
         Text("Источник: Open-Meteo. Прогноз требует подключения к интернету. Это справочная информация, а не разрешение на полёт.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    }
+}
+
+
+@Composable private fun NativeMapScreen() {
+    val context = LocalContext.current
+    var latitude by remember { mutableStateOf("52.5200") }
+    var longitude by remember { mutableStateOf("13.4050") }
+    var label by remember { mutableStateOf("Моя точка") }
+    var error by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("КАРТА И ТОЧКИ", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(label, { label = it }, Modifier.fillMaxWidth(), label = { Text("Название точки") }, singleLine = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(latitude, { latitude = it }, Modifier.weight(1f), label = { Text("Широта") }, singleLine = true)
+            OutlinedTextField(longitude, { longitude = it }, Modifier.weight(1f), label = { Text("Долгота") }, singleLine = true)
+        }
+        Button(onClick = {
+            val lat = latitude.replace(',', '.').toDoubleOrNull()
+            val lon = longitude.replace(',', '.').toDoubleOrNull()
+            if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+                error = "Координаты должны быть в диапазонах широта −90…90°, долгота −180…180°."
+            } else {
+                error = null
+                val encoded = java.net.URLEncoder.encode(label.ifBlank { "Моя точка" }, "UTF-8")
+                val geo = android.net.Uri.parse("geo:$lat,$lon?q=$lat,$lon($encoded)")
+                try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, geo)) }
+                catch (_: Exception) {
+                    val url = "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=14/$lat/$lon"
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                }
+            }
+        }, Modifier.fillMaxWidth()) { Text("Открыть точку на карте") }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Точка для прогноза и радиолинии", fontWeight = FontWeight.SemiBold)
+                Text("Эти координаты можно использовать в разделах «Погода» и RF LAB. Для просмотра карты откроется установленное картографическое приложение; если его нет, откроется OpenStreetMap.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+            }
+        }
     }
 }
