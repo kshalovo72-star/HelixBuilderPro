@@ -709,7 +709,7 @@ function saveVoiceEntry(section,text,label){
  const clean=text.trim().replace(/^[\s:,.—-]+|[\s:,.—-]+$/g,'');if(clean.length<2){say('Продиктуй сам текст после команды, и я аккуратно его сохраню.');return}
  data[section]=Array.isArray(data[section])?data[section]:[];
  data[section].push({text:clean,createdAt:Date.now(),date:new Date().toISOString().slice(0,10),source:'Гоша'});
- saveData();go(section);say('Готово! Записал в раздел «'+label+'»: '+clean,'happy');
+ saveData();go(section);say('Готово! Записал в раздел «'+label+'»: '+clean,'happy');return true;
 }
 function routeVoiceEntry(q,t){
  const body=q.replace(/^(гоша[\s,.:;!?-]*)?/i,'').replace(/^(пожалуйста[\s,]*)?(запиши|записать|занеси|внеси|сохрани|добавь|добавить|надиктуй|оформи)( мне)?( пожалуйста)?[\s,:-]*/i,'').trim();
