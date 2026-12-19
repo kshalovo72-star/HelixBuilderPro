@@ -103,3 +103,23 @@ adb logcat -d -v threadtime > molniya-crash-log.txt
 3. Реализовать импорт архива в Room/DataStore + файловое хранилище и сверку количества записей/контрольных сумм.
 4. Переносить каждый экран из инвентаря в Compose, сверяя сценарии с LegacyActivity.
 5. Перевести точку входа на полностью нативный экран только после покрытия функций и проверки данных.
+## Текущий статус работ (обновлено 2026-12-19)
+
+- Compose entry screen and Gradle Compose setup are present on feature/compose-migration.
+- The original WebView activity is preserved as LegacyActivity; its old MainActivity references were renamed to LegacyActivity so the classes can coexist.
+- The Compose home screen opens the complete legacy app and has a dedicated full-backup action.
+- Full-backup export is implemented in LegacyActivity: localStorage values and every IndexedDB database/object store are serialized; object-store primary keys are preserved; Blob/File values are converted to base64 with MIME/name metadata. The user chooses the destination through Android's document picker.
+- Backup import, restore verification and checksums are not implemented yet. Do not uninstall/clear app data or treat the export as a verified migration until import and round-trip tests exist.
+- The CI workflow file includes feature/compose-migration, but no workflow run result was available from the GitHub connection at this checkpoint. The branch must still pass an actual Gradle assembleDebug before distributing an APK.
+
+### Backup format
+
+The export is JSON with format `molniya-backup`, version `1`, creation timestamp, a `localStorage` object, and an `indexedDB` array. Each database entry carries its name/version and stores; each store carries entries as `{key, value}` pairs. Blob values use a tagged object containing MIME type, optional filename and base64 data. This format is designed to preserve out-of-line IndexedDB keys as well as media bytes.
+
+### Immediate next engineering tasks
+
+1. Add automated schema/size checks and a restore importer that recreates IndexedDB databases, stores, keys and Blob values without overwriting existing data by default.
+2. Verify export/import round-trip on a test profile and compare record counts, key sets and media SHA-256 checksums.
+3. Implement native Room/DataStore repositories only after the JSON backup can be restored reliably; keep the backup archive as rollback source.
+4. Port the dashboard and one feature screen at a time into Compose, retaining LegacyActivity until feature parity is demonstrated.
+5. Capture real device crash logs before asserting the original crash cause is fixed.
