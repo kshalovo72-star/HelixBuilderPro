@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 val rateFactor = when (mood) { "happy" -> 1.02f; "joke" -> 1.05f; "calm" -> 0.96f; else -> 1.0f }
                 tts?.setPitch((goshaPitch * pitchFactor).coerceIn(0.75f, 1.5f))
                 tts?.setSpeechRate((goshaRate * rateFactor).coerceIn(0.75f, 1.25f))
-                val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (volume.toFloat() * goshaVolume).coerceIn(0f, 1f)) }
+                val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.toFloat().coerceIn(0f, 1f)) }
                 tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, params, "gosha-${System.currentTimeMillis()}")
             }
         } }
