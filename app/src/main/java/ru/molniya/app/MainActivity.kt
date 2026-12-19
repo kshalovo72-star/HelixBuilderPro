@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MigrationHome { startActivity(Intent(this, LegacyActivity::class.java)) }
+                    MigrationHome(onOpenLegacy = { startActivity(Intent(this, LegacyActivity::class.java)) }, onBackup = { startActivity(Intent(this, LegacyActivity::class.java).putExtra("create_backup", true)) })
                 }
             }
         }
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun MigrationHome(onOpenLegacy: () -> Unit) {
+private fun MigrationHome(onOpenLegacy: () -> Unit, onBackup: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -52,6 +52,10 @@ private fun MigrationHome(onOpenLegacy: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         Button(onClick = onOpenLegacy, modifier = Modifier.fillMaxWidth()) {
             Text("Открыть все функции старой Молнии")
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onBackup, modifier = Modifier.fillMaxWidth()) {
+            Text("Создать резервную копию данных")
         }
     }
 }
