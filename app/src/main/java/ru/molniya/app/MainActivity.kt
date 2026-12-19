@@ -37,6 +37,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var oneShot = false
     private var ttsReady = false
     private var goshaVoiceName = ""
+    private var goshaEngineName = ""
+    private var goshaStyle = "companion"
+    private var appResumed = false
+    private var wakeRetryCount = 0
     private var goshaRate = 0.98f
     private var goshaPitch = 1.02f
     private var goshaVolume = 1.0f
@@ -77,35 +81,46 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
-        if (ttsReady) {
-            tts?.language = Locale("ru", "RU")
-            val voices = tts?.voices.orEmpty().filter { it.locale.language == "ru" }
-            val preferred = voices.firstOrNull { it.name == goshaVoiceName }
-                ?: voices.sortedBy { voice ->
-                    val n = voice.name.lowercase(Locale.ROOT)
-                    if (n.contains("male") || n.contains("man") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1
-                }.firstOrNull()
-            preferred?.let { tts?.voice = it }
-            tts?.setPitch(goshaPitch)
-            tts?.setSpeechRate(goshaRate)
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { handler.post { if (wakeEnabled) startRecognition(true) } }
-                @Deprecated("Deprecated in Java") override fun onError(id: String?) { handler.post { if (wakeEnabled) startRecognition(true) } }
-            })
-        }
+        if (!ttsReady) { notifyGosha("Не удалось запустить синтез речи Android. Проверь установленный движок озвучки."); return }
+        tts?.language = Locale("ru", "RU")
+        val voices = tts?.voices.orEmpty().filter { it.locale.language == "ru" }
+        val preferred = voices.firstOrNull { it.name == goshaVoiceName } ?: voices.firstOrNull()
+        if (preferred != null) { tts?.voice = preferred; goshaVoiceName = preferred.name }
+        else { goshaVoiceName = "" }
+        applyGoshaSpeechDefaults()
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) { handler.post { if (wakeEnabled && appResumed) startRecognition(true) } }
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) { handler.post { if (wakeEnabled && appResumed) startRecognition(true) } }
+        })
+        web.post { web.evaluateJavascript("window.Gosha&&window.Gosha.onTtsReady&&window.Gosha.onTtsReady()", null) }
+    }
+
+    private fun goshaStyleFactors(): Pair<Float, Float> = when (goshaStyle) {
+        "energetic" -> 1.16f to 1.10f
+        "bass" -> 0.72f to 0.91f
+        "cartoon" -> 1.36f to 1.15f
+        "robot" -> 0.90f to 0.88f
+        "calm" -> 0.91f to 0.86f
+        else -> 1.0f to 1.0f
+    }
+
+    private fun applyGoshaSpeechDefaults() {
+        val (pitchFactor, rateFactor) = goshaStyleFactors()
+        tts?.setPitch((goshaPitch * pitchFactor).coerceIn(0.60f, 1.60f))
+        tts?.setSpeechRate((goshaRate * rateFactor).coerceIn(0.65f, 1.35f))
     }
 
     private fun notifyGosha(message: String) {
         if (::web.isInitialized) web.post { web.evaluateJavascript("window.Gosha&&window.Gosha.onNativeMessage(${org.json.JSONObject.quote(message)})", null) }
     }
-    private fun startPendingSpeech() { if (wakeEnabled) startRecognition(true) else if (oneShot) startRecognition(false) }
+    private fun startPendingSpeech() { if (appResumed && wakeEnabled) startRecognition(true) else if (appResumed && oneShot) startRecognition(false) }
     private fun ensureAudioPermission(): Boolean {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true
         audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO); return false
     }
     private fun startRecognition(isWake: Boolean) {
-        if (!::web.isInitialized || isFinishing || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+        if (!::web.isInitialized || isFinishing || !appResumed || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             notifyGosha("На устройстве не найден сервис распознавания речи. Включи службу голосового ввода Android.")
             wakeEnabled = false; oneShot = false; return
@@ -114,14 +129,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             speech?.destroy()
             speech = SpeechRecognizer.createSpeechRecognizer(this)
             speech?.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { notifyGosha(if (isWake) "Слушаю имя «Гоша»…" else "Говори, я слушаю…") }
+                override fun onReadyForSpeech(params: Bundle?) { wakeRetryCount = 0; notifyGosha(if (isWake) "Слушаю имя «Гоша»…" else "Говори, я слушаю…") }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
                 override fun onError(error: Int) {
                     speech?.cancel()
-                    if (isWake && wakeEnabled) handler.postDelayed({ startRecognition(true) }, 900)
+                    if (isWake && wakeEnabled && appResumed) { wakeRetryCount = (wakeRetryCount + 1).coerceAtMost(8); val delay = (700L + wakeRetryCount * 450L).coerceAtMost(4300L); handler.postDelayed({ startRecognition(true) }, delay) }
                     else { oneShot = false; notifyGosha("Не расслышал. Скажи команду чуть медленнее и ближе к микрофону или нажми микрофон ещё раз.") }
                 }
                 override fun onResults(results: Bundle?) {
@@ -130,7 +145,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     val bestIndex = alternatives.indices.maxByOrNull { i -> confidence?.getOrNull(i) ?: (1f - i * 0.08f) } ?: 0
                     val heard = alternatives.getOrNull(bestIndex).orEmpty()
                     if (heard.isNotBlank()) web.post { web.evaluateJavascript("window.Gosha&&window.Gosha.onSpeech(${org.json.JSONObject.quote(heard)})", null) }
-                    if (isWake && wakeEnabled) handler.postDelayed({ startRecognition(true) }, 550)
+                    if (isWake && wakeEnabled && appResumed) handler.postDelayed({ startRecognition(true) }, 550)
                     else { oneShot = false; notifyGosha(if (heard.isBlank()) "Не расслышал. Попробуй ещё раз." else "Готово.") }
                 }
                 override fun onPartialResults(partialResults: Bundle?) {}
@@ -161,50 +176,80 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun startGoshaWake() { runOnUiThread { wakeEnabled = true; oneShot = false; if (ensureAudioPermission()) startRecognition(true) } }
         @JavascriptInterface fun stopGoshaWake() { runOnUiThread { wakeEnabled = false; oneShot = false; stopRecognition() } }
         @JavascriptInterface fun listenGoshaOnce() { runOnUiThread { wakeEnabled = false; oneShot = true; stopRecognition(); if (ensureAudioPermission()) startRecognition(false) } }
-        @JavascriptInterface fun getGoshaVoices(): String {
-            val voices = tts?.voices.orEmpty().filter { it.locale.language == "ru" }.sortedBy { voice ->
-                val n = voice.name.lowercase(Locale.ROOT)
-                if (n.contains("male") || n.contains("man") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1
-            }
+        @JavascriptInterface fun getGoshaEngines(): String {
             val result = org.json.JSONArray()
-            voices.forEach { voice ->
+            tts?.engines.orEmpty().sortedBy { if (it.name == tts?.defaultEngine) 0 else 1 }.forEach { engine ->
                 val item = org.json.JSONObject()
-                item.put("name", voice.name)
-                item.put("label", "${voice.name} · ${voice.locale.displayName}")
-                item.put("quality", voice.quality)
+                item.put("name", engine.name)
+                item.put("label", engine.label ?: engine.name)
+                item.put("default", engine.name == tts?.defaultEngine)
                 result.put(item)
             }
             return result.toString()
         }
+        @JavascriptInterface fun getGoshaVoices(): String {
+            if (!ttsReady) return "[]"
+            val result = org.json.JSONArray()
+            tts?.voices.orEmpty().filter { it.locale.language == "ru" }.sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }.thenBy { it.name }).forEach { voice ->
+                val item = org.json.JSONObject()
+                item.put("name", voice.name)
+                item.put("label", "${voice.name} · ${voice.locale.displayName}" + if (voice.isNetworkConnectionRequired) " · интернет" else "")
+                item.put("quality", voice.quality)
+                item.put("network", voice.isNetworkConnectionRequired)
+                result.put(item)
+            }
+            return result.toString()
+        }
+        @JavascriptInterface fun setGoshaEngine(name: String) { runOnUiThread {
+            if (name == goshaEngineName) return@runOnUiThread
+            val installed = tts?.engines.orEmpty().any { it.name == name }
+            if (name.isNotBlank() && !installed) { notifyGosha("Выбранный движок озвучки не установлен."); return@runOnUiThread }
+            ttsReady = false
+            tts?.stop()
+            tts?.shutdown()
+            goshaEngineName = name
+            tts = if (name.isBlank()) TextToSpeech(this@MainActivity, this@MainActivity)
+                  else TextToSpeech(this@MainActivity, this@MainActivity, name)
+        } }
         @JavascriptInterface fun setGoshaVoice(name: String) { runOnUiThread {
-            goshaVoiceName = name
             val voice = tts?.voices?.firstOrNull { it.name == name && it.locale.language == "ru" }
-            if (voice != null) { tts?.voice = voice; tts?.language = voice.locale }
+            if (name.isBlank()) { goshaVoiceName = ""; tts?.language = Locale("ru", "RU") }
+            else if (voice != null) { goshaVoiceName = voice.name; tts?.voice = voice; tts?.language = voice.locale }
+            else { goshaVoiceName = "" }
+        } }
+        @JavascriptInterface fun setGoshaVoiceStyle(style: String) { runOnUiThread {
+            goshaStyle = style.takeIf { it in setOf("companion", "energetic", "bass", "cartoon", "robot", "calm") } ?: "companion"
+            applyGoshaSpeechDefaults()
         } }
         @JavascriptInterface fun setGoshaSpeechSettings(rate: Double, pitch: Double, volume: Double) { runOnUiThread {
             goshaRate = rate.toFloat().coerceIn(0.75f, 1.25f)
             goshaPitch = pitch.toFloat().coerceIn(0.75f, 1.3f)
             goshaVolume = volume.toFloat().coerceIn(0f, 1f)
-            tts?.setSpeechRate(goshaRate); tts?.setPitch(goshaPitch)
+            applyGoshaSpeechDefaults()
         } }
-        @JavascriptInterface fun setGoshaSoundEnabled(enabled: Boolean) { runOnUiThread { goshaSoundEnabled = enabled } }
-        @JavascriptInterface fun speakGosha(message: String, emotion: String, volume: Double) { runOnUiThread {
+        @JavascriptInterface fun setGoshaSoundEnabled(enabled: Boolean) { runOnUiThread {
+            goshaSoundEnabled = enabled
+            if (!enabled) tts?.stop()
+        } }
+        @JavascriptInterface fun speakGosha(message: String, emotion: String, volume: Double, style: String) { runOnUiThread {
             if (ttsReady && goshaSoundEnabled && message.isNotBlank()) {
                 if (wakeEnabled) stopRecognition()
+                goshaStyle = style.takeIf { it in setOf("companion", "energetic", "bass", "cartoon", "robot", "calm") } ?: goshaStyle
+                val (stylePitch, styleRate) = goshaStyleFactors()
                 val mood = emotion.lowercase(Locale.ROOT)
-                val pitchFactor = when (mood) { "happy" -> 1.06f; "joke" -> 1.10f; "calm" -> 0.96f; else -> 1.0f }
-                val rateFactor = when (mood) { "happy" -> 1.02f; "joke" -> 1.05f; "calm" -> 0.96f; else -> 1.0f }
-                tts?.setPitch((goshaPitch * pitchFactor).coerceIn(0.75f, 1.5f))
-                tts?.setSpeechRate((goshaRate * rateFactor).coerceIn(0.75f, 1.25f))
+                val pitchMood = when (mood) { "happy" -> 1.05f; "joke" -> 1.12f; "calm" -> 0.96f; else -> 1.0f }
+                val rateMood = when (mood) { "happy" -> 1.03f; "joke" -> 1.06f; "calm" -> 0.96f; else -> 1.0f }
+                tts?.setPitch((goshaPitch * stylePitch * pitchMood).coerceIn(0.60f, 1.60f))
+                tts?.setSpeechRate((goshaRate * styleRate * rateMood).coerceIn(0.65f, 1.35f))
                 val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.toFloat().coerceIn(0f, 1f)) }
                 tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, params, "gosha-${System.currentTimeMillis()}")
             }
         } }
     }
 
-    override fun onPause() { super.onPause(); if (wakeEnabled) stopRecognition() }
-    override fun onResume() { super.onResume(); if (wakeEnabled && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) handler.postDelayed({ startRecognition(true) }, 500) }
-    override fun onDestroy() { wakeEnabled = false; oneShot = false; stopRecognition(); tts?.stop(); tts?.shutdown(); tts = null; if (::web.isInitialized) web.destroy(); super.onDestroy() }
+    override fun onPause() { appResumed = false; super.onPause(); oneShot = false; stopRecognition() }
+    override fun onResume() { super.onResume(); appResumed = true; if (wakeEnabled && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) handler.postDelayed({ startRecognition(true) }, 500) }
+    override fun onDestroy() { appResumed = false; wakeEnabled = false; oneShot = false; stopRecognition(); tts?.stop(); tts?.shutdown(); tts = null; if (::web.isInitialized) web.destroy(); super.onDestroy() }
 
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -212,5 +257,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         if (requestCode == 4102) { val result = if (resultCode == Activity.RESULT_OK && data?.data != null) arrayOf(data.data!!) else null; uploadCallback?.onReceiveValue(result); uploadCallback = null }
     }
     @Deprecated("Deprecated in Android")
-    override fun onBackPressed() { if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed() }
+    override fun onBackPressed() {
+        if (!::web.isInitialized) { super.onBackPressed(); return }
+        web.evaluateJavascript("window.MolniyaBack ? window.MolniyaBack() : false") { result ->
+            if (result != "true") super.onBackPressed()
+        }
+    }
 }
