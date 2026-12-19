@@ -10,7 +10,8 @@ data class NativeTask(
     val notes: String = "",
     val priority: String = "Обычный",
     val dueDate: String = "",
-    val done: Boolean = false
+    val done: Boolean = false,
+    val area: String = "general"
 )
 
 data class NativeFlight(
@@ -18,7 +19,11 @@ data class NativeFlight(
     val date: String,
     val durationMinutes: Int,
     val distanceKm: Double,
-    val notes: String = ""
+    val notes: String = "",
+    val board: String = "",
+    val pilot: String = "",
+    val location: String = "",
+    val status: String = "Выполнено"
 )
 
 /** Local, offline-first storage for native Compose records. */
@@ -29,14 +34,14 @@ class NativeStore(context: Context) {
         (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
             NativeTask(o.optLong("id"), o.optString("title"), o.optString("notes"),
-                o.optString("priority", "Обычный"), o.optString("dueDate"), o.optBoolean("done"))
+                o.optString("priority", "Обычный"), o.optString("dueDate"), o.optBoolean("done"), o.optString("area", "general"))
         }
     }
 
     fun saveTasks(items: List<NativeTask>) {
         val array = JSONArray()
         items.forEach { t -> array.put(JSONObject().put("id", t.id).put("title", t.title)
-            .put("notes", t.notes).put("priority", t.priority).put("dueDate", t.dueDate).put("done", t.done)) }
+            .put("notes", t.notes).put("priority", t.priority).put("dueDate", t.dueDate).put("done", t.done).put("area", t.area)) }
         prefs.edit().putString("tasks", array.toString()).apply()
     }
 
@@ -44,14 +49,14 @@ class NativeStore(context: Context) {
         (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
             NativeFlight(o.optLong("id"), o.optString("date"), o.optInt("durationMinutes"),
-                o.optDouble("distanceKm"), o.optString("notes"))
+                o.optDouble("distanceKm"), o.optString("notes"), o.optString("board"), o.optString("pilot"), o.optString("location"), o.optString("status", "Выполнено"))
         }
     }
 
     fun saveFlights(items: List<NativeFlight>) {
         val array = JSONArray()
         items.forEach { f -> array.put(JSONObject().put("id", f.id).put("date", f.date)
-            .put("durationMinutes", f.durationMinutes).put("distanceKm", f.distanceKm).put("notes", f.notes)) }
+            .put("durationMinutes", f.durationMinutes).put("distanceKm", f.distanceKm).put("notes", f.notes).put("board", f.board).put("pilot", f.pilot).put("location", f.location).put("status", f.status)) }
         prefs.edit().putString("flights", array.toString()).apply()
     }
 
