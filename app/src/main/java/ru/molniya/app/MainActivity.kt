@@ -804,8 +804,11 @@ private fun loadNativeWeather(query: String): WeatherReport {
     var rotation by remember { mutableFloatStateOf(25f) }
     val wavelength = 299.792458 / frequency
     val drivenLength = wavelength / 2.0
+    val primaryColor = primaryColor
+    val secondaryColor = secondaryColor
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("3D-СТУДИЯ • YAGI", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("3D-СТУДИЯ • YAGI", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Text("Модель направленной антенны", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Canvas(Modifier.fillMaxWidth().height(230.dp).padding(10.dp)) {
@@ -823,16 +826,16 @@ private fun loadNativeWeather(query: String): WeatherReport {
                     Triple(projectedX, scale, i)
                 }
                 val boomY = cy + 18f
-                drawLine(MaterialTheme.colorScheme.onSurface.copy(alpha = .8f), Offset(points.first().first, boomY), Offset(points.last().first, boomY), 5.dp.toPx(), StrokeCap.Round)
+                drawLine(onSurfaceColor.copy(alpha = .8f), Offset(points.first().first, boomY), Offset(points.last().first, boomY), 5.dp.toPx(), StrokeCap.Round)
                 points.forEach { (x, scale, index) ->
                     val isDriven = index == count / 2
                     val length = (if (index == 0) drivenLength * 1.08 else if (isDriven) drivenLength else drivenLength * (1.0 - index * .018)) * 100f * scale
                     val halfLen = (length.toFloat() * size.height / 140f).coerceIn(12f, size.height * .42f)
-                    val tint = if (isDriven) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                    val tint = if (isDriven) primaryColor else secondaryColor
                     drawLine(tint, Offset(x, boomY - halfLen), Offset(x, boomY + halfLen), if (isDriven) 4.dp.toPx() else 2.dp.toPx(), StrokeCap.Round)
                     drawCircle(tint, 3.dp.toPx(), Offset(x, boomY))
                 }
-                drawLine(MaterialTheme.colorScheme.primary.copy(alpha = .45f), Offset(cx, 12f), Offset(cx, size.height - 12f), 1.dp.toPx())
+                drawLine(primaryColor.copy(alpha = .45f), Offset(cx, 12f), Offset(cx, size.height - 12f), 1.dp.toPx())
             }
         }
         Text("Частота: ${frequency.toInt()} MHz")
@@ -843,7 +846,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
         Slider(value = rotation, onValueChange = { rotation = it }, valueRange = 0f..180f)
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("ГЕОМЕТРИЯ МОДЕЛИ", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("ГЕОМЕТРИЯ МОДЕЛИ", color = primaryColor, fontWeight = FontWeight.Bold)
                 Text("Длина волны: %.1f мм".format(java.util.Locale.US, wavelength * 1000))
                 Text("Ориентировочная длина активного элемента: %.1f мм".format(java.util.Locale.US, drivenLength * 1000))
                 Text("Элементы: ${elements.toInt()} • расчётная частота: ${frequency.toInt()} MHz")
