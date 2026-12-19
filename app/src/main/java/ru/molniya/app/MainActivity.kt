@@ -112,6 +112,7 @@ class MainActivity:ComponentActivity(){
    if(selected=="Задачи"){ item{ TaskScreen(store) }
    }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
    }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="3D-студия"){ item{ AntennaStudioScreen() }
    }else if(selected=="Медиа"){ item{ MediaScreen(store) }
    }else if(selected=="Карта"){ item{ NativeMapScreen() }
    }else if(selected=="Погода"){ item{ WeatherScreen() }
@@ -793,5 +794,61 @@ private fun loadNativeWeather(query: String): WeatherReport {
             }
         }
         Text("Файлы остаются в исходном хранилище Android и доступны приложению по сохранённому URI. Перенос содержимого старой IndexedDB и включение файлов в экспортную копию ещё не реализованы.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    }
+}
+
+
+@Composable private fun AntennaStudioScreen() {
+    var frequency by remember { mutableFloatStateOf(5800f) }
+    var elements by remember { mutableFloatStateOf(7f) }
+    var rotation by remember { mutableFloatStateOf(25f) }
+    val wavelength = 299.792458 / frequency
+    val drivenLength = wavelength / 2.0
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("3D-СТУДИЯ • YAGI", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("Модель направленной антенны", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Canvas(Modifier.fillMaxWidth().height(230.dp).padding(10.dp)) {
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val angle = Math.toRadians(rotation.toDouble())
+                val count = elements.toInt().coerceIn(3, 11)
+                val spacing = size.width * .075f
+                val half = (count - 1) / 2f
+                val points = (0 until count).map { i ->
+                    val x = (i - half) * spacing
+                    val projectedX = cx + (x * kotlin.math.cos(angle)).toFloat()
+                    val depth = x * kotlin.math.sin(angle)
+                    val scale = (1.0 / (1.0 + depth / 500.0)).toFloat().coerceIn(.65f, 1.35f)
+                    Triple(projectedX, scale, i)
+                }
+                val boomY = cy + 18f
+                drawLine(MaterialTheme.colorScheme.onSurface.copy(alpha = .8f), Offset(points.first().first, boomY), Offset(points.last().first, boomY), 5.dp.toPx(), StrokeCap.Round)
+                points.forEach { (x, scale, index) ->
+                    val isDriven = index == count / 2
+                    val length = (if (index == 0) drivenLength * 1.08 else if (isDriven) drivenLength else drivenLength * (1.0 - index * .018)) * 100f * scale
+                    val halfLen = (length.toFloat() * size.height / 140f).coerceIn(12f, size.height * .42f)
+                    val tint = if (isDriven) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                    drawLine(tint, Offset(x, boomY - halfLen), Offset(x, boomY + halfLen), if (isDriven) 4.dp.toPx() else 2.dp.toPx(), StrokeCap.Round)
+                    drawCircle(tint, 3.dp.toPx(), Offset(x, boomY))
+                }
+                drawLine(MaterialTheme.colorScheme.primary.copy(alpha = .45f), Offset(cx, 12f), Offset(cx, size.height - 12f), 1.dp.toPx())
+            }
+        }
+        Text("Частота: ${frequency.toInt()} MHz")
+        Slider(value = frequency, onValueChange = { frequency = it }, valueRange = 400f..12000f)
+        Text("Количество элементов: ${elements.toInt()}")
+        Slider(value = elements, onValueChange = { elements = it }, valueRange = 3f..11f, steps = 7)
+        Text("Поворот модели: ${rotation.toInt()}°")
+        Slider(value = rotation, onValueChange = { rotation = it }, valueRange = 0f..180f)
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("ГЕОМЕТРИЯ МОДЕЛИ", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("Длина волны: %.1f мм".format(java.util.Locale.US, wavelength * 1000))
+                Text("Ориентировочная длина активного элемента: %.1f мм".format(java.util.Locale.US, drivenLength * 1000))
+                Text("Элементы: ${elements.toInt()} • расчётная частота: ${frequency.toInt()} MHz")
+            }
+        }
+        Text("Это интерактивная параметрическая визуализация и первичная оценка размеров Yagi. Она не заменяет электромагнитное моделирование, диаграмму направленности и проверку согласования.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
     }
 }
