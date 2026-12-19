@@ -1,0 +1,31 @@
+name: Build Molniya 3D (Godot Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/compose-migration
+    paths:
+      - 'godot-prototype/**'
+      - '.github/workflows/godot-android.yml'
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import Godot project
+        run: godot --headless --editor --path godot-prototype --quit
+      - name: Export Android APK
+        run: |
+          mkdir -p godot-prototype/build
+          godot --headless --path godot-prototype --export-debug "Android" godot-prototype/build/Molniya3D.apk
+      - name: Upload Godot APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Molniya3D-Godot-Android
+          path: godot-prototype/build/Molniya3D.apk
+          if-no-files-found: error
