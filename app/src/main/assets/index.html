@@ -373,7 +373,7 @@ $('rfStop').onclick=()=>clearInterval(rfTimer);
 function draw(){
 if(cur==='Задачи'){
  $('taskDetail').hidden=true;$('nav').hidden=true;$('newYearBanner').hidden=true;$('page').hidden=false;$('backPage').hidden=false;
- $('h').textContent='✅ Задачи';$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('stats').hidden=true;$('flight').hidden=true;$('weather').hidden=true;$('mapPanel').hidden=true;$('rfLab').hidden=true;$('timer').hidden=true;$('fsort').hidden=true;
+ $('h').textContent='✅ Задачи';$('backPage').hidden=!!taskArea;$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('stats').hidden=true;$('flight').hidden=true;$('weather').hidden=true;$('mapPanel').hidden=true;$('rfLab').hidden=true;$('timer').hidden=true;$('fsort').hidden=true;
  $('taskHub').hidden=!!taskArea;$('taskWorkspace').hidden=!taskArea;
  if(taskArea){renderTaskArea();}else{renderTaskHub();}
  return;
