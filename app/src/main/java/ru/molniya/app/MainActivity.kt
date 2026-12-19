@@ -49,7 +49,7 @@ private val sections=listOf(
  Section("Статистика","Сводки и динамика","stats"),Section("Напоминания","События и уведомления","reminder"),
  Section("Оборудование","Состояние и обслуживание","equipment"),Section("Журнал","История работ","journal"),
  Section("RF LAB","Радиочастоты и расчёты","rf"),Section("Медиа","Фото и файлы","media"),
- Section("3D-студия","Модели и визуализация","studio"),Section("Гоша","Голосовой помощник","gosha")
+ Section("3D-студия","Модели и визуализация","studio"),Section("Гоша","Голосовой помощник","gosha"),Section("Настройки","Параметры приложения","settings")
 )
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
@@ -204,7 +204,7 @@ class MainActivity:ComponentActivity(){
    }else if(selected=="Задачи"){item{TaskScreen(store)}
    }else if(selected=="Вылеты"){item{FlightScreen(store)}
    }else if(selected=="Напоминания"||selected=="Оборудование"||selected=="Журнал"){item{RecordScreen(store,selected)}
-   }else if(selected=="Гоша"){item{GoshaScreen(store)}
+   }else if(selected=="Настройки"){item{SettingsScreen(onBackup,onImport)}\n   }else if(selected=="Гоша"){item{GoshaScreen(store)}
    }else if(selected=="3D-студия"){item{AntennaStudioScreen()}
    }else if(selected=="Медиа"){item{MediaScreen(store)}
    }else if(selected=="Карта"){item{NativeMapScreen()}
@@ -275,10 +275,46 @@ class MainActivity:ComponentActivity(){
     }}
     if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(12.dp),fontSize=12.sp)}}
    }
-   item{Text("MOLNIYA • PREMIUM",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.32f),fontSize=9.sp,letterSpacing=1.2.sp)}
+
   }
  }
  SnowfallOverlay(Modifier.fillMaxSize())
+}
+@Composable private fun SettingsScreen(onBackup:()->Unit,onImport:()->Unit){
+ Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
+  Text("НАСТРОЙКИ ПРИЛОЖЕНИЯ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+  Card(shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
+   Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+     TechIcon("settings",Modifier.size(25.dp),MaterialTheme.colorScheme.primary)
+     Text("Общие параметры",fontWeight=FontWeight.Bold,fontSize=16.sp)
+    }
+    Text("Оформление приложения и служебные параметры будут собраны здесь.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))
+   }
+  }
+  Text("ДАННЫЕ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+  Card(shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
+   Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
+     TechIcon("journal",Modifier.size(22.dp),MaterialTheme.colorScheme.primary)
+     Column(Modifier.weight(1f)){
+      Text("Резервная копия",fontWeight=FontWeight.SemiBold)
+      Text("Сохранить данные приложения",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
+     }
+     TextButton(onClick=onBackup){Text("Экспорт")}
+    }
+    Divider(color=MaterialTheme.colorScheme.onSurface.copy(alpha=.08f))
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
+     TechIcon("media",Modifier.size(22.dp),MaterialTheme.colorScheme.primary)
+     Column(Modifier.weight(1f)){
+      Text("Восстановление",fontWeight=FontWeight.SemiBold)
+      Text("Загрузить сохранённую копию",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
+     }
+     TextButton(onClick=onImport){Text("Импорт")}
+    }
+   }
+  }
+ }
 }
 @Composable private fun QuickAction(icon:String,title:String,subtitle:String,modifier:Modifier,onClick:()->Unit){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
