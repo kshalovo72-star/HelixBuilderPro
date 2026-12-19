@@ -804,8 +804,8 @@ private fun loadNativeWeather(query: String): WeatherReport {
     var rotation by remember { mutableFloatStateOf(25f) }
     val wavelength = 299.792458 / frequency
     val drivenLength = wavelength / 2.0
-    val primaryColor = primaryColor
-    val secondaryColor = secondaryColor
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("3D-СТУДИЯ • YAGI", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
