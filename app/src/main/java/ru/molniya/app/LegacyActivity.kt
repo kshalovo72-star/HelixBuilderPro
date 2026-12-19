@@ -63,7 +63,15 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         web.settings.allowFileAccess = true; web.settings.allowUniversalAccessFromFileURLs = true
         web.settings.setGeolocationEnabled(true); web.settings.mediaPlaybackRequiresUserGesture = true
         web.addJavascriptInterface(AlpineBridge(), "AndroidBridge")
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (intent.getBooleanExtra("create_backup", false)) {
+                    intent.removeExtra("create_backup")
+                    handler.postDelayed({ startLegacyDataExport() }, 900)
+                }
+            }
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
                 if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
@@ -165,7 +173,58 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
     private fun stopRecognition() { handler.removeCallbacksAndMessages(null); try { speech?.cancel(); speech?.destroy() } catch (_: Exception) {}; speech = null }
 
+    private var pendingBackupJson: String? = null
+
+    private fun startLegacyDataExport() {
+        val script = """
+            (async () => {
+              const plain = async (v) => {
+                if (v == null || typeof v !== 'object') return v;
+                if (v instanceof Blob) {
+                  const data = await new Promise((resolve,reject) => {
+                    const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1] || '');
+                    r.onerror = reject; r.readAsDataURL(v);
+                  });
+                  return {__molniyaType:'Blob',mime:v.type,name:v.name || '',data};
+                }
+                if (v instanceof Date) return {__molniyaType:'Date',value:v.toISOString()};
+                if (ArrayBuffer.isView(v)) return {__molniyaType:'TypedArray',name:v.constructor.name,data:Array.from(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))};
+                if (v instanceof ArrayBuffer) return {__molniyaType:'ArrayBuffer',data:Array.from(new Uint8Array(v))};
+                if (Array.isArray(v)) return Promise.all(v.map(plain));
+                const out = {}; for (const [k,val] of Object.entries(v)) out[k] = await plain(val); return out;
+              };
+              const snapshot = {format:'molniya-backup',version:1,createdAt:new Date().toISOString(),localStorage:{},indexedDB:[]};
+              for (let i=0;i<localStorage.length;i++) { const k=localStorage.key(i); snapshot.localStorage[k]=localStorage.getItem(k); }
+              if (indexedDB.databases) for (const info of await indexedDB.databases()) {
+                if (!info.name) continue;
+                const db = await new Promise((resolve,reject) => { const q=indexedDB.open(info.name); q.onsuccess=()=>resolve(q.result); q.onerror=()=>reject(q.error); });
+                const entry={name:db.name,version:db.version,stores:[]};
+                for (const name of Array.from(db.objectStoreNames)) {
+                  const records=await new Promise((resolve,reject) => { const tx=db.transaction(name,'readonly'); const q=tx.objectStore(name).getAll(); q.onsuccess=()=>resolve(q.result); q.onerror=()=>reject(q.error); });
+                  entry.stores.push({name,records:await plain(records)});
+                }
+                db.close(); snapshot.indexedDB.push(entry);
+              }
+              AndroidBridge.saveBackup(JSON.stringify(snapshot));
+            })().catch(e => AndroidBridge.backupFailed(String(e && e.message || e)));
+        """.trimIndent()
+        web.evaluateJavascript(script, null)
+    }
+
     inner class AlpineBridge {
+        @JavascriptInterface fun saveBackup(json: String) {
+            runOnUiThread {
+                pendingBackupJson = json
+                val picker = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"
+                    putExtra(Intent.EXTRA_TITLE, "Molniya-full-backup-${System.currentTimeMillis()}.json")
+                }
+                startActivityForResult(picker, 4103)
+            }
+        }
+        @JavascriptInterface fun backupFailed(message: String) {
+            runOnUiThread { Toast.makeText(this@LegacyActivity, "Не удалось подготовить копию: $message", Toast.LENGTH_LONG).show() }
+        }
         @JavascriptInterface fun openAlpineQuest(lat: Double, lon: Double, label: String) { runOnUiThread {
             val query = Uri.encode("$lat,$lon ($label)"); val geo = Uri.parse("geo:$lat,$lon?q=$query")
             try { startActivity(Intent(Intent.ACTION_VIEW, geo)) } catch (_: Exception) {
@@ -258,6 +317,16 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 4102) { val result = if (resultCode == Activity.RESULT_OK && data?.data != null) arrayOf(data.data!!) else null; uploadCallback?.onReceiveValue(result); uploadCallback = null }
+        if (requestCode == 4103) {
+            val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
+            val payload = pendingBackupJson; pendingBackupJson = null
+            if (uri != null && payload != null) try {
+                contentResolver.openOutputStream(uri)?.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                Toast.makeText(this, "Резервная копия Молнии сохранена", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "Ошибка сохранения копии: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
     }
     @Deprecated("Deprecated in Android")
     override fun onBackPressed() {
