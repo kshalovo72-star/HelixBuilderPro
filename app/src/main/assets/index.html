@@ -157,7 +157,7 @@ a{color:var(--hi)}
 @keyframes goshaFloat{50%{transform:scale(1.045) translateY(-4px)}}
 @keyframes goshaOrbit{to{transform:rotate(360deg)}}
 @keyframes goshaGlow{50%{box-shadow:0 0 42px color-mix(in srgb,var(--hi) 80%,transparent),inset 0 0 34px rgba(255,255,255,.55)}}
-</style></head><body><main>
+</style><style id="gosha-menu-fix">.gosha-menu-entry{border:2px solid var(--hi)!important;box-shadow:0 0 14px color-mix(in srgb,var(--hi) 28%,transparent)!important;font-weight:900!important}</style></head><body><main>
 <header id="topbar">
 <div id="snow"></div>
 <h1>Молния</h1>
@@ -519,7 +519,7 @@ if(cur==='Задачи'){
 $('taskHub').hidden=true;$('taskWorkspace').hidden=true;
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
-$('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
+$('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}),(()=>{const b=document.createElement('button');b.textContent='🤖 Гоша';b.className='gosha-menu-entry';b.onclick=()=>open();return b})());
 $('nav').hidden=!!cur;$('newYearBanner').hidden=!!cur;$('page').hidden=!cur;$('backPage').hidden=!cur;
 if(cur){$('page').classList.remove('anim');void $('page').offsetWidth;$('page').classList.add('anim')}else{$('nav').classList.remove('anim');void $('nav').offsetWidth;$('nav').classList.add('anim')}
 $('h').textContent=`${icons[cur]||''} ${cur}`;$('backPage').hidden=!cur;
@@ -681,8 +681,9 @@ const add=(txt,who='bot')=>{const d=document.createElement('div');d.className='g
 const setListening=(on,label)=>{panel.classList.toggle('gosha-listening',!!on);wakeBtn.classList.toggle('listening',!!on&&wake);mic.classList.toggle('listening',!!on&&!wake);if(label)status.textContent=label};
 const say=txt=>{add(txt);setListening(false,'Гоша отвечает…');try{if(window.AndroidBridge&&AndroidBridge.speakGosha)AndroidBridge.speakGosha(txt)}catch(e){}};
 const open=()=>{panel.hidden=false;input.focus()};
+const closePanel=()=>{panel.hidden=true;};
 const stopWake=()=>{wake=false;awaiting=false;setListening(false,'Твой помощник-компаньон');try{if(window.AndroidBridge&&AndroidBridge.stopGoshaWake)AndroidBridge.stopGoshaWake()}catch(e){}};
-const sections=[['задач','Задачи'],['вылет','Вылеты'],['полет','Вылеты'],['погод','Погода'],['карт','Карта (AlpineQuest)'],['статист','Статистика'],['напомин','Напоминания'],['оборуд','Нужды по оборудованию'],['журнал','Журнал'],['rf lab','RF LAB'],['радиочаст','RF LAB']];
+const sections=[['задач','Задачи'],['дела','Задачи'],['вылет','Вылеты'],['полет','Вылеты'],['полёт','Вылеты'],['летн','Вылеты'],['погод','Погода'],['прогноз','Погода'],['ветер','Погода'],['карт','Карта (AlpineQuest)'],['алпайн','Карта (AlpineQuest)'],['alpine','Карта (AlpineQuest)'],['статист','Статистика'],['отчет','Статистика'],['отчёт','Статистика'],['напомин','Напоминания'],['оборуд','Нужды по оборудованию'],['комплект','Нужды по оборудованию'],['журнал','Журнал'],['запис','Журнал'],['rf lab','RF LAB'],['радиочаст','RF LAB'],['радиолин','RF LAB'],['связ','RF LAB'],['частот','RF LAB']];
 const go=n=>{cur=n;taskArea=null;draw();panel.hidden=true;};
 const taskKinds=[['полёт','flight'],['полет','flight'],['обслуж','maintenance'],['ремонт','repair'],['оборуд','equipment'],['личн','personal'],['общ','general']];
 async function weatherCommand(q){
@@ -708,7 +709,7 @@ function answer(q){const t=q.toLowerCase().replace(/ё/g,'е').trim();if(!t)retu
 if(/^(привет|здравствуй|добрый)/.test(t))return say('Привет! Рад тебя слышать. Что сегодня сделаем?');
 if(/(добавь|создай|запиши|поставь).*(задач|дело)/.test(t))return addVoiceTask(q);
 if(t.includes('погод')||t.includes('прогноз')||t.includes('ветер')||t.includes('дожд')||t.includes('температур'))return weatherCommand(q);
-const target=sections.find(([key])=>t.includes(key));if(target){go(target[1]);return say('Открываю раздел «'+target[1]+'». Я уже перешёл туда.');}
+const clean=t.replace(/^(пожалуйста\\s*)?(открой|открывай|покажи|перейди|зайди в|перейти в|мне нужен|мне нужна|запусти)\\s+/,'');const target=sections.find(([key])=>clean.includes(key)||t.includes(key));if(target){go(target[1]);return say('Готово. Открыл «'+target[1]+'».');}
 if(t.includes('сегодня')||t.includes('мои дела')||t.includes('что у меня')){const total=taskAreaDefs.reduce((n,a)=>n+(taskAreas[a.id]||[]).filter(x=>!x.done).length,0),legacy=(data['Задачи']||[]).length,rem=(data['Напоминания']||[]).length;go('Задачи');say('Сейчас у тебя '+(total+legacy)+' активных задач и '+rem+' записей в напоминаниях. Открыл задачи.');return}
 if(t.includes('сколько')&&(t.includes('полет')||t.includes('вылет'))){go('Статистика');say('В журнале '+(data['Вылеты']||[]).length+' записей о вылетах. Открыл статистику.');return}
 if(t.includes('сколько')&&t.includes('задач')){const total=taskAreaDefs.reduce((n,a)=>n+(taskAreas[a.id]||[]).filter(x=>!x.done).length,0);go('Задачи');say('У тебя '+(total+(data['Задачи']||[]).length)+' задач. Открыл их список.');return}
@@ -723,9 +724,11 @@ fab.addEventListener('pointerdown',e=>{dragState={x:e.clientX,y:e.clientY,left:f
 fab.addEventListener('pointermove',e=>{if(!dragState)return;const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){const x=Math.max(4,Math.min(innerWidth-fab.offsetWidth-4,dragState.left+dx)),y=Math.max(4,Math.min(innerHeight-fab.offsetHeight-4,dragState.top+dy));fab.style.left=x+'px';fab.style.top=y+'px';fab.style.right='auto';fab.style.bottom='auto'}});
 fab.addEventListener('pointerup',()=>{if(dragState&&moved){const r=fab.getBoundingClientRect();localStorage.setItem('molniyaGoshaFabPos',JSON.stringify({x:r.left,y:r.top}))}dragState=null});
 fab.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}},true);
-$('goshaFab').onclick=()=>open();$('goshaClose').onclick=()=>{panel.hidden=true;stopWake()};
+$('goshaFab').onclick=()=>open();$('goshaClose').onclick=()=>{closePanel();if(wake)setListening(true,'Слушаю имя «Гоша»…')};
 $('goshaForm').onsubmit=e=>{e.preventDefault();const q=input.value;input.value='';submit(q)};document.querySelectorAll('[data-gosha]').forEach(b=>b.onclick=()=>submit(b.dataset.gosha));
 mic.onclick=()=>{pushToTalk=true;if(!window.AndroidBridge||!AndroidBridge.listenGoshaOnce){say('Голосовой ввод недоступен. Можешь написать мне сообщение.');return}wake=false;setListening(true,'Говори, я слушаю…');try{AndroidBridge.listenGoshaOnce()}catch(e){setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}};
-wakeBtn.onclick=()=>{if(wake){stopWake();return}if(!window.AndroidBridge||!AndroidBridge.startGoshaWake){say('Голосовое пробуждение недоступно.');return}wake=true;awaiting=false;open();setListening(true,'Слушаю имя «Гоша»…');try{AndroidBridge.startGoshaWake()}catch(e){stopWake();say('Не удалось включить микрофон. Проверь разрешение на запись звука.')}};
-window.Gosha={onNativeMessage:message=>{const m=String(message||'');if(m.includes('Готово')){setListening(wake,'Слушаю имя «Гоша»…');return}if(m.includes('Не расслышал')){pushToTalk=false;setListening(wake,wake?'Слушаю имя «Гоша»…':m);return}setListening(wake,m)},onSpeech:heard=>{const t=String(heard||'').trim();if(!t)return;if(pushToTalk){pushToTalk=false;mic.classList.remove('listening');submit(t);return}if(!wake)return;const low=t.toLowerCase().replace(/ё/g,'е');if(!awaiting){const i=low.indexOf('гоша');if(i<0)return;const rest=t.slice(i+4).replace(/^[\s,.:;!?-]+/,'');open();if(rest){submit(rest)}else{awaiting=true;setListening(true,'Гоша слушает команду…');say('Я здесь. Слушаю тебя!');setListening(true,'Говори, я слушаю…')}return}awaiting=false;submit(t);setListening(true,'Слушаю имя «Гоша»…')},onWakeError:()=>{if(wake)setListening(true,'Восстанавливаю голосовую связь…')}};
+wakeBtn.onclick=()=>{if(wake){stopWake();return}startWakeMode(true)};
+function startWakeMode(showPanel=false){if(!window.AndroidBridge||!AndroidBridge.startGoshaWake){setListening(false,'Голосовое пробуждение недоступно.');return}wake=true;awaiting=false;if(showPanel)open();setListening(true,'Слушаю имя «Гоша»…');try{AndroidBridge.startGoshaWake()}catch(e){wake=false;setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}}
+setTimeout(()=>startWakeMode(false),900);
+window.Gosha={onNativeMessage:message=>{const m=String(message||'');if(m.includes('Готово')){setListening(wake,'Слушаю имя «Гоша»…');return}if(m.includes('Не расслышал')){pushToTalk=false;setListening(wake,wake?'Слушаю имя «Гоша»…':m);return}setListening(wake,m)},onSpeech:heard=>{const t=String(heard||'').trim();if(!t)return;if(pushToTalk){pushToTalk=false;mic.classList.remove('listening');submit(t);return}if(!wake)return;const low=t.toLowerCase().replace(/ё/g,'е');if(!awaiting){const match=low.match(/гош[аеиу]?/);if(!match)return;const i=match.index;const rest=t.slice(i+match[0].length).replace(/^[\s,.:;!?-]+/,'');open();if(rest){submit(rest)}else{awaiting=true;setListening(true,'Гоша слушает команду…');say('Я здесь. Слушаю тебя!');setListening(true,'Говори, я слушаю…')}return}awaiting=false;submit(t);setListening(true,'Слушаю имя «Гоша»…')},onWakeError:()=>{if(wake)setListening(true,'Восстанавливаю голосовую связь…')}};
 })();</script></body></html>
