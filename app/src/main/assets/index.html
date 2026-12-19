@@ -286,17 +286,7 @@ const themeNames={classic:'Классика',tech:'Технологии',aurora:
 function applyTheme(name){if(!themeNames[name])name='tech';document.documentElement.dataset.theme=name;const picker=$('themeSelect');if(picker)picker.value=name;try{localStorage.setItem('molniyaTheme',name)}catch{}}
 applyTheme(localStorage.getItem('molniyaTheme')||'tech');
 $('settingsGear').onclick=()=>{$('settingsPage').hidden=false;if($('settingsTheme'))$('settingsTheme').value=localStorage.getItem('molniyaTheme')||'tech'};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};$('settingsTheme').onchange=e=>applyTheme(e.target.value);
-applyGoshaPrefs();loadGoshaVoices()};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};
-$('settingsTheme').onchange=e=>{applyTheme(e.target.value);syncGoshaPrefs()};
-$('appSound').onchange=e=>{goshaPrefs.sound=e.target.checked;saveGoshaPrefs();applyGoshaPrefs()};
-$('goshaEngineSelect').onchange=e=>{goshaPrefs.engine=e.target.value;goshaPrefs.voice='';saveGoshaPrefs();try{AndroidBridge?.setGoshaEngine?.(goshaPrefs.engine)}catch(err){}};
-$('goshaVoiceSelect').onchange=e=>{goshaPrefs.voice=e.target.value;saveGoshaPrefs();applyGoshaPrefs()};
-$('goshaStyleSelect').onchange=e=>{goshaPrefs.style=e.target.value;saveGoshaPrefs();applyGoshaPrefs()};
-$('goshaRefreshVoices').onclick=()=>{loadGoshaVoices();applyGoshaPrefs()};
-[['goshaRate','rate','goshaRateValue',v=>Number(v).toFixed(2)+'×'],['goshaPitch','pitch','goshaPitchValue',v=>Number(v).toFixed(2)],['goshaVolume','volume','goshaVolumeValue',v=>Math.round(Number(v)*100)+'%']].forEach(([id,key,out,fmt])=>$(id).oninput=e=>{goshaPrefs[key]=Number(e.target.value);$(out).textContent=fmt(e.target.value);saveGoshaPrefs();applyGoshaPrefs()});
-$('goshaWakeSetting').onchange=e=>{goshaPrefs.wake=e.target.checked;saveGoshaPrefs();try{if(goshaPrefs.wake)AndroidBridge?.startGoshaWake();else AndroidBridge?.stopGoshaWake()}catch(e){}};
-$('goshaTestVoice').onclick=()=>{goshaPrefs.sound=true;$('appSound').checked=true;goshaPrefs.volume=Math.max(.35,Number(goshaPrefs.volume));$('goshaVolume').value=goshaPrefs.volume;saveGoshaPrefs();applyGoshaPrefs();try{AndroidBridge?.speakGosha('Привет! Я Гоша. Проверяю выбранный голос. Готов помогать тебе с Молнией!','happy',goshaPrefs.volume,goshaPrefs.style||'companion')}catch(e){}};
-syncGoshaPrefs();
+
 ['rfVideoTxSelect','rfVideoRxSelect','rfControlTxSelect','rfControlRxSelect'].forEach(id=>{const v=localStorage.getItem('molniya-'+id);if(v&&$(id))$(id).value=v});
 
 $('themeSelect').onchange=e=>applyTheme(e.target.value);
