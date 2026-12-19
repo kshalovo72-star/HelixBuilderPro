@@ -170,7 +170,7 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             val query = Uri.encode("$lat,$lon ($label)"); val geo = Uri.parse("geo:$lat,$lon?q=$query")
             try { startActivity(Intent(Intent.ACTION_VIEW, geo)) } catch (_: Exception) {
                 try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=psyberia.alpinequest.full"))) }
-                catch (_: Exception) { Toast.makeText(this@MainActivity, "Не удалось открыть карту", Toast.LENGTH_LONG).show() }
+                catch (_: Exception) { Toast.makeText(this@LegacyActivity, "Не удалось открыть карту", Toast.LENGTH_LONG).show() }
             }
         } }
         @JavascriptInterface fun startGoshaWake() { runOnUiThread { wakeEnabled = true; oneShot = false; if (ensureAudioPermission()) startRecognition(true) } }
@@ -209,8 +209,8 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             tts?.shutdown()
             goshaVoiceName = ""
             goshaEngineName = name
-            tts = if (name.isBlank()) TextToSpeech(this@MainActivity, this@MainActivity)
-                  else TextToSpeech(this@MainActivity, this@MainActivity, name)
+            tts = if (name.isBlank()) TextToSpeech(this@LegacyActivity, this@LegacyActivity)
+                  else TextToSpeech(this@LegacyActivity, this@LegacyActivity, name)
         } }
         @JavascriptInterface fun setGoshaVoice(name: String) { runOnUiThread {
             if (name.isBlank()) { goshaVoiceName = ""; tts?.language = Locale("ru", "RU") }
