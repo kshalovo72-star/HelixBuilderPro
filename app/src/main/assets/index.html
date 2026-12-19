@@ -676,7 +676,7 @@ $('wgeo').onclick=()=>{if(!navigator.geolocation){wset('wr','Геолокаци�
 $('wrefresh').onclick=()=>{if(weatherPoint)wfetchPoint(weatherPoint.lat,weatherPoint.lon,weatherPoint.name);else wset('wr','Сначала выбери точку.')};
 try{const saved=JSON.parse(localStorage.getItem('molniyaWeatherPoint')||'null');if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)){weatherPoint=saved;$('wc').value=saved.name||'';}}catch{}
 
-(()=>{const panel=$('goshaPanel'),messages=$('goshaMessages'),input=$('goshaInput'),mic=$('goshaMic'),status=$('goshaStatus'),wakeBtn=$('goshaWake');let wake=false,awaiting=false,pushToTalk=false;
+(()=>{const panel=$('goshaPanel'),messages=$('goshaMessages'),input=$('goshaInput'),mic=$('goshaMic'),status=$('goshaStatus'),wakeBtn=$('goshaWake');let wake=false,awaiting=false,pushToTalk=false,pendingVoiceText='';
 const add=(txt,who='bot')=>{const d=document.createElement('div');d.className='gosha-msg '+who;d.textContent=txt;messages.append(d);messages.scrollTop=messages.scrollHeight};
 const setListening=(on,label)=>{panel.classList.toggle('gosha-listening',!!on);wakeBtn.classList.toggle('listening',!!on&&wake);mic.classList.toggle('listening',!!on&&!wake);if(label)status.textContent=label};
 const say=(txt,mood='friendly')=>{add(txt);setListening(false,'Гоша отвечает…');try{if(window.AndroidBridge&&AndroidBridge.speakGosha)AndroidBridge.speakGosha(txt,mood)}catch(e){}};
@@ -735,10 +735,20 @@ function routeVoiceEntry(q,t){
   title=title.replace(/\\b(срочно|срочная|срочный|важно|важная|важный)\\b/gi,'').replace(/\\s+(в|для|по)\\s+(пол[её]т\\w*|обслуживани\\w*|ремонт\\w*|оборудовани\\w*|личн\\w*|общ\\w*)\\s*$/i,'').replace(/[,:;—-]+$/,'').trim();
   if(title.length>1){taskAreas[kind].push({title,notes:'Продиктовано голосом через Гошу',priority:/срочн/.test(t)?'Срочно':/важн/.test(t)?'Важно':'Обычный',due,done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();const label=taskAreaDefs.find(a=>a.id===kind)?.title||'Общие задачи';say('Записал в «'+label+'»: '+title+'. Отличная работа, командир!','happy');return true}
  }
+ if(/(запиши|записать|сохрани|добавь|занеси|внеси)/.test(t)&&body.length>2){pendingVoiceText=body;say('Я понял текст. Куда его сохранить: в задачи, журнал, напоминания или список оборудования?','calm');return true}
  return false;
 }
 function answer(q){
 const t=q.toLowerCase().replace(/ё/g,'е').trim();if(!t)return;
+if(pendingVoiceText){
+ const textToSave=pendingVoiceText;pendingVoiceText='';
+ if(/отмен[аи]|не надо|забудь/.test(t))return say('Хорошо, ничего не сохраняю.','calm');
+ if(/задач|дело|ремонт|обслужив|пол[её]т/.test(t)){const kind=taskKinds.find(([key])=>t.includes(key))?.[1]||'general';taskAreas[kind].push({title:textToSave,notes:'Продиктовано голосом через Гошу',priority:'Обычный',due:'',done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();return say('Сохранил в задачах.','happy')}
+ if(/журнал|заметк|дневник/.test(t))return saveVoiceEntry('Журнал',textToSave,'Журнал');
+ if(/напомин/.test(t))return saveVoiceEntry('Напоминания',textToSave,'Напоминания');
+ if(/оборуд|комплект|закуп/.test(t))return saveVoiceEntry('Нужды по оборудованию',textToSave,'Нужды по оборудованию');
+ pendingVoiceText=textToSave;return say('Выбери раздел: задачи, журнал, напоминания или оборудование.','calm');
+}
 if(/(шутк|анекдот|рассмеши|пошути)/.test(t)){const jokes=['Почему дрон не опаздывает? Потому что всегда держит курс!','Пилот спрашивает Гошу: «Есть связь?» А я отвечаю: «С тобой — всегда, с радиолинией давай ещё проверим!»','У квадрокоптера плохая память: всё время теряет высоту. Но мы ему напомним!','Зачем дрону журнал? Чтобы не забывать, где он уже летал, а где только мечтал.'];return say(jokes[Math.floor(Math.random()*jokes.length)],'joke')}
 if(/(как дела|как настроение|ты кто|кто ты)/.test(t))return say('Я в отличном настроении и готов помогать. Моторы мысленно прогрел, системы проверил! Что делаем?','happy');
 if(/^(привет|здравствуй|добрый|салют)/.test(t))return say('Привет, командир! Рад тебя слышать. Чем займёмся?','happy');
