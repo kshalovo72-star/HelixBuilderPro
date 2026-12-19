@@ -400,21 +400,55 @@ class MainActivity:ComponentActivity(){
   drawLine(Color.White.copy(alpha=alpha),Offset(size.width*.12f,size.height*.43f),Offset(size.width*.86f,size.height*.38f),1.2.dp.toPx(),StrokeCap.Round)
  }
 }
-@Composable private fun SnowfallOverlay(modifier:Modifier=Modifier){
- val transition=rememberInfiniteTransition(label="snowfall")
- val phase by transition.animateFloat(0f,1f,infiniteRepeatable(tween(9500),RepeatMode.Restart),label="snowfall-phase")
- Canvas(modifier){
-  for(i in 0 until 42){
-   val seed=i*7919
-   val x=((seed%997)/997f)*size.width
-   val start=((seed*13%991)/991f)
-   val y=((start+phase*(.72f+(i%5)*.10f))%1.08f)*size.height
-   val radius=(1.1f+(i%4)*.55f)*density
-   val alpha=.28f+(i%5)*.12f
-   drawCircle(Color(0xFFEAF5FF).copy(alpha=alpha),radius,Offset(x,y))
-   if(i%7==0) drawLine(Color.White.copy(alpha=alpha*.55f),Offset(x-radius*2,y-radius*2),Offset(x+radius*2,y+radius*2),.7f*density,StrokeCap.Round)
-  }
- }
+@Composable private @Composable
+fun SnowfallOverlay(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "real-snow")
+    val fall by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 11000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "snow-fall"
+    )
+    val wind by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5200, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "snow-wind"
+    )
+    Canvas(modifier) {
+        val flakes = 105
+        for (i in 0 until flakes) {
+            val seed = i * 7919
+            val baseX = ((seed % 997) / 997f) * size.width
+            val startY = ((seed * 13 % 991) / 991f)
+            val speed = 0.48f + (i % 9) * 0.075f
+            val progress = (startY + fall * speed) % 1.12f
+            val sway = kotlin.math.sin((fall * 6.28318f * (1.2f + (i % 4) * .18f)) + i) * (5f + (i % 12) * 1.7f) * density
+            val drift = wind * (12f + (i % 8) * 3f) * density
+            val x = (baseX + sway + drift + size.width) % size.width
+            val y = progress * size.height
+            val radius = (0.8f + (i % 5) * 0.48f) * density
+            val alpha = 0.38f + (i % 5) * 0.11f
+            drawCircle(
+                color = Color(0xFFF4F8FF).copy(alpha = alpha),
+                radius = radius,
+                center = Offset(x, y)
+            )
+            if (i % 11 == 0) {
+                drawCircle(
+                    color = Color.White.copy(alpha = alpha * 0.28f),
+                    radius = radius * 2.4f,
+                    center = Offset(x, y)
+                )
+            }
+        }
+    }
 }
 @Composable private fun MenuTile(section:Section,modifier:Modifier,onClick:()->Unit){
  Card(modifier.clickable{onClick()},shape=RoundedCornerShape(17.dp),
