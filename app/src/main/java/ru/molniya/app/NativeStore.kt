@@ -15,6 +15,7 @@ data class NativeTask(
 )
 
 data class NativeRecord(val id: Long, val title: String, val detail: String = "", val date: String = "", val done: Boolean = false)
+data class NativeMedia(val id: Long, val name: String, val uri: String, val mimeType: String = "")
 
 data class NativeFlight(
     val id: Long,
@@ -73,6 +74,19 @@ class NativeStore(context: Context) {
         val array = JSONArray()
         items.forEach { r -> array.put(JSONObject().put("id", r.id).put("title", r.title).put("detail", r.detail).put("date", r.date).put("done", r.done)) }
         prefs.edit().putString("records_$section", array.toString()).apply()
+    }
+
+    fun media(): List<NativeMedia> = readArray("media").let { array ->
+        (0 until array.length()).mapNotNull { i ->
+            val o = array.optJSONObject(i) ?: return@mapNotNull null
+            NativeMedia(o.optLong("id"), o.optString("name"), o.optString("uri"), o.optString("mimeType"))
+        }
+    }
+
+    fun saveMedia(items: List<NativeMedia>) {
+        val array = JSONArray()
+        items.forEach { m -> array.put(JSONObject().put("id", m.id).put("name", m.name).put("uri", m.uri).put("mimeType", m.mimeType)) }
+        prefs.edit().putString("media", array.toString()).apply()
     }
 
     private fun readArray(key: String): JSONArray = try { JSONArray(prefs.getString(key, "[]")) } catch (_: Exception) { JSONArray() }
