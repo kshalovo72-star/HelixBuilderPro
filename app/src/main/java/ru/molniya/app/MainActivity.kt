@@ -319,6 +319,15 @@ object NativeBackup {
                     o.optString("notes"), o.optString("priority", "Обычный"), o.optString("dueDate"),
                     o.optBoolean("done"), o.optString("area", "general"))
             }
+            val savedRecords = root.optJSONObject("records")
+            listOf("Напоминания", "Оборудование", "Журнал").forEach { section ->
+                val array = savedRecords?.optJSONArray(section) ?: JSONArray()
+                val records = (0 until array.length()).mapNotNull { i ->
+                    val o = array.optJSONObject(i) ?: return@mapNotNull null
+                    NativeRecord(o.optLong("id"), o.optString("title"), o.optString("detail"), o.optString("date"), o.optBoolean("done"))
+                }
+                store.saveRecords(section, records)
+            }
             val fa = root.optJSONArray("flights") ?: JSONArray()
             for (i in 0 until fa.length()) {
                 val o = fa.getJSONObject(i)
@@ -354,6 +363,17 @@ object NativeBackup {
                         item.optString("due"), item.optBoolean("done"), area)
                 }
             }
+            listOf("Напоминания", "Нужды по оборудованию", "Журнал").forEach { legacyKey ->
+                val section = if (legacyKey == "Нужды по оборудованию") "Оборудование" else legacyKey
+                val array = data.optJSONArray(legacyKey) ?: JSONArray()
+                val records = (0 until array.length()).mapNotNull { i ->
+                    val item = array.opt(i)
+                    val title = if (item is JSONObject) item.optString("text", item.optString("title")) else item?.toString().orEmpty()
+                    if (title.isBlank()) null else NativeRecord(System.currentTimeMillis() + i, title,
+                        if (item is JSONObject) item.optString("notes") else "", "", false)
+                }
+                store.saveRecords(section, records)
+            }
             val legacyFlights = data.optJSONArray("Вылеты") ?: JSONArray()
             for (i in 0 until legacyFlights.length()) {
                 val o = legacyFlights.optJSONObject(i) ?: continue
@@ -375,7 +395,13 @@ object NativeBackup {
         store.tasks().forEach { tasks.put(JSONObject().put("id", it.id).put("title", it.title).put("notes", it.notes).put("priority", it.priority).put("dueDate", it.dueDate).put("done", it.done).put("area", it.area)) }
         val flights = JSONArray()
         store.flights().forEach { flights.put(JSONObject().put("id", it.id).put("date", it.date).put("durationMinutes", it.durationMinutes).put("distanceKm", it.distanceKm).put("notes", it.notes).put("board", it.board).put("pilot", it.pilot).put("location", it.location).put("status", it.status)) }
-        return root.put("tasks", tasks).put("flights", flights).toString(2)
+        val records = JSONObject()
+        listOf("Напоминания", "Оборудование", "Журнал").forEach { section ->
+            val array = JSONArray()
+            store.records(section).forEach { array.put(JSONObject().put("id", it.id).put("title", it.title).put("detail", it.detail).put("date", it.date).put("done", it.done)) }
+            records.put(section, array)
+        }
+        return root.put("tasks", tasks).put("flights", flights).put("records", records).toString(2)
     }
 }
 
