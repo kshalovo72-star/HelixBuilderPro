@@ -52,11 +52,18 @@ class MainActivity:ComponentActivity(){
     try {
      val input = contentResolver.openInputStream(uri) ?: error("Не удалось открыть выбранный файл.")
      val bytes = BackupArchiveValidator.readBounded(input)
-     val report = BackupArchiveValidator.validate(bytes)
-     importStatus = if (report.valid) {
+     val header = JSONObject(String(bytes, Charsets.UTF_8))
+     importStatus = if (header.optString("format") == "molniya-native-backup") {
+      require(header.optInt("version") == 1 && header.optJSONArray("tasks") != null && header.optJSONArray("flights") != null) { "Нативный архив повреждён или имеет неподдерживаемую версию." }
       pendingImport = bytes
-      report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)"
-     } else "Проверка не пройдена: ${report.message}"
+      "Нативная резервная копия проверена. Задач: ${header.getJSONArray("tasks").length()}, вылетов: ${header.getJSONArray("flights").length()}."
+     } else {
+      val report = BackupArchiveValidator.validate(bytes)
+      if (report.valid) {
+       pendingImport = bytes
+       report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)"
+      } else "Проверка не пройдена: ${report.message}"
+     }
     } catch (e: Exception) { importStatus = "Не удалось проверить архив: ${e.message ?: "ошибка чтения"}" }
    }
   }
