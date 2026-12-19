@@ -714,7 +714,7 @@ function saveVoiceEntry(section,text,label){
 function routeVoiceEntry(q,t){
  const body=q.replace(/^(гоша[\s,.:;!?-]*)?/i,'').replace(/^(пожалуйста[\s,]*)?(запиши|записать|занеси|внеси|сохрани|добавь|добавить|надиктуй|оформи)( мне)?( пожалуйста)?[\s,:-]*/i,'').trim();
  if(/(напомни|напоминани|напомнить)/.test(t)){
-  const note=body.replace(/^(мне[\s,]*)?(напомни(ть)?|что|о том что)[\s,:-]*/i,'').trim();
+  const note=body.replace(/^(мне[\s,]*)?(напомни(ть)?|напоминани[ея]|что|о том что)[\s,:-]*/i,'').trim();
   if(note.length>1)return saveVoiceEntry('Напоминания',note,'Напоминания');
  }
  if(/(журнал|заметк|запис(ь|и) в дневник)/.test(t)){
@@ -728,7 +728,7 @@ function routeVoiceEntry(q,t){
  if(/(задач|дело|сделать|проверить|заменить|починить|обслужить)/.test(t)&&/(запиши|добавь|создай|поставь|задач|сделать|проверить|заменить|починить)/.test(t)){
   const kind=taskKinds.find(([key])=>t.includes(key))?.[1]||(/ремонт|почин|сломал|неисправ/.test(t)?'repair':/обслуж|регламент|осмотр/.test(t)?'maintenance':/аккумулятор|антенн|приемник|приёмник|передатчик|комплект/.test(t)?'equipment':/личн|магазин|домой/.test(t)?'personal':'general');
   let title=body.replace(/^(мне\s+)?(в\s+)?(задач[уаи]|дело)\s*(?:(?:по|в)\s*)?(?:пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)?\s*[:—-]?\s*/i,'').replace(/\s+(в|для|по)\s+(пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)\s*$/i,'').trim();
-  let due='';const dueDate=new Date();if(/послезавтра/.test(title)){dueDate.setDate(dueDate.getDate()+2);due=dueDate.toISOString().slice(0,10);title=title.replace(/послезавтра/g,'')}else if(/завтра/.test(title)){dueDate.setDate(dueDate.getDate()+1);due=dueDate.toISOString().slice(0,10);title=title.replace(/на\s+завтра|завтра/g,'')}else if(/сегодня/.test(title)){due=dueDate.toISOString().slice(0,10);title=title.replace(/на\s+сегодня|сегодня/g,'')}title=title.replace(/[,:;—-]+$/,'').trim();
+  let due='';const dueDate=new Date();if(/послезавтра/.test(title)){dueDate.setDate(dueDate.getDate()+2);due=[dueDate.getFullYear(),String(dueDate.getMonth()+1).padStart(2,'0'),String(dueDate.getDate()).padStart(2,'0')].join('-');title=title.replace(/послезавтра/g,'')}else if(/завтра/.test(title)){dueDate.setDate(dueDate.getDate()+1);due=dueDate.toISOString().slice(0,10);title=title.replace(/на\s+завтра|завтра/g,'')}else if(/сегодня/.test(title)){due=dueDate.toISOString().slice(0,10);title=title.replace(/на\s+сегодня|сегодня/g,'')}title=title.replace(/[,:;—-]+$/,'').trim();
   if(title.length>1){taskAreas[kind].push({title,notes:'Продиктовано голосом через Гошу',priority:/срочн/.test(t)?'Срочно':/важн/.test(t)?'Важно':'Обычный',due,done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();const label=taskAreaDefs.find(a=>a.id===kind)?.title||'Общие задачи';say('Записал в «'+label+'»: '+title+'. Отличная работа, командир!','happy');return true}
  }
  return false;
