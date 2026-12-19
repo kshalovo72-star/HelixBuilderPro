@@ -1,6 +1,5 @@
 package ru.molniya.app
 
-import android.content.Intent
 import android.os.Bundle
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,11 @@ private val sections=listOf(
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
   var importStatus by mutableStateOf<String?>(null)
+  val nativeStore = NativeStore(this)
+  var backupPayload = ""
+  val backupPicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+   if (uri != null) try { contentResolver.openOutputStream(uri)?.use { it.write(backupPayload.toByteArray(Charsets.UTF_8)) } } catch (_: Exception) { }
+  }
   val importPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
    if (uri != null) {
     try {
@@ -52,14 +58,14 @@ class MainActivity:ComponentActivity(){
   setContent{
    val colors=darkColorScheme(primary=androidx.compose.ui.graphics.Color(0xFF61E6D2),secondary=androidx.compose.ui.graphics.Color(0xFF91A9FF),background=androidx.compose.ui.graphics.Color(0xFF080D18),surface=androidx.compose.ui.graphics.Color(0xFF111A2A),surfaceVariant=androidx.compose.ui.graphics.Color(0xFF1B2940))
    MaterialTheme(colorScheme=colors){ Dashboard(
-    onLegacy={startActivity(Intent(this,LegacyActivity::class.java))},
-    onBackup={startActivity(Intent(this,LegacyActivity::class.java).putExtra("create_backup",true))},
+    store=nativeStore,
+    onBackup={ backupPayload = NativeBackup.create(nativeStore); backupPicker.launch("Molniya-native-backup.json") },
     onImport={importPicker.launch(arrayOf("application/json","*/*"))}, importStatus=importStatus
    )}
   }
  }
 }
-@Composable private fun Dashboard(onLegacy:()->Unit,onBackup:()->Unit,onImport:()->Unit,importStatus:String?){
+@Composable private fun Dashboard(store: NativeStore,onBackup:()->Unit,onImport:()->Unit,importStatus:String?){
  var selected by remember{mutableStateOf("Обзор")}
  val nav=listOf("Обзор","Задачи","Вылеты","Гоша")
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
@@ -79,13 +85,13 @@ class MainActivity:ComponentActivity(){
    item{Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){
     (listOf("Обзор") + sections.map{it.name}).forEach{FilterChip(selected==it,{selected=it},label={Text(it)})}
    }}
-   if(selected=="Обзор"){
+   if(selected=="Задачи"){ item{ TaskScreen(store) }\n   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant,MaterialTheme.colorScheme.surface))).padding(18.dp)){
       Column{Text("НОВАЯ ВЕРСИЯ • PREVIEW",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
        Spacer(Modifier.height(8.dp));Text("Всё важное — на одном экране",fontSize=21.sp,fontWeight=FontWeight.Bold)
        Text("Новая оболочка на Compose. Прежние инструменты доступны, пока переносим функции и данные.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.7f))
-       Spacer(Modifier.height(15.dp));Button(onClick=onLegacy,Modifier.fillMaxWidth()){Text("Открыть рабочую Молнию  →")}
+       Spacer(Modifier.height(15.dp));Text("Нативная версия. Перенос функций выполняется по разделам.",fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
       }
      }
     }}
@@ -111,8 +117,8 @@ class MainActivity:ComponentActivity(){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Column(Modifier.padding(20.dp)){Text(section?.glyph?:"⚡",fontSize=38.sp,color=MaterialTheme.colorScheme.primary)
       Text(section?.name?:selected,fontSize=24.sp,fontWeight=FontWeight.Bold);Text(section?.detail?:"Главная панель",color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
-      Spacer(Modifier.height(14.dp));Text("Экран новой версии подготовлен. Подключение прежней логики и данных выполняется поэтапно, чтобы сохранить пользовательскую информацию.")
-      Spacer(Modifier.height(16.dp));OutlinedButton(onClick={},Modifier.fillMaxWidth(),enabled=false){Text("Нативный перенос этого раздела выполняется")}
+      Spacer(Modifier.height(14.dp));Text("Этот раздел будет подключён после переноса его нативной логики и данных.")
+      Spacer(Modifier.height(16.dp));Text("Нативный модуль в работе",color=MaterialTheme.colorScheme.primary)
      }
     }}
     item{Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
@@ -148,4 +154,117 @@ class MainActivity:ComponentActivity(){
   pts.forEach{drawCircle(accent,4.dp.toPx(),it)}
   drawRect(Brush.verticalGradient(listOf(accent.copy(alpha=.12f),accent.copy(alpha=0f))))
  }
+}
+
+
+@Composable private fun TaskScreen(store: NativeStore) {
+    val tasks = remember { mutableStateListOf<NativeTask>().apply { addAll(store.tasks()) } }
+    var editing by remember { mutableStateOf<NativeTask?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("МОИ ЗАДАЧИ", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("${tasks.count { !it.done }} активных из ${tasks.size}", fontSize = 13.sp)
+            }
+            Button(onClick = { editing = null; showEditor = true }) { Text("＋ Добавить") }
+        }
+        if (tasks.isEmpty()) Text("Пока задач нет. Добавь первую задачу.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        tasks.sortedWith(compareBy<NativeTask> { it.done }.thenBy { it.dueDate }).forEach { task ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = task.done, onCheckedChange = { checked ->
+                        val index = tasks.indexOfFirst { it.id == task.id }
+                        if (index >= 0) { tasks[index] = task.copy(done = checked); store.saveTasks(tasks) }
+                    })
+                    Column(Modifier.weight(1f).clickable { editing = task; showEditor = true }) {
+                        Text(task.title, fontWeight = FontWeight.SemiBold)
+                        Text("${task.priority} • ${task.dueDate.ifBlank { "Без срока" }}", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                        if (task.notes.isNotBlank()) Text(task.notes, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                    }
+                    TextButton(onClick = { editing = task; showEditor = true }) { Text("Изменить") }
+                }
+            }
+        }
+    }
+    if (showEditor) TaskEditor(initial = editing, onDismiss = { showEditor = false }, onSave = { updated ->
+        val index = tasks.indexOfFirst { it.id == updated.id }
+        if (index >= 0) tasks[index] = updated else tasks.add(updated)
+        store.saveTasks(tasks); showEditor = false
+    }, onDelete = { target ->
+        tasks.removeAll { it.id == target.id }; store.saveTasks(tasks); showEditor = false
+    })
+}
+
+@Composable private fun TaskEditor(initial: NativeTask?, onDismiss: () -> Unit, onSave: (NativeTask) -> Unit, onDelete: (NativeTask) -> Unit) {
+    var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
+    var notes by remember(initial) { mutableStateOf(initial?.notes ?: "") }
+    var priority by remember(initial) { mutableStateOf(initial?.priority ?: "Обычный") }
+    var due by remember(initial) { mutableStateOf(initial?.dueDate ?: "") }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (initial == null) "Новая задача" else "Редактировать задачу") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(title, { title = it }, label = { Text("Название") }, singleLine = true)
+            OutlinedTextField(notes, { notes = it }, label = { Text("Заметки") }, minLines = 2)
+            OutlinedTextField(due, { due = it }, label = { Text("Срок (например, 2026-12-25)") }, singleLine = true)
+            Text("Приоритет")
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf("Низкий","Обычный","Высокий").forEach { FilterChip(priority == it, { priority = it }, label = { Text(it) }) } }
+        } },
+        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { onSave(NativeTask(initial?.id ?: System.currentTimeMillis(), title.trim(), notes, priority, due, initial?.done ?: false)) }) { Text("Сохранить") } },
+        dismissButton = { Row { if (initial != null) TextButton(onClick = { onDelete(initial) }) { Text("Удалить") }; TextButton(onClick = onDismiss) { Text("Отмена") } } }
+    )
+}
+
+@Composable private fun FlightScreen(store: NativeStore) {
+    val flights = remember { mutableStateListOf<NativeFlight>().apply { addAll(store.flights()) } }
+    var showEditor by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("ЖУРНАЛ ВЫЛЕТОВ", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("${flights.size} записей • ${flights.sumOf { it.durationMinutes } / 60} ч полёта", fontSize = 13.sp)
+            }
+            Button(onClick = { showEditor = true }) { Text("＋ Вылет") }
+        }
+        if (flights.isEmpty()) Text("Записей пока нет. Добавь первый вылет.")
+        flights.sortedByDescending { it.date }.forEach { flight ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(flight.date, fontWeight = FontWeight.SemiBold)
+                    Text("${flight.durationMinutes} мин • ${flight.distanceKm} км", color = MaterialTheme.colorScheme.primary)
+                    if (flight.notes.isNotBlank()) Text(flight.notes, fontSize = 12.sp)
+                    TextButton(onClick = { flights.remove(flight); store.saveFlights(flights) }) { Text("Удалить запись") }
+                }
+            }
+        }
+    }
+    if (showEditor) FlightEditor(onDismiss = { showEditor = false }, onSave = { flight -> flights.add(flight); store.saveFlights(flights); showEditor = false })
+}
+
+@Composable private fun FlightEditor(onDismiss: () -> Unit, onSave: (NativeFlight) -> Unit) {
+    var date by remember { mutableStateOf(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())) }
+    var duration by remember { mutableStateOf("30") }
+    var distance by remember { mutableStateOf("0") }
+    var notes by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Новый вылет") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(date, { date = it }, label = { Text("Дата") }, singleLine = true)
+            OutlinedTextField(duration, { duration = it.filter(Char::isDigit).take(5) }, label = { Text("Длительность, минут") }, singleLine = true)
+            OutlinedTextField(distance, { distance = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.replace(',', '.') }, label = { Text("Дистанция, км") }, singleLine = true)
+            OutlinedTextField(notes, { notes = it }, label = { Text("Заметки") }, minLines = 2)
+        } },
+        confirmButton = { TextButton(enabled = date.isNotBlank() && (duration.toIntOrNull() ?: 0) > 0 && (distance.toDoubleOrNull() ?: -1.0) >= 0, onClick = { onSave(NativeFlight(System.currentTimeMillis(), date, duration.toInt(), distance.toDouble(), notes)) }) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+    )
+}
+
+object NativeBackup {
+    fun create(store: NativeStore): String {
+        val root = JSONObject().put("format", "molniya-native-backup").put("version", 1)
+            .put("createdAt", java.time.Instant.now().toString())
+        val tasks = JSONArray()
+        store.tasks().forEach { tasks.put(JSONObject().put("id", it.id).put("title", it.title).put("notes", it.notes).put("priority", it.priority).put("dueDate", it.dueDate).put("done", it.done)) }
+        val flights = JSONArray()
+        store.flights().forEach { flights.put(JSONObject().put("id", it.id).put("date", it.date).put("durationMinutes", it.durationMinutes).put("distanceKm", it.distanceKm).put("notes", it.notes)) }
+        return root.put("tasks", tasks).put("flights", flights).toString(2)
+    }
 }
