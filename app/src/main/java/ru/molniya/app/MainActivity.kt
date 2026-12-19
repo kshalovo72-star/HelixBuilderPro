@@ -227,57 +227,7 @@ class MainActivity:ComponentActivity(){
    }else if(page=="RF LAB"){item{RfLabScreen()}
    }else if(page=="Статистика"){item{NativeStatsScreen(store)}
    }else if(page=="Обзор"){
-    item{
-     val tasks=store.tasks()
-     val flights=store.flights()
-     Card(shape=RoundedCornerShape(17.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
-      Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=11.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-       Metric("ЗАДАЧИ",tasks.count{!it.done}.toString(),"активных",Modifier.weight(1f))
-       Metric("ВЫЛЕТЫ",flights.size.toString(),"в журнале",Modifier.weight(1f))
-       Metric("ГОТОВО",tasks.count{it.done}.toString(),"выполнено",Modifier.weight(1f))
-      }
-     }
-    }
-    item{
-     val tasks=store.tasks()
-     val flights=store.flights()
-     Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
-      Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-       Text("ТВОЯ МОЛНИЯ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
-       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        Metric("ЗАДАЧИ",tasks.count{!it.done}.toString(),"активных",Modifier.weight(1f))
-        Metric("ВЫЛЕТЫ",flights.size.toString(),"в журнале",Modifier.weight(1f))
-        Metric("ГОТОВО",tasks.count{it.done}.toString(),"выполнено",Modifier.weight(1f))
-       }
-      }
-     }
-    }
-    item{
-     Card(Modifier.fillMaxWidth().clickable{selected="Меню"},shape=RoundedCornerShape(22.dp),
-      colors=CardDefaults.cardColors(containerColor=Color(0xFF211A0D))) {
-      Row(Modifier.fillMaxWidth().padding(17.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)){
-       Box(Modifier.size(48.dp).background(Color(0xFF3A2A0A),RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center){TechIcon("studio",Modifier.size(28.dp),Color(0xFFFFC52E))}
-       Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-        Text("Все разделы",fontSize=17.sp,fontWeight=FontWeight.Bold,color=Color(0xFFFFE6A0))
-        Text("12 инструментов в одном меню",fontSize=11.sp,color=Color(0xFFC5B58D))
-       }
-       Text("→",fontSize=25.sp,color=Color(0xFFFFC52E))
-      }
-     }
-    }
-    item{
-     Text("БЫСТРЫЙ ДОСТУП",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.2.sp)
-     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      QuickAction("task","Задачи","Добавить план",Modifier.weight(1f)){selected="Задачи"}
-      QuickAction("flight","Вылеты","Журнал полётов",Modifier.weight(1f)){selected="Вылеты"}
-     }
-    }
-    item{
-     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      QuickAction("weather","Погода","Прогноз",Modifier.weight(1f)){selected="Погода"}
-      QuickAction("map","Карта","Координаты",Modifier.weight(1f)){selected="Карта"}
-     }
-    }
+    item { LightningHome(store=store,onNavigate={ destination -> selected=destination }) }
     if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(12.dp),fontSize=12.sp)}}
    }else{
     val section=sections.firstOrNull{it.name==selected}
@@ -295,6 +245,73 @@ class MainActivity:ComponentActivity(){
  }
  }
  SnowfallOverlay(Modifier.fillMaxSize())
+}
+@Composable private fun LightningHome(store:NativeStore,onNavigate:(String)->Unit){
+ Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
+  Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF080D16))){
+   Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF18283B),Color(0xFF090B11),Color(0xFF171006)))).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+    Row(verticalAlignment=Alignment.CenterVertically){
+     Text("⚡",fontSize=26.sp,color=Color(0xFFFFC52E))
+     Text("МОЛНИЯ",Modifier.weight(1f),fontSize=25.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp,color=Color(0xFFEAF3FF))
+     TechIcon("settings",Modifier.size(25.dp),Color(0xFFFFC52E))
+    }
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+     MiniInfo("ПОГОДА","Снег","weather",Modifier.weight(1f))
+     Gosha3DHero(Modifier.weight(1.25f).height(166.dp))
+     MiniInfo("СИСТЕМА","На связи","gosha",Modifier.weight(1f))
+    }
+    Text("ТВОИ ИНСТРУМЕНТЫ",color=Color(0xFFFFC52E),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp)
+    val homeSections=listOf("Задачи","Карта","RF LAB","Статистика","Напоминания","Оборудование","Медиа","Гоша","Вылеты","3D-студия","Настройки","Погода")
+    homeSections.chunked(3).forEach { group ->
+     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+      group.forEach { name ->
+       val section=sections.firstOrNull{it.name==name}
+       Card(Modifier.weight(1f).height(82.dp).clickable{onNavigate(name)},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF111C2B))){
+        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF263B52),Color(0xFF0C111A),Color(0xFF211707)))).padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+         TechIcon(section?.glyph?: "bolt",Modifier.size(27.dp),Color(0xFFFFC52E))
+         Spacer(Modifier.height(5.dp))
+         Text(name,fontSize=10.sp,fontWeight=FontWeight.SemiBold,color=Color(0xFFEAF2FF),textAlign=TextAlign.Center,maxLines=1)
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+   Metric("ЗАДАЧИ",store.tasks().count{!it.done}.toString(),"активных",Modifier.weight(1f))
+   Metric("ВЫЛЕТЫ",store.flights().size.toString(),"в журнале",Modifier.weight(1f))
+   Metric("ГОТОВО",store.tasks().count{it.done}.toString(),"выполнено",Modifier.weight(1f))
+  }
+ }
+}
+@Composable private fun MiniInfo(title:String,value:String,icon:String,modifier:Modifier){
+ Column(modifier.background(Color(0xAA101923),RoundedCornerShape(13.dp)).padding(8.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+  TechIcon(icon,Modifier.size(19.dp),Color(0xFF72CFFF))
+  Text(title,fontSize=8.sp,fontWeight=FontWeight.Bold,color=Color(0xFFFFC52E))
+  Text(value,fontSize=11.sp,fontWeight=FontWeight.SemiBold,color=Color.White)
+ }
+}
+@Composable private fun Gosha3DHero(modifier:Modifier=Modifier){
+ val pulse= rememberInfiniteTransition(label="gosha-glow")
+ val glow by pulse.animateFloat(.35f,.9f,infiniteRepeatable(tween(1300),RepeatMode.Reverse),label="glow")
+ Box(modifier,contentAlignment=Alignment.Center){
+  Canvas(Modifier.fillMaxSize()){
+   val cx=size.width/2f; val cy=size.height*.52f
+   drawCircle(Color(0xFF168DFF).copy(alpha=.12f*glow),size.minDimension*.48f,Offset(cx,cy))
+   drawCircle(Color(0xFF42BFFF).copy(alpha=.75f*glow),size.minDimension*.42f,Offset(cx,cy),style=Stroke(2.dp.toPx()))
+   drawCircle(Color(0xFFFFB52E).copy(alpha=.75f),size.minDimension*.34f,Offset(cx,cy),style=Stroke(1.dp.toPx()))
+   drawRoundRect(Brush.linearGradient(listOf(Color(0xFFE9F5FF),Color(0xFF6D849A),Color(0xFF17283B))),Offset(cx-size.width*.29f,cy-size.height*.28f),androidx.compose.ui.geometry.Size(size.width*.58f,size.height*.48f),androidx.compose.ui.geometry.CornerRadius(size.width*.13f))
+   drawRoundRect(Color(0xFF06111F),Offset(cx-size.width*.235f,cy-size.height*.20f),androidx.compose.ui.geometry.Size(size.width*.47f,size.height*.27f),androidx.compose.ui.geometry.CornerRadius(size.width*.10f))
+   drawCircle(Color(0xFF54D7FF),size.width*.035f,Offset(cx-size.width*.105f,cy-size.height*.07f))
+   drawCircle(Color(0xFF54D7FF),size.width*.035f,Offset(cx+size.width*.105f,cy-size.height*.07f))
+   drawArc(Color(0xFF54D7FF),20f,140f,false,Offset(cx-size.width*.10f,cy-size.height*.04f),androidx.compose.ui.geometry.Size(size.width*.20f,size.height*.12f),style=Stroke(2.dp.toPx()))
+   drawRoundRect(Brush.linearGradient(listOf(Color(0xFFCFDFED),Color(0xFF425A70))),Offset(cx-size.width*.22f,cy+size.height*.22f),androidx.compose.ui.geometry.Size(size.width*.44f,size.height*.24f),androidx.compose.ui.geometry.CornerRadius(size.width*.08f))
+   val bolt=Path().apply{moveTo(cx+size.width*.03f,cy+size.height*.24f);lineTo(cx-size.width*.035f,cy+size.height*.35f);lineTo(cx+size.width*.01f,cy+size.height*.35f);lineTo(cx-size.width*.02f,cy+size.height*.43f);lineTo(cx+size.width*.07f,cy+size.height*.31f);lineTo(cx+size.width*.025f,cy+size.height*.31f);close()}
+   drawPath(bolt,Color(0xFFFFC52E))
+  }
+  Column(Modifier.align(Alignment.BottomCenter),horizontalAlignment=Alignment.CenterHorizontally){ Text("ГОША",fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,color=Color(0xFF8EDFFF)) }
+ }
 }
 @Composable private fun SettingsScreen(onBackup:()->Unit,onImport:()->Unit){
  Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
