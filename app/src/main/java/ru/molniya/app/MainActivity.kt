@@ -107,10 +107,13 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 override fun onError(error: Int) {
                     speech?.cancel()
                     if (isWake && wakeEnabled) handler.postDelayed({ startRecognition(true) }, 900)
-                    else { oneShot = false; notifyGosha("Не расслышал. Нажми микрофон и попробуй ещё раз.") }
+                    else { oneShot = false; notifyGosha("Не расслышал. Скажи команду чуть медленнее и ближе к микрофону или нажми микрофон ещё раз.") }
                 }
                 override fun onResults(results: Bundle?) {
-                    val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                    val alternatives = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                    val confidence = results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)
+                    val bestIndex = alternatives.indices.maxByOrNull { i -> confidence?.getOrNull(i) ?: (1f - i * 0.08f) } ?: 0
+                    val heard = alternatives.getOrNull(bestIndex).orEmpty()
                     if (heard.isNotBlank()) web.post { web.evaluateJavascript("window.Gosha&&window.Gosha.onSpeech(${org.json.JSONObject.quote(heard)})", null) }
                     if (isWake && wakeEnabled) handler.postDelayed({ startRecognition(true) }, 550)
                     else { oneShot = false; notifyGosha(if (heard.isBlank()) "Не расслышал. Попробуй ещё раз." else "Готово.") }
@@ -121,9 +124,11 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU"); putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ru-RU")
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, isWake); putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, isWake); putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 700L)
                 putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-                if (isWake) putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L)
+                if (isWake) putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2200L)
+                putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, arrayListOf("Гоша","Молния","погода","задачи","вылеты","статистика","оборудование","ремонт","обслуживание","RF LAB","Альпайнквест"))
             }
             speech?.startListening(intent)
         } catch (_: Exception) { notifyGosha("Не удалось запустить распознавание речи."); if (!isWake) oneShot = false }
