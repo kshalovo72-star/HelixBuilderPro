@@ -2,6 +2,8 @@ package ru.molniya.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -37,16 +39,27 @@ private val sections=listOf(
 )
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
+  var importStatus by mutableStateOf<String?>(null)
+  val importPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+   if (uri != null) {
+    try {
+     val input = contentResolver.openInputStream(uri) ?: error("Не удалось открыть выбранный файл.")
+     val report = BackupArchiveValidator.validate(BackupArchiveValidator.readBounded(input))
+     importStatus = if (report.valid) report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)" else "Проверка не пройдена: ${report.message}"
+    } catch (e: Exception) { importStatus = "Не удалось проверить архив: ${e.message ?: "ошибка чтения"}" }
+   }
+  }
   setContent{
    val colors=darkColorScheme(primary=androidx.compose.ui.graphics.Color(0xFF61E6D2),secondary=androidx.compose.ui.graphics.Color(0xFF91A9FF),background=androidx.compose.ui.graphics.Color(0xFF080D18),surface=androidx.compose.ui.graphics.Color(0xFF111A2A),surfaceVariant=androidx.compose.ui.graphics.Color(0xFF1B2940))
    MaterialTheme(colorScheme=colors){ Dashboard(
     onLegacy={startActivity(Intent(this,LegacyActivity::class.java))},
-    onBackup={startActivity(Intent(this,LegacyActivity::class.java).putExtra("create_backup",true))}
+    onBackup={startActivity(Intent(this,LegacyActivity::class.java).putExtra("create_backup",true))},
+    onImport={importPicker.launch(arrayOf("application/json","*/*"))}, importStatus=importStatus
    )}
   }
  }
 }
-@Composable private fun Dashboard(onLegacy:()->Unit,onBackup:()->Unit){
+@Composable private fun Dashboard(onLegacy:()->Unit,onBackup:()->Unit,onImport:()->Unit,importStatus:String?){
  var selected by remember{mutableStateOf("Обзор")}
  val nav=listOf("Обзор","Задачи","Вылеты","Гоша")
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
@@ -90,7 +103,7 @@ class MainActivity:ComponentActivity(){
      pair.forEach{SectionTile(it,Modifier.weight(1f)){selected=it.name}}
      if(pair.size==1)Spacer(Modifier.weight(1f))
     }}
-    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("⇩  Создать резервную копию данных")}}
+    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("⇩  Создать резервную копию данных")}}\n    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив старой Молнии")}}\n    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
    }else{
     val section=sections.firstOrNull{it.name==selected}
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
@@ -104,7 +117,7 @@ class MainActivity:ComponentActivity(){
      Column(Modifier.padding(16.dp)){Text("ВИЗУАЛЬНАЯ ПАНЕЛЬ",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(12.dp));Graph()
       Text("Пока демонстрация — реальные данные появятся после интеграции.",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.55f))}
     }}
-    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("Создать резервную копию данных")}}
+    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("Создать резервную копию данных")}}\n    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив старой Молнии")}}\n    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
    }
    item{Text("MOLNIYA • TEST BUILD",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.35f),fontSize=10.sp,letterSpacing=1.5.sp)}
   }
