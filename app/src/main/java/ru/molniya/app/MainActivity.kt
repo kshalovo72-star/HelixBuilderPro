@@ -676,7 +676,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("ПОГОДА ДЛЯ ПИЛОТА", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Город или широта, долгота") }, singleLine = true)
-        Button(enabled = !loading && query.isNotBlank(), onClick = {
+        Button(onClick = {
             loading = true; error = null
             Thread {
                 try {
@@ -686,7 +686,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
                     android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "Не удалось получить прогноз."; loading = false }
                 }
             }.start()
-        }, Modifier.fillMaxWidth()) { Text(if (loading) "Загружаю прогноз…" else "Получить прогноз") }
+        }, enabled = !loading && query.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Загружаю прогноз…" else "Получить прогноз") }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         report?.let { w ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
