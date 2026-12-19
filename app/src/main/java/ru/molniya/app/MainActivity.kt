@@ -1228,7 +1228,6 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
                 putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
             try { listening = true; recognizing = true; recognizer.startListening(intent) } catch (_: Exception) { listening = false; recognizing = false; speak("Не удалось запустить микрофон.") }
         } else if (!granted) speak("Для голосового ввода нужно разрешить доступ к микрофону.")
