@@ -31,6 +31,19 @@ h1{border-bottom:4px solid var(--hi);font-size:1.5rem;margin:4px 0}
 input,button{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--acc);background:var(--card);color:var(--ink)}
 button{cursor:pointer}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}nav button{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:8px 4px;border-radius:12px;font-size:.88rem;line-height:1.2;overflow-wrap:anywhere;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 13%,transparent)}nav button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}[hidden]{display:none!important}
+.task-area-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.task-area-card{min-height:112px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:13px;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 3px 12px color-mix(in srgb,var(--acc) 12%,transparent)}
+.task-area-card .task-area-icon{font-size:1.65rem}.task-area-card strong{font-size:1rem}.task-area-card small{opacity:.72}
+.task-area-intro{padding:12px;border:1px solid var(--acc);border-radius:12px;background:var(--card);margin-bottom:12px}
+.task-create{display:grid;gap:9px;padding:12px;border:1px solid var(--acc);border-radius:12px;background:var(--card)}
+.task-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.task-fields select,.task-fields input{min-width:0;width:100%;box-sizing:border-box}
+.task-entry{display:flex;gap:9px;align-items:flex-start;padding:12px;margin:9px 0;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:12px;background:var(--card)}
+.task-entry-main{flex:1;min-width:0}.task-entry-main p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.task-entry.done{opacity:.62}.task-entry.done strong{text-decoration:line-through}
+.task-entry-meta{font-size:.8rem;opacity:.75;display:flex;gap:8px;flex-wrap:wrap}
+.task-entry-actions{display:flex;gap:5px;flex-direction:column}
+@media(max-width:380px){.task-area-grid{grid-template-columns:1fr}.task-fields{grid-template-columns:1fr}}
+
 nav button[aria-pressed=true]{background:var(--hi);color:#16231a}
 form{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}form input{flex:1;min-width:140px}
 li{background:var(--card);list-style:none;padding:6px 8px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;gap:6px;overflow-wrap:anywhere;font-size:.92rem}
@@ -100,7 +113,25 @@ a{color:var(--hi)}
 <div id="timer" hidden style="text-align:center;margin-bottom:6px"><div id="tdisp" style="font-size:2.4rem;font-variant-numeric:tabular-nums">00:00</div><button id="tstart">Старт</button> <button id="tpause">Пауза</button> <button id="treset">Сброс</button></div>
 <form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
 <span id="fsort" hidden><button type="button" id="sortDate">По дате</button> <button type="button" id="sortBoard">По борту</button></span>
-<div id="taskDetail" hidden style="padding:14px;border:1px solid var(--acc);border-radius:14px;background:var(--card);margin-top:10px"><h3 id="taskDetailTitle"></h3><div id="taskDetailBody" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0"></div><img id="taskDetailPhoto" alt="Фото задачи" hidden style="display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto"></div><ul id="list"></ul>
+<div id="taskDetail" hidden style="padding:14px;border:1px solid var(--acc);border-radius:14px;background:var(--card);margin-top:10px"><h3 id="taskDetailTitle"></h3><div id="taskDetailBody" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0"></div><img id="taskDetailPhoto" alt="Фото задачи" hidden style="display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto"></div>
+<section id="taskHub" hidden style="margin:10px 0">
+ <p style="color:var(--ink);opacity:.8">Выбери отдельную сферу — задачи и чек-листы будут храниться раздельно.</p>
+ <div id="taskAreaCards" class="task-area-grid"></div>
+</section>
+<section id="taskWorkspace" hidden style="margin:10px 0">
+ <button type="button" id="taskAreaBack" style="margin-bottom:10px">← Все сферы задач</button>
+ <div id="taskAreaIntro" class="task-area-intro"></div>
+ <form id="taskCreateForm" class="task-create">
+  <input id="taskTitleInput" placeholder="Название задачи" required maxlength="120">
+  <textarea id="taskNotesInput" placeholder="Подробности, список запчастей, заметки…" rows="3" style="width:100%;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--acc);background:var(--card);color:var(--ink)"></textarea>
+  <div class="task-fields">
+   <select id="taskPriority"><option value="Обычный">Обычный приоритет</option><option value="Важно">Важно</option><option value="Срочно">Срочно</option></select>
+   <input id="taskDue" type="date" aria-label="Срок выполнения">
+  </div>
+  <button type="submit">＋ Добавить задачу</button>
+ </form>
+ <div id="taskAreaList"></div>
+</section><ul id="list"></ul>
 <div id="weather" hidden><div id="wanim" class="w-clear" aria-hidden="true"></div><a id="wlink" href="https://www.windy.com/" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:10px">Открыть Windy ↗</a><form id="wf"><input id="wc" placeholder="Город или место" required><button>Узнать</button></form><p id="wr"></p><button id="wf3" type="button">Прогноз на 3 дня</button><p id="wr3"></p></div>
 <div id="mapPanel" hidden style="padding:12px;background:var(--card);border:1px solid var(--acc);border-radius:10px"><p>Откройте точку в AlpineQuest. Введите координаты широты и долготы в десятичных градусах.</p><input id="mapName" placeholder="Название точки" value="Точка FPV" style="width:100%;margin:4px 0"><input id="mapLat" type="number" step="any" placeholder="Широта, например 55.7558" style="width:100%;margin:4px 0"><input id="mapLon" type="number" step="any" placeholder="Долгота, например 37.6173" style="width:100%;margin:4px 0"><button type="button" id="mapOpen" style="width:100%;margin-top:8px">Открыть в AlpineQuest ↗</button><p id="mapStatus"></p><small>Если AlpineQuest не установлен, откроется его страница в Google Play.</small></div>
 <div id="rfLab" hidden style="padding:14px;background:var(--card);border:1px solid var(--acc);border-radius:14px">
@@ -156,6 +187,18 @@ const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catc
 const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','RF LAB']
 const icons={'Задачи':'✅','Вылеты':'🛩️','Погода':'⛅','Карта (AlpineQuest)':'🗺️','Статистика':'📊','Напоминания':'🔔','Нужды по оборудованию':'📋','Журнал':'📔','RF LAB':'📶'};
 let data=get('zhuk',{}),cur=null,taskDetailIndex=null;
+const taskAreaDefs=[
+ {id:'flight',title:'Полёты',icon:'🛩️',desc:'Подготовка, планирование и действия после полёта'},
+ {id:'maintenance',title:'Обслуживание',icon:'🔧',desc:'Регламент, осмотры и ресурс компонентов'},
+ {id:'repair',title:'Ремонт',icon:'🧰',desc:'Неисправности, диагностика и выполненные работы'},
+ {id:'equipment',title:'Оборудование',icon:'📡',desc:'Настройка, аккумуляторы, антенны и запчасти'},
+ {id:'personal',title:'Личные задачи',icon:'📝',desc:'Напоминания и повседневные дела'},
+ {id:'general',title:'Общие задачи',icon:'📌',desc:'Задачи, которые не относятся к другим сферам'}
+];
+let taskAreas=get('molniyaTaskAreas',{}),taskArea=null;
+if(!taskAreas||typeof taskAreas!=='object'||Array.isArray(taskAreas))taskAreas={};
+for(const a of taskAreaDefs)if(!Array.isArray(taskAreas[a.id]))taskAreas[a.id]=[];
+
 const themeNames={classic:'Классика',tech:'Технологии',aurora:'Аврора'};
 function applyTheme(name){if(!themeNames[name])name='tech';document.documentElement.dataset.theme=name;const picker=$('themeSelect');if(picker)picker.value=name;try{localStorage.setItem('molniyaTheme',name)}catch{}}
 applyTheme(localStorage.getItem('molniyaTheme')||'tech');
@@ -328,6 +371,13 @@ $('rfPlay').onclick=()=>{if(!rfPoints.length){$('rfStatus').textContent='Сна�
 $('rfStop').onclick=()=>clearInterval(rfTimer);
 
 function draw(){
+if(cur==='Задачи'){
+ $('taskDetail').hidden=true;$('nav').hidden=true;$('newYearBanner').hidden=true;$('page').hidden=false;$('backPage').hidden=false;
+ $('h').textContent='✅ Задачи';$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('stats').hidden=true;$('flight').hidden=true;$('weather').hidden=true;$('mapPanel').hidden=true;$('rfLab').hidden=true;$('timer').hidden=true;$('fsort').hidden=true;
+ $('taskHub').hidden=!!taskArea;$('taskWorkspace').hidden=!taskArea;
+ if(taskArea){renderTaskArea();}else{renderTaskHub();}
+ return;
+}
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
 $('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
@@ -348,6 +398,56 @@ else{s.textContent=typeof x==='object'?x.text:x;if(!isF){const eb=document.creat
 if(cur==='Задачи'){li.style.cursor='pointer';li.title='Открыть задачу';li.onclick=e=>{if(e.target.closest('button'))return;taskDetailIndex=realIdx(i);renderTaskDetail()}}
 b.textContent='Удалить';b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно?';setTimeout(()=>{b.dataset.c='';b.textContent='Удалить'},2500);return}const ri=realIdx(i);if(ri>-1)orig.splice(ri,1);saveData();draw()};li.append(s,b);if(cur==='Нужды по оборудованию')li.classList.add('note');return li}));
 if(!l.length&&!isS)$('list').textContent='Пока пусто. Добавьте первую запись.'}
+
+function saveTaskAreas(){if(!set('molniyaTaskAreas',taskAreas))saveErr()}
+function renderTaskHub(){
+ const host=$('taskAreaCards');host.replaceChildren();
+ taskAreaDefs.forEach(a=>{
+  const legacy=a.id==='general'?(data['Задачи']||[]).length:0;
+  const count=taskAreas[a.id].length+legacy,btn=document.createElement('button');btn.type='button';btn.className='task-area-card';
+  const icon=document.createElement('span');icon.className='task-area-icon';icon.textContent=a.icon;
+  const title=document.createElement('strong');title.textContent=a.title;
+  const desc=document.createElement('small');desc.textContent=a.desc;
+  const total=document.createElement('small');total.textContent=count+' задач';
+  btn.append(icon,title,desc,total);btn.onclick=()=>{taskArea=a.id;renderTaskHub();draw()};
+  host.append(btn);
+ });
+}
+function renderTaskArea(){
+ const a=taskAreaDefs.find(x=>x.id===taskArea);if(!a){taskArea=null;draw();return}
+ $('taskAreaIntro').replaceChildren();
+ const heading=document.createElement('h3');heading.textContent=a.icon+' '+a.title;heading.style.margin='0 0 5px';
+ const desc=document.createElement('div');desc.textContent=a.desc;
+ $('taskAreaIntro').append(heading,desc);
+ const host=$('taskAreaList');host.replaceChildren();
+ const items=[...taskAreas[taskArea].map((x,i)=>({...x,_new:true,_index:i}))];
+ if(taskArea==='general')(data['Задачи']||[]).forEach((x,i)=>items.push({title:typeof x==='object'?(x.text||'Старая задача'):String(x),notes:'Перенесено из прежнего списка задач',priority:'Обычный',due:'',done:false,_legacy:true,_index:i}));
+ items.sort((x,y)=>(x.done===y.done?0:x.done?1:-1));
+ if(!items.length){const empty=document.createElement('p');empty.textContent='Здесь пока нет задач. Добавь первую выше.';empty.style.opacity='.7';host.append(empty)}
+ items.forEach(item=>{
+  const card=document.createElement('article');card.className='task-entry'+(item.done?' done':'');
+  const main=document.createElement('div');main.className='task-entry-main';
+  const title=document.createElement('strong');title.textContent=item.title;main.append(title);
+  if(item.notes){const note=document.createElement('p');note.textContent=item.notes;main.append(note)}
+  const meta=document.createElement('div');meta.className='task-entry-meta';
+  const pr=document.createElement('span');pr.textContent='Приоритет: '+(item.priority||'Обычный');meta.append(pr);
+  if(item.due){const due=document.createElement('span');due.textContent='Срок: '+item.due;meta.append(due)}
+  if(item.done){const status=document.createElement('span');status.textContent='✓ Выполнено';meta.append(status)}
+  main.append(meta);
+  const actions=document.createElement('div');actions.className='task-entry-actions';
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.done?'↶':'✓';toggle.title=item.done?'Вернуть в работу':'Отметить выполненной';
+  toggle.onclick=()=>{if(item._legacy){const old=data['Задачи'][item._index];data['Задачи'].splice(item._index,1);taskAreas.general.push({title:typeof old==='object'?(old.text||'Старая задача'):String(old),notes:'Перенесено из прежнего списка',priority:'Обычный',due:'',done:true,createdAt:Date.now()})}else taskAreas[taskArea][item._index].done=!taskAreas[taskArea][item._index].done;saveTaskAreas();saveData();renderTaskArea()};
+  const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Удалить задачу';del.onclick=()=>{if(item._legacy)data['Задачи'].splice(item._index,1);else taskAreas[taskArea].splice(item._index,1);saveTaskAreas();saveData();renderTaskArea()};
+  actions.append(toggle,del);card.append(main,actions);host.append(card);
+ });
+}
+$('taskAreaBack').onclick=()=>{taskArea=null;draw()};
+$('taskCreateForm').onsubmit=e=>{
+ e.preventDefault();const title=$('taskTitleInput').value.trim();if(!title)return;
+ taskAreas[taskArea].push({title,notes:$('taskNotesInput').value.trim(),priority:$('taskPriority').value,due:$('taskDue').value,done:false,createdAt:Date.now()});
+ saveTaskAreas();$('taskTitleInput').value='';$('taskNotesInput').value='';$('taskDue').value='';$('taskPriority').value='Обычный';renderTaskArea();
+};
+
 $('backPage').onclick=()=>{taskDetailIndex=null;cur=null;draw()};
 function renderTaskDetail(){const item=(data['Задачи']||[])[taskDetailIndex];if(item===undefined){taskDetailIndex=null;draw();return}$('nav').hidden=true;$('page').hidden=false;$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('taskDetail').hidden=false;$('backPage').hidden=false;$('h').textContent='✅ Задача';$('taskDetailTitle').textContent='Задача №'+(taskDetailIndex+1);$('taskDetailBody').textContent=typeof item==='object'?(item.text||''):String(item);const photo=$('taskDetailPhoto');photo.hidden=true;photo.removeAttribute('src');if(item&&typeof item==='object'&&item.photo){mediaUrl(item.photo).then(u=>{if(u&&taskDetailIndex!==null){photo.src=u;photo.hidden=false}})}}
 $('flight').onsubmit=async e=>{
