@@ -110,6 +110,7 @@ class MainActivity:ComponentActivity(){
    if(selected=="Задачи"){ item{ TaskScreen(store) }
    }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
    }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="Погода"){ item{ WeatherScreen() }
    }else if(selected=="RF LAB"){ item{ RfLabScreen() }
    }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
    }else if(selected=="Обзор"){
@@ -588,5 +589,120 @@ private fun calculateRf(distanceKm: Double, frequencyMhz: Double, powerMw: Doubl
             }
         }
         Text("Упрощённая оценка FSPL и радиогоризонта. Рельеф, здания, зона Френеля, помехи и каталоги антенн ещё не подключены; результат не гарантирует радиосвязь.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+    }
+}
+
+
+private data class WeatherReport(
+    val place: String, val temperature: String, val feels: String, val description: String,
+    val wind: String, val gust: String, val direction: String, val humidity: String,
+    val pressure: String, val rain: String, val cloud: String, val visibility: String,
+    val wind80: String, val wind120: String, val days: List<String>
+)
+
+private fun loadNativeWeather(query: String): WeatherReport {
+    fun request(url: String): JSONObject {
+        val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        connection.connectTimeout = 12000; connection.readTimeout = 15000
+        return try {
+            val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
+            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            if (connection.responseCode !in 200..299) error("Сервис погоды ответил кодом ${connection.responseCode}")
+            JSONObject(body)
+        } finally { connection.disconnect() }
+    }
+    val parts = query.split(',').map { it.trim() }
+    val lat: Double
+    val lon: Double
+    val place: String
+    if (parts.size == 2 && parts.all { it.toDoubleOrNull() != null }) {
+        lat = parts[0].toDouble(); lon = parts[1].toDouble()
+        require(lat in -90.0..90.0 && lon in -180.0..180.0) { "Координаты вне допустимого диапазона." }
+        place = query
+    } else {
+        val encoded = java.net.URLEncoder.encode(query, "UTF-8")
+        val geo = request("https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=5&language=ru&format=json")
+        val result = geo.optJSONArray("results")?.optJSONObject(0) ?: error("Место не найдено. Введи название или координаты.")
+        lat = result.getDouble("latitude"); lon = result.getDouble("longitude")
+        place = listOf(result.optString("name"), result.optString("admin1"), result.optString("country")).filter { it.isNotBlank() }.joinToString(", ")
+    }
+    val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_80m,wind_speed_120m,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=kmh&timezone=auto&forecast_days=7"
+    val forecast = request(url)
+    val current = forecast.optJSONObject("current") ?: error("В ответе нет текущей погоды.")
+    val hourly = forecast.optJSONObject("hourly") ?: JSONObject()
+    val daily = forecast.optJSONObject("daily") ?: JSONObject()
+    val times = hourly.optJSONArray("time")
+    var index = 0
+    val now = current.optString("time")
+    if (times != null) for (i in 0 until times.length()) if (times.optString(i) >= now) { index = i; break }
+    fun hourlyValue(key: String): String {
+        val value = hourly.optJSONArray(key)?.optDouble(index, Double.NaN) ?: Double.NaN
+        return if (value.isFinite()) "%.1f".format(java.util.Locale.US, value) else "—"
+    }
+    val code = current.optInt("weather_code", -1)
+    val description = when (code) {
+        0 -> "Ясно"; 1,2 -> "Преимущественно ясно / переменная облачность"; 3 -> "Пасмурно"
+        45,48 -> "Туман"; 51,53,55 -> "Морось"; 61,63,65 -> "Дождь"
+        71,73,75 -> "Снег"; 80,81,82 -> "Ливни"; 95,96,99 -> "Гроза"; else -> "Условия по коду WMO $code"
+    }
+    val dayRows = mutableListOf<String>()
+    val dates = daily.optJSONArray("time")
+    val max = daily.optJSONArray("temperature_2m_max")
+    val min = daily.optJSONArray("temperature_2m_min")
+    val wind = daily.optJSONArray("wind_speed_10m_max")
+    val gust = daily.optJSONArray("wind_gusts_10m_max")
+    if (dates != null) for (i in 0 until dates.length()) {
+        dayRows += "${dates.optString(i)} · ${max?.optDouble(i, Double.NaN)?.let { "%.0f".format(it) } ?: "—"}° / ${min?.optDouble(i, Double.NaN)?.let { "%.0f".format(it) } ?: "—"}° · ветер ${wind?.optDouble(i, Double.NaN)?.let { "%.0f".format(it) } ?: "—"} км/ч, порывы ${gust?.optDouble(i, Double.NaN)?.let { "%.0f".format(it) } ?: "—"}"
+    }
+    fun n(key: String, suffix: String = "") = current.optDouble(key, Double.NaN).let { if (it.isFinite()) "%.1f".format(java.util.Locale.US, it) + suffix else "—" }
+    return WeatherReport(place, n("temperature_2m", "°C"), n("apparent_temperature", "°C"), description,
+        n("wind_speed_10m", " км/ч"), n("wind_gusts_10m", " км/ч"), n("wind_direction_10m", "°"),
+        n("relative_humidity_2m", "%"), n("pressure_msl", " hPa"), n("precipitation", " мм"),
+        n("cloud_cover", "%"), hourlyValue("visibility").let { if (it == "—") it else "%.1f км".format(hourly.optJSONArray("visibility")!!.optDouble(index) / 1000.0) },
+        hourlyValue("wind_speed_80m") + " км/ч", hourlyValue("wind_speed_120m") + " км/ч", dayRows)
+}
+
+@Composable private fun WeatherScreen() {
+    var query by remember { mutableStateOf("Berlin") }
+    var report by remember { mutableStateOf<WeatherReport?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("ПОГОДА ДЛЯ ПИЛОТА", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Город или широта, долгота") }, singleLine = true)
+        Button(enabled = !loading && query.isNotBlank(), onClick = {
+            loading = true; error = null
+            Thread {
+                try {
+                    val value = loadNativeWeather(query.trim())
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { report = value; loading = false }
+                } catch (e: Exception) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { error = e.message ?: "Не удалось получить прогноз."; loading = false }
+                }
+            }.start()
+        }, Modifier.fillMaxWidth()) { Text(if (loading) "Загружаю прогноз…" else "Получить прогноз") }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        report?.let { w ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(w.place, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(w.description, color = MaterialTheme.colorScheme.primary)
+                    Text(w.temperature, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text("Ощущается как ${w.feels}")
+                    Divider()
+                    Text("Ветер: ${w.wind}, направление ${w.direction}, порывы ${w.gust}")
+                    Text("Ветер на 80 м / 120 м: ${w.wind80} / ${w.wind120}")
+                    Text("Влажность: ${w.humidity} • давление: ${w.pressure}")
+                    Text("Облачность: ${w.cloud} • осадки: ${w.rain} • видимость: ${w.visibility}")
+                }
+            }
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("ПРОГНОЗ НА 7 ДНЕЙ", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    w.days.forEach { Text(it, fontSize = 12.sp) }
+                }
+            }
+        }
+        Text("Источник: Open-Meteo. Прогноз требует подключения к интернету. Это справочная информация, а не разрешение на полёт.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
     }
 }
