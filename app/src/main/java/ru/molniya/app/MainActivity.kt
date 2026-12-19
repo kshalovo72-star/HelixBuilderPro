@@ -3,6 +3,7 @@ package ru.molniya.app
 import android.os.Bundle
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -111,6 +112,7 @@ class MainActivity:ComponentActivity(){
    if(selected=="Задачи"){ item{ TaskScreen(store) }
    }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
    }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="Медиа"){ item{ MediaScreen(store) }
    }else if(selected=="Карта"){ item{ NativeMapScreen() }
    }else if(selected=="Погода"){ item{ WeatherScreen() }
    }else if(selected=="RF LAB"){ item{ RfLabScreen() }
@@ -746,5 +748,50 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 Text("Эти координаты можно использовать в разделах «Погода» и RF LAB. Для просмотра карты откроется установленное картографическое приложение; если его нет, откроется OpenStreetMap.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
             }
         }
+    }
+}
+
+
+@Composable private fun MediaScreen(store: NativeStore) {
+    val context = LocalContext.current
+    val files = remember { mutableStateListOf<NativeMedia>().apply { addAll(store.media()) } }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            val name = try {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: uri.lastPathSegment ?: "Файл"
+            } catch (_: Exception) { uri.lastPathSegment ?: "Файл" }
+            val item = NativeMedia(System.currentTimeMillis(), name, uri.toString(), context.contentResolver.getType(uri) ?: "*/*")
+            files.add(item); store.saveMedia(files)
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("МЕДИАТЕКА", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("${files.size} файлов", fontSize = 13.sp)
+            }
+            Button(onClick = { picker.launch(arrayOf("image/*", "video/*", "audio/*", "application/pdf")) }) { Text("＋ Добавить") }
+        }
+        if (files.isEmpty()) Text("Добавь фото, видео, аудио или документы. Доступ к файлам сохраняется через системный выбор Android.")
+        files.sortedByDescending { it.id }.forEach { file ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(file.name, fontWeight = FontWeight.SemiBold)
+                        Text(file.mimeType, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                    }
+                    TextButton(onClick = {
+                        try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                            setDataAndType(android.net.Uri.parse(file.uri), file.mimeType); addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }) } catch (_: Exception) { }
+                    }) { Text("Открыть") }
+                    TextButton(onClick = { files.removeAll { it.id == file.id }; store.saveMedia(files) }) { Text("Удалить") }
+                }
+            }
+        }
+        Text("Файлы остаются в исходном хранилище Android и доступны приложению по сохранённому URI. Перенос содержимого старой IndexedDB и включение файлов в экспортную копию ещё не реализованы.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
     }
 }
