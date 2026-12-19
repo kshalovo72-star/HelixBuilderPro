@@ -89,5 +89,32 @@ class NativeStore(context: Context) {
         prefs.edit().putString("media", array.toString()).apply()
     }
 
+    /** Atomically replaces native task/flight/record data after a complete restore parse. Media metadata is left untouched. */
+    fun replaceAll(
+        tasks: List<NativeTask>,
+        flights: List<NativeFlight>,
+        records: Map<String, List<NativeRecord>>
+    ): Boolean {
+        val taskArray = JSONArray()
+        tasks.forEach { t -> taskArray.put(JSONObject().put("id", t.id).put("title", t.title)
+            .put("notes", t.notes).put("priority", t.priority).put("dueDate", t.dueDate)
+            .put("done", t.done).put("area", t.area)) }
+        val flightArray = JSONArray()
+        flights.forEach { f -> flightArray.put(JSONObject().put("id", f.id).put("date", f.date)
+            .put("durationMinutes", f.durationMinutes).put("distanceKm", f.distanceKm)
+            .put("notes", f.notes).put("board", f.board).put("pilot", f.pilot)
+            .put("location", f.location).put("status", f.status)) }
+        val editor = prefs.edit()
+            .putString("tasks", taskArray.toString())
+            .putString("flights", flightArray.toString())
+        records.forEach { (section, items) ->
+            val array = JSONArray()
+            items.forEach { r -> array.put(JSONObject().put("id", r.id).put("title", r.title)
+                .put("detail", r.detail).put("date", r.date).put("done", r.done)) }
+            editor.putString("records_$section", array.toString())
+        }
+        return editor.commit()
+    }
+
     private fun readArray(key: String): JSONArray = try { JSONArray(prefs.getString(key, "[]")) } catch (_: Exception) { JSONArray() }
 }
