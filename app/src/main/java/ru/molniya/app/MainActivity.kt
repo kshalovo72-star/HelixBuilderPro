@@ -1122,10 +1122,17 @@ private fun loadNativeWeather(query: String): WeatherReport {
 
 @Composable private fun GoshaScreen(store: NativeStore, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("gosha_settings", android.content.Context.MODE_PRIVATE) }
     var transcript by remember { mutableStateOf("") }
     var reply by remember { mutableStateOf("Привет! Я Гоша. Могу добавить задачу и подсказать сводку по журналу.") }
     var ttsReady by remember { mutableStateOf(false) }
     var listening by remember { mutableStateOf(false) }
+    var recognizing by remember { mutableStateOf(false) }
+    var speaking by remember { mutableStateOf(false) }
+    var soundEnabled by remember { mutableStateOf(prefs.getBoolean("sound", true)) }
+    var selectedVoice by remember { mutableStateOf(prefs.getString("voice", "") ?: "") }
+    var voiceNames by remember { mutableStateOf(listOf<String>()) }
+    var voiceMenu by remember { mutableStateOf(false) }
     val engine = remember {
         android.speech.tts.TextToSpeech(context) { status ->
             ttsReady = status == android.speech.tts.TextToSpeech.SUCCESS
@@ -1137,7 +1144,10 @@ private fun loadNativeWeather(query: String): WeatherReport {
     }
     fun speak(text: String) {
         reply = text
-        if (ttsReady) engine.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "molniya-gosha")
+        if (soundEnabled && ttsReady) {
+            speaking = true
+            engine.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "molniya-gosha")
+        }
     }
     fun handleCommand(raw: String) {
         transcript = raw
@@ -1184,8 +1194,24 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 if (section.isNotBlank()) { speak("Открываю раздел " + section); onNavigate(section) } else speak("Не нашёл такой раздел.")
             }
             lower.contains("помощ") || lower == "что ты умеешь" -> speak("Я умею создавать задачи, считать задачи и вылеты, открывать разделы. Например: открой погоду или открой RF LAB.")
+            lower.startsWith("добавь напоминание ") || lower.startsWith("создай напоминание ") ||
+            lower.startsWith("запиши в журнал ") || lower.startsWith("добавь оборудование ") -> {
+                val prefix = listOf("добавь напоминание ", "создай напоминание ", "запиши в журнал ", "добавь оборудование ").first { lower.startsWith(it) }
+                val section = when { prefix.contains("напоминание") -> "Напоминания"; prefix.contains("оборудование") -> "Оборудование"; else -> "Журнал" }
+                val title = command.drop(prefix.length).trim()
+                if (title.isBlank()) speak("Назови запись после команды.")
+                else {
+                    val record = NativeRecord(System.currentTimeMillis(), title, "", java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale("ru")).format(java.util.Date()), false)
+                    store.saveRecords(section, store.records(section) + record)
+                    speak("Добавил запись в раздел " + section)
+                }
+            }
+            lower.contains("сколько") && lower.contains("напомин") -> speak("В напоминаниях " + store.records("Напоминания").size + " записей.")
+            lower.contains("сколько") && lower.contains("оборуд") -> speak("В оборудовании " + store.records("Оборудование").size + " записей.")
+            lower.contains("сколько") && lower.contains("журнал") -> speak("В журнале " + store.records("Журнал").size + " записей.")
+            lower.contains("помощ") || lower == "что ты умеешь" -> speak("Я умею открывать разделы, создавать задачи, напоминания, записи в журнал и оборудование, считать задачи и вылеты. Скажи: открой погоду или добавь напоминание проверить аккумулятор.")
             lower.contains("привет") || lower.contains("здравствуй") -> speak("Привет! Чем помочь?")
-            else -> speak("Команда распознана, но пока не подключена. Я уже умею создавать задачи и читать сводку.")
+            else -> speak("Не понял команду. Скажи «помощь», и я перечислю команды.")
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -1195,24 +1221,29 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
                 putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
-            try { listening = true; recognizer.startListening(intent) } catch (_: Exception) { listening = false; speak("Не удалось запустить микрофон.") }
+            try { listening = true; recognizing = true; recognizer.startListening(intent) } catch (_: Exception) { listening = false; recognizing = false; speak("Не удалось запустить микрофон.") }
         } else if (!granted) speak("Для голосового ввода нужно разрешить доступ к микрофону.")
     }
     DisposableEffect(engine, recognizer) {
         recognizer?.setRecognitionListener(object : android.speech.RecognitionListener {
-            override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true }
+            override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true; recognizing = false }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() { listening = false }
-            override fun onError(error: Int) { listening = false; reply = "Не расслышал. Попробуй ещё раз." }
+            override fun onError(error: Int) { listening = false; recognizing = false; reply = "Не расслышал. Попробуй ещё раз." }
             override fun onResults(results: android.os.Bundle?) {
                 listening = false
+                recognizing = false
                 val heard = results?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (heard.isNotBlank()) handleCommand(heard)
             }
-            override fun onPartialResults(partialResults: android.os.Bundle?) {}
+            override fun onPartialResults(partialResults: android.os.Bundle?) {
+                val partial = partialResults?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (!partial.isNullOrBlank()) transcript = partial
+            }
             override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
         })
         onDispose {
@@ -1220,15 +1251,36 @@ private fun loadNativeWeather(query: String): WeatherReport {
             try { engine.stop(); engine.shutdown() } catch (_: Exception) {}
         }
     }
+    LaunchedEffect(ttsReady) {
+        if (ttsReady) {
+            engine.language = java.util.Locale("ru", "RU")
+            val available = engine.voices?.filter { it.locale.language == "ru" }?.map { it.name }?.distinct().orEmpty()
+            voiceNames = available
+            if (selectedVoice.isNotBlank()) engine.voices?.firstOrNull { it.name == selectedVoice }?.let { engine.voice = it }
+        }
+    }
+    DisposableEffect(engine) {
+        engine.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) { speaking = true }
+            override fun onDone(utteranceId: String?) { speaking = false }
+            override fun onError(utteranceId: String?) { speaking = false }
+        })
+        onDispose { }
+    }
     var typed by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("ГОША • ГОЛОСОВОЙ ПОМОЩНИК", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){ TechIcon("gosha",Modifier.size(34.dp),MaterialTheme.colorScheme.primary); Text("Гоша", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+                val spherePulse by rememberInfiniteTransition(label = "gosha-pulse").animateFloat(0.94f, 1.06f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "pulse")
+                Box(Modifier.size(92.dp).graphicsLayer { scaleX = if (listening || recognizing || speaking) spherePulse else 1f; scaleY = if (listening || recognizing || speaking) spherePulse else 1f }.background(Brush.radialGradient(listOf(Color(0xFFFFE7A3), Color(0xFF9A6810), Color(0xFF241806))), CircleShape), contentAlignment = Alignment.Center) {
+                    TechIcon("gosha", Modifier.size(48.dp), Color(0xFFFFD66B))
+                }
+                Text(when { listening -> "СЛУШАЮ"; recognizing -> "РАСПОЗНАЮ"; speaking -> "ОТВЕЧАЮ"; else -> "ГОТОВ К РАБОТЕ" }, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 Text(reply)
                 if (transcript.isNotBlank()) Text("Распознано: $transcript", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-                Button(onClick = { permission.launch(android.Manifest.permission.RECORD_AUDIO) }, enabled = recognizer != null && !listening, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { permission.launch(android.Manifest.permission.RECORD_AUDIO) }, enabled = recognizer != null && !listening && !recognizing, modifier = Modifier.fillMaxWidth()) {
                     Text(if (listening) "Слушаю…" else if (recognizer == null) "Распознавание речи недоступно" else "Сказать команду")
                 }
                 OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth(), label = { Text("Или введи команду") })
@@ -1238,6 +1290,31 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 }
             }
         }
-        Text("Команды: «Создай задачу проверить антенну», «Сколько задач?», «Сколько вылетов?». Остальные голосовые сценарии и настройки голоса ещё переносятся.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("НАСТРОЙКИ ГОШИ", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Голосовые ответы", Modifier.weight(1f))
+                    Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it; prefs.edit().putBoolean("sound", it).apply() })
+                }
+                OutlinedButton(onClick = { voiceMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (selectedVoice.isBlank()) "Выбрать русский голос" else "Голос: " + selectedVoice.take(32))
+                }
+                DropdownMenu(expanded = voiceMenu, onDismissRequest = { voiceMenu = false }) {
+                    voiceNames.forEach { name ->
+                        DropdownMenuItem(text = { Text(name) }, onClick = {
+                            selectedVoice = name
+                            prefs.edit().putString("voice", name).apply()
+                            engine.voices?.firstOrNull { it.name == name }?.let { engine.voice = it }
+                            voiceMenu = false
+                            speak("Голос изменён.")
+                        })
+                    }
+                    if (voiceNames.isEmpty()) DropdownMenuItem(text = { Text("Русские голоса не найдены в Android") }, onClick = { voiceMenu = false })
+                }
+                Text("Список голосов зависит от установленных речевых пакетов Android.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+            }
+        }
+        Text("Команды: «Открой задачи», «Открой RF LAB», «Создай задачу проверить антенну», «Добавь напоминание зарядить аккумулятор», «Запиши в журнал обслуживание», «Сколько вылетов?», «Помощь». Гоша работает, пока приложение открыто.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
     }
 }
