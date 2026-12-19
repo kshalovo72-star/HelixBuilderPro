@@ -171,3 +171,17 @@ The export is JSON with format `molniya-backup`, version `1`, creation timestamp
 - Старый исходный код может использоваться только как временный источник спецификации во время разработки; он не является частью конечного пользовательского приложения.
 - Перед удалением LegacyActivity и HTML assets необходимо завершить функциональный перенос, миграцию данных и тесты. После этого удалить legacy-компоненты, разрешения/bridge, ненужные assets и обновить manifest.
 - Финальный критерий приёмки: APK запускается в нативном Compose интерфейсе, все разделы работают без WebView и без вызова LegacyActivity; резервная копия/восстановление данных проверены.
+
+
+### Native Compose implementation milestone (2026-12-19)
+
+Implemented in the Compose branch (CI verification pending for the newest commits):
+
+- Native task records with create/edit/delete, completion state, priority, due date, notes, and the six legacy task areas.
+- Native flight log with create/edit/delete, date, duration, distance, board, pilot, location, status, and notes.
+- Native local persistence for tasks, flights, reminders, equipment notes, and journal entries using app-private SharedPreferences JSON.
+- Native reminders/equipment/journal CRUD and initial flight-derived statistics.
+- Native JSON backup export and explicit-confirmation restore.
+- Legacy archive restore maps zhuk tasks/flights, molniyaTaskAreas, reminders, equipment needs, and journal text into native records.
+- Legacy media/IndexedDB blobs, task photos, video attachments, weather, map, RF LAB, 3D studio, and Gosha are not yet fully migrated. The restore flow explicitly reports that media and other sections are not imported.
+- This is an incremental functional milestone, not full parity and not a release-ready APK. LegacyActivity/assets remain temporarily in the project as migration source and must be removed after the remaining native modules and data migration are implemented and tested.
