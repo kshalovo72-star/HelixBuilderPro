@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Handler
 import android.os.Looper
 import android.speech.RecognitionListener
@@ -57,8 +59,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setBackgroundDrawable(ColorDrawable(Color.rgb(2, 7, 17)))
         tts = TextToSpeech(this, this)
-        web = WebView(this); setContentView(web)
+        web = WebView(this); web.setBackgroundColor(Color.rgb(2, 7, 17)); setContentView(web)
         web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true; web.settings.allowUniversalAccessFromFileURLs = true
         web.settings.setGeolocationEnabled(true); web.settings.mediaPlaybackRequiresUserGesture = true
