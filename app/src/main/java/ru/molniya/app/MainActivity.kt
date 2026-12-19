@@ -7,6 +7,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -71,7 +78,11 @@ class MainActivity:ComponentActivity(){
   }
   setContent{
    val colors=darkColorScheme(primary=androidx.compose.ui.graphics.Color(0xFFFFC928),secondary=androidx.compose.ui.graphics.Color(0xFFFFE08A),background=androidx.compose.ui.graphics.Color(0xFF090909),surface=androidx.compose.ui.graphics.Color(0xFF171513),surfaceVariant=androidx.compose.ui.graphics.Color(0xFF29231A),onPrimary=androidx.compose.ui.graphics.Color(0xFF17120A))
-   MaterialTheme(colorScheme=colors){ Dashboard(
+   MaterialTheme(colorScheme=colors){
+    var showSplash by remember { mutableStateOf(true) }
+    if (showSplash) {
+     LightningSplash(onFinished={ showSplash=false })
+    } else Dashboard(
     store=nativeStore,
     onBackup={ backupPayload = NativeBackup.create(nativeStore); backupPicker.launch("Molniya-native-backup.json") },
     onImport={importPicker.launch(arrayOf("application/json","*/*"))}, importStatus=importStatus,
@@ -82,6 +93,63 @@ class MainActivity:ComponentActivity(){
   }
  }
 }
+@Composable private fun LightningSplash(onFinished:()->Unit) {
+ val progress= remember { Animatable(0f) }
+ val fade= remember { Animatable(1f) }
+ LaunchedEffect(Unit) {
+  progress.animateTo(1f, animationSpec=tween(durationMillis=1250))
+  delay(520)
+  fade.animateTo(0f, animationSpec=tween(durationMillis=320))
+  onFinished()
+ }
+ val gold=Color(0xFFFFC928)
+ val paleGold=Color(0xFFFFE9A3)
+ Box(Modifier.fillMaxSize().background(Color(0xFF050505)),contentAlignment=Alignment.Center) {
+  Canvas(Modifier.fillMaxSize()) {
+   val p=progress.value
+   val cx=size.width/2f
+   val cy=size.height/2f
+   val reach=(p.coerceIn(0f,1f)*cx*1.08f)
+   fun bolt(fromLeft:Boolean):Path {
+    val path=Path()
+    val sign=if(fromLeft)1f else -1f
+    val startX=if(fromLeft)-size.width*.06f else size.width*1.06f
+    path.moveTo(startX,cy-size.height*.10f)
+    val fractions=listOf(.00f,.16f,.29f,.43f,.57f,.72f,.86f,1f)
+    val offsets=listOf(-.10f,.025f,-.075f,.045f,-.035f,.055f,-.015f,0f)
+    fractions.forEachIndexed { index,t ->
+     val x=if(fromLeft) startX+reach*t else startX-reach*t
+     val y=cy+offsets[index]*size.height
+     path.lineTo(x,y)
+    }
+    return path
+   }
+   val left=bolt(true)
+   val right=bolt(false)
+   val glowAlpha=(p*.62f).coerceIn(0f,.62f)
+   drawPath(left,gold.copy(alpha=glowAlpha),style=Stroke(width=13.dp.toPx()))
+   drawPath(right,gold.copy(alpha=glowAlpha),style=Stroke(width=13.dp.toPx()))
+   drawPath(left,paleGold.copy(alpha=p),style=Stroke(width=3.dp.toPx()))
+   drawPath(right,paleGold.copy(alpha=p),style=Stroke(width=3.dp.toPx()))
+   val flash=((p-.78f)/.22f).coerceIn(0f,1f)
+   if(flash>0f) {
+    drawCircle(gold.copy(alpha=(1f-flash)*.45f),radius=(24f+flash*130f).dp.toPx(),center=Offset(cx,cy))
+    drawCircle(Color.White.copy(alpha=(1f-flash)*.72f),radius=(5f+flash*24f).dp.toPx(),center=Offset(cx,cy))
+   }
+  }
+  Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp),
+   modifier=Modifier.graphicsLayer {
+    alpha=(((progress.value-.62f)/.28f).coerceIn(0f,1f))*fade.value
+    scaleX=.88f+.12f*progress.value
+    scaleY=.88f+.12f*progress.value
+   }) {
+   Text("⚡",fontSize=54.sp,color=gold)
+   Text("МОЛНИЯ",fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp,color=paleGold)
+   Text("PREMIUM",fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=5.sp,color=gold.copy(alpha=.78f))
+  }
+ }
+}
+
 @Composable private fun Dashboard(store: NativeStore,onBackup:()->Unit,onImport:()->Unit,importStatus:String?,pendingImport:ByteArray?,onConfirmImport:()->Unit,onCancelImport:()->Unit){
  var selected by remember{mutableStateOf("Обзор")}
  if (pendingImport != null) AlertDialog(
