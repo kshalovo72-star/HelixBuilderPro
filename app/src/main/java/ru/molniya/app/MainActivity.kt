@@ -110,6 +110,7 @@ class MainActivity:ComponentActivity(){
    if(selected=="Задачи"){ item{ TaskScreen(store) }
    }else if(selected=="Вылеты"){ item{ FlightScreen(store) }
    }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="RF LAB"){ item{ RfLabScreen() }
    }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
    }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
@@ -491,5 +492,101 @@ object NativeBackup {
                 Text("Показатели рассчитываются из нативного журнала. По мере переноса других разделов сюда добавятся их метрики.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
             }
         }
+    }
+}
+
+
+private data class RfResult(val distanceKm: Double, val fsplDb: Double, val receivedDbm: Double, val marginDb: Double, val horizonKm: Double)
+
+private fun calculateRf(distanceKm: Double, frequencyMhz: Double, powerMw: Double, txGain: Double, rxGain: Double, sensitivityDbm: Double, lossesDb: Double, aircraftHeightM: Double, groundHeightM: Double): RfResult {
+    val safeDistance = distanceKm.coerceAtLeast(0.01)
+    val fspl = 32.44 + 20.0 * kotlin.math.log10(frequencyMhz) + 20.0 * kotlin.math.log10(safeDistance)
+    val txDbm = 10.0 * kotlin.math.log10(powerMw)
+    val received = txDbm + txGain + rxGain - lossesDb - fspl
+    val horizon = 4.12 * (kotlin.math.sqrt(aircraftHeightM.coerceAtLeast(0.0)) + kotlin.math.sqrt(groundHeightM.coerceAtLeast(0.0)))
+    return RfResult(distanceKm, fspl, received, received - sensitivityDbm, horizon)
+}
+
+@Composable private fun RfLabScreen() {
+    var latA by remember { mutableStateOf("52.5200") }
+    var lonA by remember { mutableStateOf("13.4050") }
+    var latB by remember { mutableStateOf("52.5300") }
+    var lonB by remember { mutableStateOf("13.4200") }
+    var frequency by remember { mutableStateOf("5800") }
+    var power by remember { mutableStateOf("1000") }
+    var txGain by remember { mutableStateOf("2") }
+    var rxGain by remember { mutableStateOf("8") }
+    var sensitivity by remember { mutableStateOf("-90") }
+    var losses by remember { mutableStateOf("2") }
+    var aircraft by remember { mutableStateOf("100") }
+    var ground by remember { mutableStateOf("5") }
+    var marginRequired by remember { mutableStateOf("10") }
+    var result by remember { mutableStateOf<RfResult?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun number(value: String) = value.replace(',', '.').toDoubleOrNull()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("РАДИОЛИНИЯ • LINK BUDGET", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("Точки маршрута", fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(latA, { latA = it }, Modifier.weight(1f), label = { Text("Широта A") }, singleLine = true)
+            OutlinedTextField(lonA, { lonA = it }, Modifier.weight(1f), label = { Text("Долгота A") }, singleLine = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(latB, { latB = it }, Modifier.weight(1f), label = { Text("Широта B") }, singleLine = true)
+            OutlinedTextField(lonB, { lonB = it }, Modifier.weight(1f), label = { Text("Долгота B") }, singleLine = true)
+        }
+        Text("Параметры радиолинии", fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(frequency, { frequency = it }, Modifier.weight(1f), label = { Text("Частота, MHz") }, singleLine = true)
+            OutlinedTextField(power, { power = it }, Modifier.weight(1f), label = { Text("Мощность, mW") }, singleLine = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(txGain, { txGain = it }, Modifier.weight(1f), label = { Text("Усиление TX, dBi") }, singleLine = true)
+            OutlinedTextField(rxGain, { rxGain = it }, Modifier.weight(1f), label = { Text("Усиление RX, dBi") }, singleLine = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(sensitivity, { sensitivity = it }, Modifier.weight(1f), label = { Text("Чувствительность, dBm") }, singleLine = true)
+            OutlinedTextField(losses, { losses = it }, Modifier.weight(1f), label = { Text("Потери, dB") }, singleLine = true)
+        }
+        Text("Высоты над землёй", fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(aircraft, { aircraft = it }, Modifier.weight(1f), label = { Text("Аппарат, м") }, singleLine = true)
+            OutlinedTextField(ground, { ground = it }, Modifier.weight(1f), label = { Text("Наземная, м") }, singleLine = true)
+        }
+        OutlinedTextField(marginRequired, { marginRequired = it }, label = { Text("Требуемый запас, dB") }, singleLine = true)
+        Button(onClick = {
+            val aLat = number(latA); val aLon = number(lonA); val bLat = number(latB); val bLon = number(lonB)
+            val f = number(frequency); val p = number(power); val tg = number(txGain); val rg = number(rxGain)
+            val s = number(sensitivity); val loss = number(losses); val ah = number(aircraft); val gh = number(ground); val req = number(marginRequired)
+            if (listOf(aLat,aLon,bLat,bLon,f,p,tg,rg,s,loss,ah,gh,req).any { it == null } ||
+                kotlin.math.abs(aLat!!) > 90 || kotlin.math.abs(bLat!!) > 90 || kotlin.math.abs(aLon!!) > 180 || kotlin.math.abs(bLon!!) > 180 ||
+                f!! <= 0 || p!! <= 0 || loss!! < 0 || ah!! < 0 || gh!! < 0 || req!! < 0) {
+                error = "Проверь координаты и параметры: частота/мощность должны быть положительными, потери и высоты — неотрицательными."
+                result = null
+            } else {
+                val dLat = Math.toRadians(bLat!! - aLat!!)
+                val dLon = Math.toRadians(bLon!! - aLon!!)
+                val h = kotlin.math.sin(dLat/2).let { it*it } + kotlin.math.cos(Math.toRadians(aLat!!))*kotlin.math.cos(Math.toRadians(bLat!!))*kotlin.math.sin(dLon/2).let { it*it }
+                val distance = 6371.0 * 2.0 * kotlin.math.asin(kotlin.math.sqrt(h.coerceIn(0.0,1.0)))
+                result = calculateRf(distance, f!!, p!!, tg!!, rg!!, s!!, loss!!, ah!!, gh!!)
+                error = null
+            }
+        }, Modifier.fillMaxWidth()) { Text("Рассчитать радиолинию") }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        result?.let { r ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("РЕЗУЛЬТАТ РАСЧЁТА", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Text("Дистанция: %.2f км".format(java.util.Locale.US, r.distanceKm))
+                    Text("Потери в свободном пространстве: %.1f dB".format(java.util.Locale.US, r.fsplDb))
+                    Text("Уровень на приёмнике: %.1f dBm".format(java.util.Locale.US, r.receivedDbm))
+                    Text("Запас относительно чувствительности: %.1f dB".format(java.util.Locale.US, r.marginDb), fontWeight = FontWeight.Bold)
+                    Text("Теоретический радиогоризонт: %.1f км".format(java.util.Locale.US, r.horizonKm))
+                    val needed = number(marginRequired) ?: 10.0
+                    Text(if (r.marginDb >= needed && r.distanceKm <= r.horizonKm) "Расчётный запас и радиогоризонт выдерживаются." else "Запас или радиогоризонт недостаточны.", color = if (r.marginDb >= needed && r.distanceKm <= r.horizonKm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        Text("Упрощённая оценка FSPL и радиогоризонта. Рельеф, здания, зона Френеля, помехи и каталоги антенн ещё не подключены; результат не гарантирует радиосвязь.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
     }
 }
