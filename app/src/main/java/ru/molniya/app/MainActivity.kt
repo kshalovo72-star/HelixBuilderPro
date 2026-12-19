@@ -103,21 +103,25 @@ class MainActivity:ComponentActivity(){
      pair.forEach{SectionTile(it,Modifier.weight(1f)){selected=it.name}}
      if(pair.size==1)Spacer(Modifier.weight(1f))
     }}
-    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("⇩  Создать резервную копию данных")}}\n    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив старой Молнии")}}\n    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
+    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("⇩  Создать резервную копию данных")}}
+    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив резервной копии")}}
+    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
    }else{
     val section=sections.firstOrNull{it.name==selected}
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Column(Modifier.padding(20.dp)){Text(section?.glyph?:"⚡",fontSize=38.sp,color=MaterialTheme.colorScheme.primary)
       Text(section?.name?:selected,fontSize=24.sp,fontWeight=FontWeight.Bold);Text(section?.detail?:"Главная панель",color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
       Spacer(Modifier.height(14.dp));Text("Экран новой версии подготовлен. Подключение прежней логики и данных выполняется поэтапно, чтобы сохранить пользовательскую информацию.")
-      Spacer(Modifier.height(16.dp));Button(onClick=onLegacy,Modifier.fillMaxWidth()){Text("Открыть этот раздел в старой Молнии")}
+      Spacer(Modifier.height(16.dp));OutlinedButton(onClick={},Modifier.fillMaxWidth(),enabled=false){Text("Нативный перенос этого раздела выполняется")}
      }
     }}
     item{Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Column(Modifier.padding(16.dp)){Text("ВИЗУАЛЬНАЯ ПАНЕЛЬ",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(12.dp));Graph()
       Text("Пока демонстрация — реальные данные появятся после интеграции.",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.55f))}
     }}
-    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("Создать резервную копию данных")}}\n    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив старой Молнии")}}\n    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
+    item{OutlinedButton(onClick=onBackup,Modifier.fillMaxWidth()){Text("Создать резервную копию данных")}}
+    item{OutlinedButton(onClick=onImport,Modifier.fillMaxWidth()){Text("Проверить архив резервной копии")}}
+    if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
    }
    item{Text("MOLNIYA • TEST BUILD",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.35f),fontSize=10.sp,letterSpacing=1.5.sp)}
   }
