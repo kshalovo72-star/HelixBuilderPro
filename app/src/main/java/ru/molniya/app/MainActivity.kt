@@ -328,6 +328,7 @@ object NativeBackup {
         val format = root.optString("format")
         val restoredTasks = mutableListOf<NativeTask>()
         val restoredFlights = mutableListOf<NativeFlight>()
+        val restoredRecords = linkedMapOf<String, List<NativeRecord>>()
         if (format == "molniya-native-backup") {
             require(root.optInt("version") == 1) { "Версия нативной копии не поддерживается." }
             val ta = root.optJSONArray("tasks") ?: JSONArray()
@@ -340,11 +341,10 @@ object NativeBackup {
             val savedRecords = root.optJSONObject("records")
             listOf("Напоминания", "Оборудование", "Журнал").forEach { section ->
                 val array = savedRecords?.optJSONArray(section) ?: JSONArray()
-                val records = (0 until array.length()).mapNotNull { i ->
+                restoredRecords[section] = (0 until array.length()).mapNotNull { i ->
                     val o = array.optJSONObject(i) ?: return@mapNotNull null
                     NativeRecord(o.optLong("id"), o.optString("title"), o.optString("detail"), o.optString("date"), o.optBoolean("done"))
                 }
-                store.saveRecords(section, records)
             }
             val fa = root.optJSONArray("flights") ?: JSONArray()
             for (i in 0 until fa.length()) {
@@ -355,6 +355,8 @@ object NativeBackup {
             }
         } else {
             require(format == "molniya-backup" && root.optInt("version") == 1) { "Формат архива не поддерживается." }
+            val validation = BackupArchiveValidator.validate(bytes)
+            require(validation.valid) { validation.message }
             val local = root.getJSONObject("localStorage")
             fun jsonObject(value: Any?): JSONObject = when (value) {
                 is JSONObject -> value
@@ -390,7 +392,7 @@ object NativeBackup {
                     if (title.isBlank()) null else NativeRecord(System.currentTimeMillis() + i, title,
                         if (item is JSONObject) item.optString("notes") else "", "", false)
                 }
-                store.saveRecords(section, records)
+                restoredRecords[section] = records
             }
             val legacyFlights = data.optJSONArray("Вылеты") ?: JSONArray()
             for (i in 0 until legacyFlights.length()) {
@@ -401,9 +403,12 @@ object NativeBackup {
             }
         }
         require(restoredTasks.all { it.title.isNotBlank() }) { "В архиве обнаружена задача без названия." }
-        store.saveTasks(restoredTasks)
-        store.saveFlights(restoredFlights)
-        return "Восстановлено: задач — ${restoredTasks.size}, вылетов — ${restoredFlights.size}. Медиафайлы и прочие разделы пока не импортируются."
+        require(restoredFlights.all { it.durationMinutes >= 0 && it.distanceKm >= 0.0 }) { "В архиве обнаружены некорректные данные вылетов." }
+        require(store.replaceAll(restoredTasks, restoredFlights, restoredRecords)) {
+            "Не удалось записать восстановленные данные. Текущие записи не подтверждены как обновлённые."
+        }
+        val restoredRecordCount = restoredRecords.values.sumOf { it.size }
+        return "Восстановлено: задач — ${restoredTasks.size}, вылетов — ${restoredFlights.size}, записей других разделов — $restoredRecordCount. Медиафайлы пока не импортируются."
     }
 
     fun create(store: NativeStore): String {
