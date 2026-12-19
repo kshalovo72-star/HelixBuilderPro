@@ -15,6 +15,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.RepeatMode
@@ -400,7 +401,7 @@ class MainActivity:ComponentActivity(){
   drawLine(Color.White.copy(alpha=alpha),Offset(size.width*.12f,size.height*.43f),Offset(size.width*.86f,size.height*.38f),1.2.dp.toPx(),StrokeCap.Round)
  }
 }
-@Composable private @Composable
+@Composable private
 fun SnowfallOverlay(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "real-snow")
     val fall by transition.animateFloat(
