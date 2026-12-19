@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
-        if (ttsReady) { tts?.language = Locale("ru", "RU"); tts?.setPitch(1.06f); tts?.setSpeechRate(1.08f)
+        if (ttsReady) { tts?.language = Locale("ru", "RU"); tts?.setPitch(0.94f); tts?.setSpeechRate(0.97f); tts?.voices?.filter { it.locale.language == "ru" }?.sortedBy { voice -> val n=voice.name.lowercase(Locale.ROOT); if (n.contains("male") || n.contains("муж")) 0 else if (n.contains("female") || n.contains("жен")) 2 else 1 }?.firstOrNull()?.let { tts?.voice = it }
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
                 override fun onDone(id: String?) { handler.post { if (wakeEnabled) startRecognition(true) } }
