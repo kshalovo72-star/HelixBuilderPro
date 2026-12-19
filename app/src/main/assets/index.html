@@ -66,6 +66,34 @@ li.note{background:#3a2e0c;border-left:5px solid var(--hi);box-shadow:0 3px 8px 
 @keyframes fall{to{transform:translateY(110vh)}}
 h1::after{content:'❄ ☃ ❄';font-size:1.4rem;display:block}
 ul{padding:0}
+
+/* Full-screen section workspace: tasks and weather open as their own screen */
+#page[hidden]{display:none!important}
+#page:not([hidden]){
+ position:fixed!important;
+ inset:0!important;
+ z-index:1000!important;
+ width:100%!important;
+ height:100vh!important;
+ height:100dvh!important;
+ max-height:100dvh!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 20px)!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ background:var(--bg)!important;
+}
+#page:not([hidden]) #backPage{position:sticky;top:0;z-index:5;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+#page:not([hidden]) #h{margin-top:8px}
+#page:not([hidden]) #taskHub,
+#page:not([hidden]) #taskWorkspace,
+#page:not([hidden]) #weather{width:100%;box-sizing:border-box}
+#page:not([hidden]) #taskAreaCards{padding-bottom:12px}
+#page:not([hidden]) .weather-hub{padding-bottom:24px}
+
 </style>
 <style id="molniya-tech-theme">
 :root{--bg:#030817;--card:#091a35;--ink:#eef7ff;--acc:#168cff;--hi:#35d8ff;--panel:linear-gradient(145deg,#10284c,#07152c);--pageglow:radial-gradient(ellipse at 50% -10%,#123b78 0,#07152f 42%,#020611 100%)}
