@@ -1120,7 +1120,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
 }
 
 
-@Composable private fun GoshaScreen(store: NativeStore) {
+@Composable private fun GoshaScreen(store: NativeStore, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
     var transcript by remember { mutableStateOf("") }
     var reply by remember { mutableStateOf("Привет! Я Гоша. Могу добавить задачу и подсказать сводку по журналу.") }
@@ -1164,6 +1164,26 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 val minutes = flights.filter { it.status == "Выполнено" }.sumOf { it.durationMinutes }
                 speak("В журнале ${flights.size} вылетов. Общий налёт ${minutes / 60} часов ${minutes % 60} минут.")
             }
+            lower.startsWith("открой ") || lower.startsWith("перейди в ") || lower.startsWith("покажи ") -> {
+                val target = lower.removePrefix("открой ").removePrefix("перейди в ").removePrefix("покажи ").trim()
+                val section = when {
+                    target.contains("задач") -> "Задачи"
+                    target.contains("вылет") || target.contains("полет") || target.contains("полёт") -> "Вылеты"
+                    target.contains("погод") -> "Погода"
+                    target.contains("карт") -> "Карта"
+                    target.contains("статист") -> "Статистика"
+                    target.contains("напомин") -> "Напоминания"
+                    target.contains("оборуд") || target.contains("антенн") -> "Оборудование"
+                    target.contains("журнал") -> "Журнал"
+                    target.contains("rf") || target.contains("радио") -> "RF LAB"
+                    target.contains("медиа") -> "Медиа"
+                    target.contains("студи") -> "3D-студия"
+                    target.contains("настрой") -> "Настройки"
+                    else -> ""
+                }
+                if (section.isNotBlank()) { speak("Открываю раздел " + section); onNavigate(section) } else speak("Не нашёл такой раздел.")
+            }
+            lower.contains("помощ") || lower == "что ты умеешь" -> speak("Я умею создавать задачи, считать задачи и вылеты, открывать разделы. Например: открой погоду или открой RF LAB.")
             lower.contains("привет") || lower.contains("здравствуй") -> speak("Привет! Чем помочь?")
             else -> speak("Команда распознана, но пока не подключена. Я уже умею создавать задачи и читать сводку.")
         }
@@ -1173,7 +1193,8 @@ private fun loadNativeWeather(query: String): WeatherReport {
             val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
-                putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
             try { listening = true; recognizer.startListening(intent) } catch (_: Exception) { listening = false; speak("Не удалось запустить микрофон.") }
         } else if (!granted) speak("Для голосового ввода нужно разрешить доступ к микрофону.")
