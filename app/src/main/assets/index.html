@@ -164,7 +164,7 @@ a{color:var(--hi)}
 @keyframes ringExpand{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(8)}}
 @keyframes brandReveal{0%{opacity:0;transform:scale(.88)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 @keyframes splashFade{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#launchSplash{animation-duration:.2s;animation-delay:.2s}}
+/* Keep the full 3-second intro even when Android requests reduced motion. */
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 </head><body>
