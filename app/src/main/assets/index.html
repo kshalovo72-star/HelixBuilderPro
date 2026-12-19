@@ -94,7 +94,8 @@ ul{padding:0}
 #page:not([hidden]) #taskAreaCards{padding-bottom:12px}
 #page:not([hidden]) .weather-hub{padding-bottom:24px}
 
-</style>
+/* Statistics center */
+#stats{display:block!important;padding:0!important}.stats-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px}.stats-tabs button{min-width:0;padding:10px 5px;font-size:.82rem}.stats-tabs button.active{background:var(--acc)!important;color:#fff!important;border-color:var(--hi)!important}.stats-panel{background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:14px;padding:13px;margin:10px 0}.stats-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats-kpi{padding:12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));min-width:0}.stats-kpi small,.stats-muted{opacity:.72;font-size:.82rem}.stats-kpi strong{display:block;font-size:1.55rem;margin-top:4px;overflow-wrap:anywhere}.stats-bars{display:flex;align-items:end;gap:7px;height:150px;padding:10px 2px 24px;border-bottom:1px solid var(--acc);overflow-x:auto}.stats-bar-col{height:100%;min-width:25px;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}.stats-bar{width:100%;max-width:34px;min-height:2px;background:var(--acc);border-radius:6px 6px 2px 2px}.stats-bar-col small{font-size:.68rem;white-space:nowrap;opacity:.8}.stats-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--acc) 22%,transparent);overflow-wrap:anywhere}.stats-row:last-child{border-bottom:0}.stats-place{display:block;color:var(--hi);overflow-wrap:anywhere;margin-top:4px}.stats-actions{display:flex;gap:8px;flex-wrap:wrap}.stats-actions button{flex:1}</style>
 <style id="molniya-tech-theme">
 :root{--bg:#030817;--card:#091a35;--ink:#eef7ff;--acc:#168cff;--hi:#35d8ff;--panel:linear-gradient(145deg,#10284c,#07152c);--pageglow:radial-gradient(ellipse at 50% -10%,#123b78 0,#07152f 42%,#020611 100%)}
 :root[data-theme=classic]{color-scheme:light;--bg:#edf5e9;--card:#ffffff;--ink:#173322;--acc:#26834b;--hi:#f2b705;--panel:linear-gradient(145deg,#ffffff,#e7f5e9);--pageglow:linear-gradient(160deg,#eaf5e9,#dcefe5)}
@@ -150,9 +151,9 @@ a{color:var(--hi)}
 <div id="date" style="text-align:center"></div>
 </header>
 
-<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><label for="themeSelect" style="margin-left:6px">Тема</label> <select id="themeSelect" aria-label="Тема оформления" style="max-width:145px"><option value="classic">Классика</option><option value="tech">Технологии</option><option value="aurora">Аврора</option></select> <button id="exportBtn" type="button">Экспорт ⬇</button></div><section id="newYearBanner" aria-label="Новогоднее поздравление" style="text-align:center;padding:18px 14px;margin:10px 0 14px;border:1px solid var(--acc);border-radius:18px;background:linear-gradient(135deg,var(--card),rgba(30,120,180,.18));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);"><div aria-hidden="true" style="font-size:4.2rem;line-height:1.15;margin:2px 0 10px;filter:drop-shadow(0 0 12px var(--acc))">☃️</div><div style="font-size:2rem;margin-bottom:4px">🎄 ✨ ❄️</div><div style="font-size:1.35rem;font-weight:800;color:var(--hi);text-shadow:0 0 12px var(--acc)">С наступающим Новым годом!</div><div style="margin-top:7px">Пусть новый год принесёт удачу, мир и яркие победы! 🥂</div></section><nav id="nav"></nav><div id="page" hidden><button type="button" id="backPage" style="margin:0 0 10px">← Все разделы</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden></div>
+<div id="app" hidden><div id="toolbar" style="text-align:center;margin-bottom:10px"><label for="themeSelect" style="margin-left:6px">Тема</label> <select id="themeSelect" aria-label="Тема оформления" style="max-width:145px"><option value="classic">Классика</option><option value="tech">Технологии</option><option value="aurora">Аврора</option></select> <button id="exportBtn" type="button">Экспорт ⬇</button></div><section id="newYearBanner" aria-label="Новогоднее поздравление" style="text-align:center;padding:18px 14px;margin:10px 0 14px;border:1px solid var(--acc);border-radius:18px;background:linear-gradient(135deg,var(--card),rgba(30,120,180,.18));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent);"><div aria-hidden="true" style="font-size:4.2rem;line-height:1.15;margin:2px 0 10px;filter:drop-shadow(0 0 12px var(--acc))">☃️</div><div style="font-size:2rem;margin-bottom:4px">🎄 ✨ ❄️</div><div style="font-size:1.35rem;font-weight:800;color:var(--hi);text-shadow:0 0 12px var(--acc)">С наступающим Новым годом!</div><div style="margin-top:7px">Пусть новый год принесёт удачу, мир и яркие победы! 🥂</div></section><nav id="nav"></nav><div id="page" hidden><button type="button" id="backPage" style="margin:0 0 10px">← Все разделы</button><h2 id="h"></h2><input id="search" placeholder="Поиск по разделу" hidden><form id="add"><input id="t" placeholder="Новая запись"><input id="tphoto" type="file" accept="image/*" hidden><button>Добавить</button></form><div id="stats" hidden><div id="statsTabs" class="stats-tabs"></div><div id="statsContent"></div></div>
 <div id="timer" hidden style="text-align:center;margin-bottom:6px"><div id="tdisp" style="font-size:2.4rem;font-variant-numeric:tabular-nums">00:00</div><button id="tstart">Старт</button> <button id="tpause">Пауза</button> <button id="treset">Сброс</button></div>
-<form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
+<form id="flight" hidden><select id="fb"><option>Борт 1</option><option>Борт 2</option><option>Борт 3</option><option>Борт 4</option><option>Борт 5</option><option>Борт 6</option><option>Борт 7</option><option>Борт 8</option><option>Борт 9</option><option>Борт 10</option><option>Борт 11</option><option>Борт 12</option><option>Борт 13</option></select><input id="fd" type="date"><input id="fp" placeholder="Цель полёта"><input id="fl" placeholder="Место (адрес или координаты)"><div class="task-fields"><input id="fDuration" type="number" min="0" step="1" placeholder="Длительность, мин"><input id="fDistance" type="number" min="0" step="0.1" placeholder="Дистанция, км"></div><select id="fs"><option>Выполнено</option><option>Отменено</option><option>Перенесено</option></select><input id="fn" placeholder="Заметки"><input id="fv" type="file" accept="video/*"><button>Добавить</button></form><p id="fvs"></p>
 <span id="fsort" hidden><button type="button" id="sortDate">По дате</button> <button type="button" id="sortBoard">По борту</button></span>
 <div id="taskDetail" hidden style="padding:14px;border:1px solid var(--acc);border-radius:14px;background:var(--card);margin-top:10px"><h3 id="taskDetailTitle"></h3><div id="taskDetailBody" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0"></div><img id="taskDetailPhoto" alt="Фото задачи" hidden style="display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto"></div>
 <section id="taskHub" hidden style="margin:10px 0">
@@ -450,6 +451,48 @@ $('rfCalc').onclick=rfCalc;
 $('rfPlay').onclick=()=>{if(!rfPoints.length){$('rfStatus').textContent='Сначала нажми «Рассчитать маршрут».';return}clearInterval(rfTimer);rfStep=0;rfTimer=setInterval(()=>{if(rfStep>=rfPoints.length-1){clearInterval(rfTimer);return}rfPlane.setLatLng(rfPoints[rfStep++])},90)};
 $('rfStop').onclick=()=>clearInterval(rfTimer);
 
+
+let statsTab='overview';
+const statsTabDefs=[['overview','Обзор'],['charts','Графики'],['boards','Аппараты'],['map','Карта'],['records','Рекорды'],['reports','Отчёты']];
+function statsEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function statsRow(host,label,value){const r=statsEl('div','stats-row');r.append(statsEl('span','',label),statsEl('strong','',value));host.append(r)}
+function statsPanel(host,title){const p=statsEl('section','stats-panel');p.append(statsEl('h3','',title));host.append(p);return p}
+function renderStats(){
+ const fl=data['Вылеты']||[],ok=fl.filter(x=>x.s==='Выполнено'),sum=k=>fl.reduce((a,x)=>a+(Number(x[k])||0),0),fmtMin=m=>{m=Math.round(m);return Math.floor(m/60)+' ч '+m%60+' мин'};
+ const tabs=$('statsTabs'),host=$('statsContent');tabs.replaceChildren();host.replaceChildren();
+ statsTabDefs.forEach(([id,label])=>{const b=statsEl('button',statsTab===id?'active':'',label);b.type='button';b.onclick=()=>{statsTab=id;renderStats()};tabs.append(b)});
+ if(statsTab==='overview'){
+  const grid=statsEl('div','stats-kpis');
+  [['Всего записей',fl.length],['Выполнено',ok.length],['Общий налёт',fmtMin(sum('duration'))],['Дистанция',sum('distance').toFixed(1)+' км'],['Средняя длительность',ok.length?fmtMin(ok.reduce((a,x)=>a+(Number(x.duration)||0),0)/ok.length):'—'],['Доля выполненных',fl.length?Math.round(ok.length/fl.length*100)+'%':'—']].forEach(([l,v])=>{const k=statsEl('div','stats-kpi');k.append(statsEl('small','',l),statsEl('strong','',String(v)));grid.append(k)});host.append(grid);
+  const p=statsPanel(host,'Статусы полётов');[['Выполнено',ok.length],['Отменено',fl.filter(x=>x.s==='Отменено').length],['Перенесено',fl.filter(x=>x.s==='Перенесено').length]].forEach(x=>statsRow(p,x[0],String(x[1])));
+  host.append(statsEl('p','stats-muted','Налёт и дистанция считаются только по тем записям, где эти значения указаны. Для старых полётов данные не додумываются.'));
+ }else if(statsTab==='charts'){
+  const p=statsPanel(host,'Полёты по месяцам · последние 6 месяцев'),now=new Date(),months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key,label:d.toLocaleDateString('ru-RU',{month:'short'}),count:fl.filter(x=>(x.d||'').slice(0,7)===key).length})}
+  const max=Math.max(1,...months.map(x=>x.count)),bars=statsEl('div','stats-bars');months.forEach(m=>{const c=statsEl('div','stats-bar-col'),bar=statsEl('div','stats-bar');bar.style.height=(m.count/max*100)+'%';bar.title=m.count+' полётов';c.append(bar,statsEl('small','',m.label));bars.append(c)});p.append(bars);
+  const p2=statsPanel(host,'Налёт по месяцам · минуты'),b2=statsEl('div','stats-bars'),vals=months.map(m=>({...m,total:fl.filter(x=>(x.d||'').slice(0,7)===m.key).reduce((a,x)=>a+(Number(x.duration)||0),0)})),mx=Math.max(1,...vals.map(x=>x.total));vals.forEach(m=>{const c=statsEl('div','stats-bar-col'),bar=statsEl('div','stats-bar');bar.style.height=(m.total/mx*100)+'%';bar.title=m.total+' мин';c.append(bar,statsEl('small','',m.label));b2.append(c)});p2.append(b2);
+  host.append(statsEl('p','stats-muted','Графики используют даты и длительность, сохранённые в журнале.'));
+ }else if(statsTab==='boards'){
+  const counts={};fl.forEach(x=>{const k=x.b||'Борт не указан';counts[k]??={flights:0,minutes:0,km:0};counts[k].flights++;counts[k].minutes+=Number(x.duration)||0;counts[k].km+=Number(x.distance)||0});
+  const p=statsPanel(host,'Статистика по аппаратам');if(!Object.keys(counts).length)p.append(statsEl('p','stats-muted','Пока нет записей.'));Object.entries(counts).sort((a,b)=>b[1].flights-a[1].flights).forEach(([k,v])=>{const d=statsEl('div','stats-row'),left=statsEl('div');left.append(statsEl('strong','',k),statsEl('div','stats-muted',v.flights+' полётов · '+fmtMin(v.minutes)));d.append(left,statsEl('strong','',v.km.toFixed(1)+' км'));p.append(d)});
+ }else if(statsTab==='map'){
+  const p=statsPanel(host,'Места полётов'),places={};fl.forEach(x=>{const k=(x.l||'').trim();if(k)places[k]=(places[k]||0)+1});if(!Object.keys(places).length)p.append(statsEl('p','stats-muted','В журнале пока нет заполненных мест. Добавляй адрес или координаты в записи о полёте.'));
+  Object.entries(places).sort((a,b)=>b[1]-a[1]).forEach(([place,n])=>{const d=statsEl('div','stats-row'),left=statsEl('div'),link=statsEl('a','','Открыть карту ↗');left.append(statsEl('strong','',place),statsEl('span','stats-place',n+' полётов'));link.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(place);link.target='_blank';link.rel='noopener';d.append(left,link);p.append(d)});
+  host.append(statsEl('p','stats-muted','Места группируются по одинаковой записи. Для объединения точек используй одинаковые координаты или название.'));
+ }else if(statsTab==='records'){
+  const longest=fl.filter(x=>Number(x.duration)>0).sort((a,b)=>b.duration-a.duration)[0],far=fl.filter(x=>Number(x.distance)>0).sort((a,b)=>b.distance-a.distance)[0],busy={};fl.forEach(x=>{if(x.d)busy[x.d]=(busy[x.d]||0)+1});const day=Object.entries(busy).sort((a,b)=>b[1]-a[1])[0],p=statsPanel(host,'Личные рекорды');
+  statsRow(p,'Самый долгий полёт',longest?fmtMin(longest.duration):'Нет данных');if(longest)statsRow(p,'Аппарат / дата',(longest.b||'—')+' · '+(longest.d||'—'));
+  statsRow(p,'Максимальная дистанция',far?Number(far.distance).toFixed(1)+' км':'Нет данных');if(far)statsRow(p,'Аппарат / дата',(far.b||'—')+' · '+(far.d||'—'));
+  statsRow(p,'Больше всего записей за день',day?day[1]+' · '+day[0]:'Нет данных');
+ }else if(statsTab==='reports'){
+  const p=statsPanel(host,'Отчётность');p.append(statsEl('p','stats-muted','Скачай журнал полётов в CSV для Excel или выгрузи сводку статистики в JSON.'));
+  const actions=statsEl('div','stats-actions'),csv=statsEl('button','','Скачать отчёт CSV'),backup=statsEl('button','','Скачать сводку JSON');csv.type=backup.type='button';
+  csv.onclick=()=>{const cols=['Борт','Дата','Цель','Место','Длительность, мин','Дистанция, км','Статус','Заметки'],keys=['b','d','p','l','duration','distance','s','n'],esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[cols.map(esc).join(';'),...fl.map(x=>keys.map(k=>esc(x[k])).join(';'))],blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='molniya-flight-report.csv';a.click();URL.revokeObjectURL(url)};
+  backup.onclick=()=>{const blob=new Blob([JSON.stringify({flights:fl,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='molniya-statistics.json';a.click();URL.revokeObjectURL(url)};
+  actions.append(csv,backup);p.append(actions);
+ }
+}
+
 function draw(){
 if(cur==='Задачи'){
  $('taskDetail').hidden=true;$('nav').hidden=true;$('newYearBanner').hidden=true;$('page').hidden=false;$('backPage').hidden=false;
@@ -471,8 +514,8 @@ if(isF){if(flightSort==='date')l.sort((a,b)=>(a.d||'').localeCompare(b.d||''));e
 const q=($('search').value||'').toLowerCase();
 if(q&&!isF){l=l.filter((x,orig)=>{const t=typeof x==='object'?(x.text||''):String(x);return t.toLowerCase().includes(q)})}
 const orig=data[cur]||[];const realIdx=i=>orig.indexOf(l[i]);
-if(isS){const fl=data['Вылеты']||[];const byB={},byS={};fl.forEach(x=>{byB[x.b]=(byB[x.b]||0)+1;byS[x.s]=(byS[x.s]||0)+1});const rows=[`Всего вылетов: ${fl.length}`,...Object.entries(byB).map(([k,v])=>`${k}: ${v}`),...Object.entries(byS).map(([k,v])=>`${k}: ${v}`)];$('stats').replaceChildren();const ul=document.createElement('ul');rows.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});$('stats').append(ul);if(!fl.length)$('stats').textContent='Пока нет вылетов для статистики.'}
-$('list').replaceChildren(...l.map((x,i)=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+if(isS)renderStats();
+ $('list').replaceChildren(...l.map((x,i)=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
 if(isF){const t=document.createElement('span');t.textContent=`${x.b} · ${x.d} · ${x.p}${x.l?' · '+x.l:''} · ${x.s}${x.n?' · '+x.n:''}`;s.style.cssText='display:flex;flex-direction:column;flex:1';s.append(t);if(x.v){const v=document.createElement('video');v.controls=true;v.preload='metadata';v.style.cssText='display:block;max-width:100%;margin-top:6px;border-radius:6px';mediaUrl(x.v).then(u=>{if(u)v.src=u});s.append(v)}}
 else if(x&&typeof x==='object'&&x.photo){const img=document.createElement('img');img.alt='';img.style.cssText='max-width:72px;max-height:72px;border-radius:6px;margin-right:8px';mediaUrl(x.photo).then(u=>{if(u)img.src=u});s.style.cssText='display:flex;align-items:center';s.append(img,document.createTextNode(x.text||''))}
 else{s.textContent=typeof x==='object'?x.text:x;if(!isF){const eb=document.createElement('button');eb.textContent='Изм.';eb.style.marginRight='4px';eb.onclick=()=>{const ri=realIdx(i);const cv=typeof orig[ri]==='object'?orig[ri].text:orig[ri];const inp=document.createElement('input');inp.value=cv;inp.style.flex='1';const sv=document.createElement('button');sv.textContent='Сохр.';sv.onclick=()=>{const nv=inp.value;if(!nv.trim())return;if(typeof orig[ri]==='object')orig[ri].text=nv;else orig[ri]=nv;saveData();draw()};li.replaceChildren(inp,sv)};li.insertBefore(eb,b)}}
@@ -533,7 +576,7 @@ $('backPage').onclick=()=>{taskDetailIndex=null;cur=null;draw()};
 function renderTaskDetail(){const item=(data['Задачи']||[])[taskDetailIndex];if(item===undefined){taskDetailIndex=null;draw();return}$('nav').hidden=true;$('page').hidden=false;$('add').hidden=true;$('search').hidden=true;$('list').hidden=true;$('taskDetail').hidden=false;$('backPage').hidden=false;$('h').textContent='✅ Задача';$('taskDetailTitle').textContent='Задача №'+(taskDetailIndex+1);$('taskDetailBody').textContent=typeof item==='object'?(item.text||''):String(item);const photo=$('taskDetailPhoto');photo.hidden=true;photo.removeAttribute('src');if(item&&typeof item==='object'&&item.photo){mediaUrl(item.photo).then(u=>{if(u&&taskDetailIndex!==null){photo.src=u;photo.hidden=false}})}}
 $('flight').onsubmit=async e=>{
  e.preventDefault();
- const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,s:$('fs').value,n:$('fn').value};
+ const entry={b:$('fb').value,d:$('fd').value,p:$('fp').value,l:$('fl').value,duration:Number($('fDuration').value)||0,distance:Number($('fDistance').value)||0,s:$('fs').value,n:$('fn').value};
  const vf=$('fv').files[0];
  if(vf){
   $('fvs').textContent='Сохраняю видео в память приложения...';
@@ -541,7 +584,7 @@ $('flight').onsubmit=async e=>{
   catch(err){$('fvs').textContent='Не удалось сохранить видео: '+(err.message||'проверьте свободное место');return}
  }
  (data['Вылеты']??=[]).push(entry);
- $('fp').value='';$('fl').value='';$('fn').value='';$('fv').value='';
+ $('fp').value='';$('fl').value='';$('fDuration').value='';$('fDistance').value='';$('fn').value='';$('fv').value='';
  await saveData();draw();
 };
 let swX=0,swY=0;
