@@ -115,12 +115,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     if (isWake && wakeEnabled) handler.postDelayed({ startRecognition(true) }, 550)
                     else { oneShot = false; notifyGosha(if (heard.isBlank()) "Не расслышал. Попробуй ещё раз." else "Готово.") }
                 }
-                override fun onPartialResults(partialResults: Bundle?) {
-                    if (isWake && wakeEnabled) {
-                        val heard = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-                        if (heard.contains("гоша", ignoreCase = true)) web.post { web.evaluateJavascript("window.Gosha&&window.Gosha.onSpeech(${org.json.JSONObject.quote(heard)})", null) }
-                    }
-                }
+                override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
