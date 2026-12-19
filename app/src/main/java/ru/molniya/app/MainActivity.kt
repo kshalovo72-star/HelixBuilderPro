@@ -207,6 +207,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             ttsReady = false
             tts?.stop()
             tts?.shutdown()
+            goshaVoiceName = ""
             goshaEngineName = name
             tts = if (name.isBlank()) TextToSpeech(this@MainActivity, this@MainActivity)
                   else TextToSpeech(this@MainActivity, this@MainActivity, name)
