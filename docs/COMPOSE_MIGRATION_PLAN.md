@@ -185,3 +185,14 @@ Implemented in the Compose branch (CI verification pending for the newest commit
 - Legacy archive restore maps zhuk tasks/flights, molniyaTaskAreas, reminders, equipment needs, and journal text into native records.
 - Legacy media/IndexedDB blobs, task photos, video attachments, weather, map, RF LAB, 3D studio, and Gosha are not yet fully migrated. The restore flow explicitly reports that media and other sections are not imported.
 - This is an incremental functional milestone, not full parity and not a release-ready APK. LegacyActivity/assets remain temporarily in the project as migration source and must be removed after the remaining native modules and data migration are implemented and tested.
+
+
+### Legacy runtime removal (2026-12-19)
+
+Per product direction, the old WebView application is no longer shipped or launchable from the native app:
+
+- Removed the LegacyActivity manifest entry and source class.
+- Removed app/src/main/assets/index.html, so the old HTML/JavaScript application is not packaged in the APK.
+- The Compose MainActivity is the only launcher/runtime entry point.
+- Backup JSON remains the migration interchange format. The old runtime is not retained as an in-app fallback.
+- Remaining work is native parity: weather/map/RF LAB/Gosha/3D/media are in progress and still need validation; old IndexedDB media and all legacy records are not yet fully migrated. The APK must not be described as complete until these paths and restore safety are tested.
