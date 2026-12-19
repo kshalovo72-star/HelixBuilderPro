@@ -41,6 +41,7 @@ private val sections=listOf(
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
   var importStatus by mutableStateOf<String?>(null)
+  var pendingImport by mutableStateOf<ByteArray?>(null)
   val nativeStore = NativeStore(this)
   var backupPayload = ""
   val backupPicker = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -50,8 +51,12 @@ class MainActivity:ComponentActivity(){
    if (uri != null) {
     try {
      val input = contentResolver.openInputStream(uri) ?: error("Не удалось открыть выбранный файл.")
-     val report = BackupArchiveValidator.validate(BackupArchiveValidator.readBounded(input))
-     importStatus = if (report.valid) report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)" else "Проверка не пройдена: ${report.message}"
+     val bytes = BackupArchiveValidator.readBounded(input)
+     val report = BackupArchiveValidator.validate(bytes)
+     importStatus = if (report.valid) {
+      pendingImport = bytes
+      report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)"
+     } else "Проверка не пройдена: ${report.message}"
     } catch (e: Exception) { importStatus = "Не удалось проверить архив: ${e.message ?: "ошибка чтения"}" }
    }
   }
@@ -60,13 +65,23 @@ class MainActivity:ComponentActivity(){
    MaterialTheme(colorScheme=colors){ Dashboard(
     store=nativeStore,
     onBackup={ backupPayload = NativeBackup.create(nativeStore); backupPicker.launch("Molniya-native-backup.json") },
-    onImport={importPicker.launch(arrayOf("application/json","*/*"))}, importStatus=importStatus
+    onImport={importPicker.launch(arrayOf("application/json","*/*"))}, importStatus=importStatus,
+    pendingImport=pendingImport,
+    onConfirmImport={ try { val result = NativeBackup.restore(pendingImport!!, nativeStore); importStatus = result; pendingImport = null } catch (e: Exception) { importStatus = "Импорт не выполнен: ${e.message}"; pendingImport = null } },
+    onCancelImport={ pendingImport = null }
    )}
   }
  }
 }
-@Composable private fun Dashboard(store: NativeStore,onBackup:()->Unit,onImport:()->Unit,importStatus:String?){
+@Composable private fun Dashboard(store: NativeStore,onBackup:()->Unit,onImport:()->Unit,importStatus:String?,pendingImport:ByteArray?,onConfirmImport:()->Unit,onCancelImport:()->Unit){
  var selected by remember{mutableStateOf("Обзор")}
+ if (pendingImport != null) AlertDialog(
+  onDismissRequest=onCancelImport,
+  title={Text("Восстановить данные?")},
+  text={Text("Архив прошёл проверку. Импорт заменит текущие нативные задачи и вылеты. Перед продолжением убедись, что сохранил текущую резервную копию.")},
+  confirmButton={TextButton(onClick=onConfirmImport){Text("Восстановить")}},
+  dismissButton={TextButton(onClick=onCancelImport){Text("Отмена")}}
+ )
  val nav=listOf("Обзор","Задачи","Вылеты","Гоша")
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
   NavigationBar(containerColor=MaterialTheme.colorScheme.surface){nav.forEach{n->
