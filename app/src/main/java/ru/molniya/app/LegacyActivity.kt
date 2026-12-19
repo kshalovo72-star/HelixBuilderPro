@@ -174,6 +174,11 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private fun stopRecognition() { handler.removeCallbacksAndMessages(null); try { speech?.cancel(); speech?.destroy() } catch (_: Exception) {}; speech = null }
 
     private var pendingBackupJson: String? = null
+    private val backupLock = Any()
+    private var backupBuilder = StringBuilder()
+    private var expectedBackupChunks = 0
+    private var receivedBackupChunks = 0
+    private var backupTransferFailed = false
 
     private fun startLegacyDataExport() {
         val script = """
@@ -206,16 +211,47 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 }
                 db.close(); snapshot.indexedDB.push(entry);
               }
-              AndroidBridge.saveBackup(JSON.stringify(snapshot));
+              const json = JSON.stringify(snapshot);
+              const chunkSize = 48 * 1024;
+              const total = Math.ceil(json.length / chunkSize);
+              AndroidBridge.beginBackup(total);
+              for (let i=0; i<total; i++) AndroidBridge.saveBackupChunk(i, json.slice(i*chunkSize, (i+1)*chunkSize));
+              AndroidBridge.finishBackup();
             })().catch(e => AndroidBridge.backupFailed(String(e && e.message || e)));
         """.trimIndent()
         web.evaluateJavascript(script, null)
     }
 
     inner class AlpineBridge {
-        @JavascriptInterface fun saveBackup(json: String) {
+        @JavascriptInterface fun beginBackup(totalChunks: Int) {
+            synchronized(backupLock) {
+                backupBuilder = StringBuilder()
+                expectedBackupChunks = totalChunks.coerceIn(1, 100000)
+                receivedBackupChunks = 0
+                backupTransferFailed = totalChunks !in 1..100000
+            }
+        }
+        @JavascriptInterface fun saveBackupChunk(index: Int, chunk: String) {
+            synchronized(backupLock) {
+                if (backupTransferFailed || index != receivedBackupChunks || chunk.length > 48 * 1024) {
+                    backupTransferFailed = true
+                    return
+                }
+                backupBuilder.append(chunk)
+                receivedBackupChunks++
+            }
+        }
+        @JavascriptInterface fun finishBackup() {
+            val payload = synchronized(backupLock) {
+                if (backupTransferFailed || expectedBackupChunks == 0 || receivedBackupChunks != expectedBackupChunks) null
+                else backupBuilder.toString()
+            }
+            if (payload.isNullOrEmpty()) {
+                runOnUiThread { Toast.makeText(this@LegacyActivity, "Передача резервной копии прервалась. Повтори экспорт.", Toast.LENGTH_LONG).show() }
+                return
+            }
             runOnUiThread {
-                pendingBackupJson = json
+                pendingBackupJson = payload
                 val picker = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"
                     putExtra(Intent.EXTRA_TITLE, "Molniya-full-backup-${System.currentTimeMillis()}.json")
@@ -322,7 +358,9 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
             val payload = pendingBackupJson; pendingBackupJson = null
             if (uri != null && payload != null) try {
-                contentResolver.openOutputStream(uri)?.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                val output = contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException("Не удалось открыть файл для записи")
+                output.use { it.write(payload.toByteArray(Charsets.UTF_8)); it.flush() }
                 Toast.makeText(this, "Резервная копия Молнии сохранена", Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Toast.makeText(this, "Ошибка сохранения копии: ${e.message}", Toast.LENGTH_LONG).show()
