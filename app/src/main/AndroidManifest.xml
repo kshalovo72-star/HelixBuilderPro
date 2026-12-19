@@ -16,6 +16,10 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
         <activity
+            android:name="ru.molniya.app.LegacyActivity"
+            android:exported="false"
+            android:screenOrientation="unspecified" />
+        <activity
             android:name="ru.molniya.app.MainActivity"
             android:exported="true"
             android:screenOrientation="unspecified">
