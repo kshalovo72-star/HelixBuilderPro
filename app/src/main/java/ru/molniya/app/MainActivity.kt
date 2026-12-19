@@ -212,10 +212,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                   else TextToSpeech(this@MainActivity, this@MainActivity, name)
         } }
         @JavascriptInterface fun setGoshaVoice(name: String) { runOnUiThread {
-            val voice = tts?.voices?.firstOrNull { it.name == name && it.locale.language == "ru" }
             if (name.isBlank()) { goshaVoiceName = ""; tts?.language = Locale("ru", "RU") }
-            else if (voice != null) { goshaVoiceName = voice.name; tts?.voice = voice; tts?.language = voice.locale }
-            else { goshaVoiceName = "" }
+            else {
+                goshaVoiceName = name
+                val voice = tts?.voices?.firstOrNull { it.name == name && it.locale.language == "ru" }
+                if (voice != null) { tts?.voice = voice; tts?.language = voice.locale }
+            }
         } }
         @JavascriptInterface fun setGoshaVoiceStyle(style: String) { runOnUiThread {
             goshaStyle = style.takeIf { it in setOf("companion", "energetic", "bass", "cartoon", "robot", "calm") } ?: "companion"
