@@ -1133,6 +1133,8 @@ private fun loadNativeWeather(query: String): WeatherReport {
     var selectedVoice by remember { mutableStateOf(prefs.getString("voice", "") ?: "") }
     var voiceNames by remember { mutableStateOf(listOf<String>()) }
     var voiceMenu by remember { mutableStateOf(false) }
+    var speechRate by remember { mutableFloatStateOf(prefs.getFloat("rate", 1.0f)) }
+    var speechPitch by remember { mutableFloatStateOf(prefs.getFloat("pitch", 1.0f)) }
     val engine = remember {
         android.speech.tts.TextToSpeech(context) { status ->
             ttsReady = status == android.speech.tts.TextToSpeech.SUCCESS
@@ -1146,6 +1148,8 @@ private fun loadNativeWeather(query: String): WeatherReport {
         reply = text
         if (soundEnabled && ttsReady) {
             speaking = true
+            engine.setSpeechRate(speechRate)
+            engine.setPitch(speechPitch)
             engine.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "molniya-gosha")
         }
     }
@@ -1189,6 +1193,8 @@ private fun loadNativeWeather(query: String): WeatherReport {
                     target.contains("медиа") -> "Медиа"
                     target.contains("студи") -> "3D-студия"
                     target.contains("настрой") -> "Настройки"
+                    target.contains("обзор") || target.contains("главн") -> "Обзор"
+                    target.contains("меню") || target.contains("раздел") -> "Меню"
                     else -> ""
                 }
                 if (section.isNotBlank()) { speak("Открываю раздел " + section); onNavigate(section) } else speak("Не нашёл такой раздел.")
@@ -1209,6 +1215,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
             lower.contains("сколько") && lower.contains("напомин") -> speak("В напоминаниях " + store.records("Напоминания").size + " записей.")
             lower.contains("сколько") && lower.contains("оборуд") -> speak("В оборудовании " + store.records("Оборудование").size + " записей.")
             lower.contains("сколько") && lower.contains("журнал") -> speak("В журнале " + store.records("Журнал").size + " записей.")
+            lower == "стоп" || lower == "замолчи" || lower == "останови голос" -> { engine.stop(); speaking = false; speak("Хорошо, остановил озвучку.") }
             lower.contains("помощ") || lower == "что ты умеешь" -> speak("Я умею открывать разделы, создавать задачи, напоминания, записи в журнал и оборудование, считать задачи и вылеты. Скажи: открой погоду или добавь напоминание проверить аккумулятор.")
             lower.contains("привет") || lower.contains("здравствуй") -> speak("Привет! Чем помочь?")
             else -> speak("Не понял команду. Скажи «помощь», и я перечислю команды.")
@@ -1312,7 +1319,12 @@ private fun loadNativeWeather(query: String): WeatherReport {
                     }
                     if (voiceNames.isEmpty()) DropdownMenuItem(text = { Text("Русские голоса не найдены в Android") }, onClick = { voiceMenu = false })
                 }
-                Text("Список голосов зависит от установленных речевых пакетов Android.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                Text("Скорость речи: " + String.format(java.util.Locale.US, "%.1f×", speechRate), fontSize = 12.sp)
+                Slider(value = speechRate, onValueChange = { speechRate = it; prefs.edit().putFloat("rate", it).apply() }, valueRange = 0.75f..1.35f)
+                Text("Высота голоса: " + String.format(java.util.Locale.US, "%.1f", speechPitch), fontSize = 12.sp)
+                Slider(value = speechPitch, onValueChange = { speechPitch = it; prefs.edit().putFloat("pitch", it).apply() }, valueRange = 0.75f..1.3f)
+                TextButton(onClick = { try { context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) } catch (_: Exception) { speak("Открой настройки телефона и найди Синтез речи.") } }) { Text("Настроить или установить голоса Android") }
+                Text("Доступные мужские и женские варианты определяются речевыми пакетами, установленными на телефоне. Выбор сохраняется.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
             }
         }
         Text("Команды: «Открой задачи», «Открой RF LAB», «Создай задачу проверить антенну», «Добавь напоминание зарядить аккумулятор», «Запиши в журнал обслуживание», «Сколько вылетов?», «Помощь». Гоша работает, пока приложение открыто.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
