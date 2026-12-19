@@ -110,52 +110,56 @@ class MainActivity:ComponentActivity(){
  val progress= remember { Animatable(0f) }
  val fade= remember { Animatable(1f) }
  LaunchedEffect(Unit) {
-  progress.animateTo(1f, animationSpec=tween(durationMillis=1700))
-  delay(850)
-  fade.animateTo(0f, animationSpec=tween(durationMillis=420))
+  progress.animateTo(1f, animationSpec=tween(durationMillis=1550))
+  delay(650)
+  fade.animateTo(0f, animationSpec=tween(durationMillis=380))
   onFinished()
  }
  val gold=Color(0xFFFFC52E)
- val pale=Color(0xFFFFF1C2)
+ val pale=Color(0xFFFFF4D6)
  Box(Modifier.fillMaxSize().background(Color(0xFF030405)),contentAlignment=Alignment.Center) {
   Canvas(Modifier.fillMaxSize()) {
-   val p=progress.value
+   val p=progress.value.coerceIn(0f,1f)
    val cx=size.width/2f; val cy=size.height/2f
-   val radius=size.minDimension*.31f
-   val ringAlpha=(p*.9f).coerceIn(0f,1f)
-   drawCircle(gold.copy(alpha=ringAlpha*.12f),radius*1.35f,Offset(cx,cy))
-   drawCircle(gold.copy(alpha=ringAlpha*.75f),radius,Offset(cx,cy),style=Stroke(width=2.2.dp.toPx()))
-   drawCircle(pale.copy(alpha=ringAlpha*.32f),radius*.88f,Offset(cx,cy),style=Stroke(width=1.dp.toPx()))
-   for(i in 0 until 48) {
-    val a=i*Math.PI/24.0
+   val radius=size.minDimension*.28f
+   val travel=(1f-p)*radius*1.15f
+   val ringAlpha=(p*.95f).coerceIn(0f,1f)
+   drawCircle(gold.copy(alpha=ringAlpha*.10f),radius*1.55f,Offset(cx,cy))
+   drawCircle(gold.copy(alpha=ringAlpha*.72f),radius,Offset(cx,cy),style=Stroke(width=2.2.dp.toPx()))
+   drawCircle(pale.copy(alpha=ringAlpha*.28f),radius*.88f,Offset(cx,cy),style=Stroke(width=1.dp.toPx()))
+   for(i in 0 until 56) {
+    val a=i*Math.PI/28.0
     val inner=radius*1.12f
-    val outer=inner+(if(i%4==0) 13f else 5f)*density
-    val x1=cx+kotlin.math.cos(a).toFloat()*inner
-    val y1=cy+kotlin.math.sin(a).toFloat()*inner
-    val x2=cx+kotlin.math.cos(a).toFloat()*outer
-    val y2=cy+kotlin.math.sin(a).toFloat()*outer
-    drawLine(gold.copy(alpha=ringAlpha*.65f),Offset(x1,y1),Offset(x2,y2),if(i%4==0) 2.dp.toPx() else 1.dp.toPx(),StrokeCap.Round)
+    val outer=inner+(if(i%4==0) 12f else 4f)*density
+    drawLine(gold.copy(alpha=ringAlpha*.62f),Offset(cx+kotlin.math.cos(a).toFloat()*inner,cy+kotlin.math.sin(a).toFloat()*inner),Offset(cx+kotlin.math.cos(a).toFloat()*outer,cy+kotlin.math.sin(a).toFloat()*outer),if(i%4==0) 2.dp.toPx() else 1.dp.toPx(),StrokeCap.Round)
    }
-   val bolt=Path().apply {
-    moveTo(cx+radius*.16f,cy-radius*.67f)
-    lineTo(cx-radius*.37f,cy+radius*.04f)
-    lineTo(cx-radius*.04f,cy+radius*.04f)
-    lineTo(cx-radius*.19f,cy+radius*.67f)
-    lineTo(cx+radius*.39f,cy-radius*.10f)
-    lineTo(cx+radius*.08f,cy-radius*.10f)
-    close()
+   fun lightning(side:Float) {
+    val x=cx+side*travel
+    val path=Path().apply {
+     moveTo(x-side*radius*1.08f,cy-radius*.30f)
+     lineTo(x-side*radius*.48f,cy-radius*.30f)
+     lineTo(x-side*radius*.68f,cy+radius*.02f)
+     lineTo(x-side*radius*.24f,cy+radius*.02f)
+     lineTo(x,cy+radius*.42f)
+     lineTo(x-side*radius*.10f,cy+radius*.10f)
+     lineTo(x-side*radius*.52f,cy+radius*.10f)
+     close()
+    }
+    val alpha=(.15f+p*.85f).coerceIn(0f,1f)
+    drawPath(path,gold.copy(alpha=alpha*.24f),style=Stroke(width=20.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+    drawPath(path,gold.copy(alpha=alpha),style=Stroke(width=7.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+    drawPath(path,pale.copy(alpha=alpha),style=Stroke(width=2.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
    }
-   val boltScale=(p*1.35f).coerceIn(0f,1f)
-   drawPath(bolt, gold.copy(alpha=boltScale),style=Stroke(width=5.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
-   drawPath(bolt,pale.copy(alpha=boltScale),style=Stroke(width=1.8.dp.toPx(),cap=StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
-   val flash=((p-.72f)/.28f).coerceIn(0f,1f)
-   drawCircle(Color.White.copy(alpha=(1f-flash)*.45f),radius=flash*radius*.75f,center=Offset(cx,cy))
+   lightning(-1f); lightning(1f)
+   val impact=((p-.78f)/.22f).coerceIn(0f,1f)
+   val pulse=(1f-impact)*.72f
+   drawCircle(Color.White.copy(alpha=pulse),radius=impact*radius*.72f,center=Offset(cx,cy))
+   drawCircle(pale.copy(alpha=pulse*.8f),radius=impact*radius*.48f,center=Offset(cx,cy),style=Stroke(width=5.dp.toPx()))
   }
-  Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp),
-   modifier=Modifier.graphicsLayer {
-    alpha=(((progress.value-.48f)/.35f).coerceIn(0f,1f))*fade.value
-    scaleX=.82f+.18f*progress.value; scaleY=.82f+.18f*progress.value
-   }) {
+  Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp),modifier=Modifier.graphicsLayer {
+   alpha=(((progress.value-.42f)/.32f).coerceIn(0f,1f))*fade.value
+   scaleX=.86f+.14f*progress.value; scaleY=.86f+.14f*progress.value
+  }) {
    Text("МОЛНИЯ",fontSize=34.sp,fontWeight=FontWeight.Black,letterSpacing=5.sp,color=pale)
    Box(Modifier.width(116.dp).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent,gold,Color.Transparent))))
    Text("СИСТЕМА АКТИВИРОВАНА",fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=2.3.sp,color=gold.copy(alpha=.9f))
