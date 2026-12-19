@@ -142,30 +142,8 @@ a{color:var(--hi)}
 #back{margin-bottom:12px}
 @media(max-width:360px){#nav{grid-template-columns:1fr}#nav button{min-height:76px}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-#goshaFab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1100;width:66px;height:66px;border-radius:22px;border:2px solid var(--hi);background:radial-gradient(circle at 35% 25%,#3de2ff,#0876c9 48%,#071a36 78%);box-shadow:0 5px 22px #008cff66;color:white;font-size:30px;display:grid;place-items:center}#goshaFab:after{content:'ГОША';position:absolute;bottom:-17px;font-size:9px;letter-spacing:1px;font-weight:900;color:var(--hi)}#goshaPanel{position:fixed;inset:0;z-index:1200;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box}#goshaPanel[hidden]{display:none!important}.gosha-head{display:flex;align-items:center;gap:12px;padding:8px 0 14px;border-bottom:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}.gosha-avatar{width:64px;height:64px;border-radius:21px;background:radial-gradient(circle at 35% 25%,#45e8ff,#0876c9 55%,#071a36);display:grid;place-items:center;font-size:34px;box-shadow:0 0 22px #168cff66;flex-shrink:0}.gosha-title{font-size:1.2rem;font-weight:900}.gosha-status{font-size:.8rem;color:var(--hi)}.gosha-close{margin-left:auto}#goshaMessages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 0;min-height:0}.gosha-msg{max-width:88%;padding:11px 13px;border-radius:15px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);white-space:pre-wrap;overflow-wrap:anywhere}.gosha-msg.user{align-self:flex-end;background:color-mix(in srgb,var(--acc) 22%,var(--card))}.gosha-msg.bot{align-self:flex-start}.gosha-quick{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}.gosha-quick button{white-space:nowrap;font-size:.82rem}.gosha-compose{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:6px}.gosha-compose input{min-width:0;width:100%;box-sizing:border-box;padding:11px}.gosha-compose button{font-size:1.2rem}#goshaPanel.gosha-listening .gosha-avatar{animation:goshaPulse 1.4s infinite;box-shadow:0 0 0 7px #168cff33,0 0 28px #168cffaa}#goshaWake.listening{background:#d94343;color:#fff;box-shadow:0 0 0 5px #d9434333;animation:goshaPulse 1.4s infinite}#goshaMic.listening{background:#d94343;color:#fff;box-shadow:0 0 0 5px #d9434333;animation:goshaPulse 1.4s infinite}@keyframes goshaPulse{50%{box-shadow:0 0 0 11px #d9434318}}.gosha-note{font-size:.75rem;opacity:.7;line-height:1.35;margin-top:8px}</style>
-<style id="gosha-upgrade">
-#goshaFab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));left:auto;top:auto;z-index:1100;touch-action:none;cursor:grab;user-select:none}
-#goshaFab.dragging{cursor:grabbing;transform:scale(1.08)}
-#goshaPanel{z-index:1200}
-#goshaSphere{width:min(54vw,210px);height:min(54vw,210px);margin:18px auto;border-radius:50%;display:none;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),color-mix(in srgb,var(--acc) 75%,transparent) 25%,color-mix(in srgb,var(--hi) 45%,transparent) 65%,rgba(0,0,0,.18));box-shadow:0 0 24px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 0 24px rgba(255,255,255,.35);animation:goshaFloat 3s ease-in-out infinite}
-#goshaSphere:before,#goshaSphere:after{content:"";position:absolute;inset:-9px;border:2px solid color-mix(in srgb,var(--acc) 70%,transparent);border-radius:50%;animation:goshaOrbit 3s linear infinite}
-#goshaSphere:after{inset:-18px;border-style:dashed;opacity:.5;animation-duration:7s}
-#goshaSphere span{font-size:3.3rem;filter:drop-shadow(0 3px 8px rgba(0,0,0,.25))}
-#goshaPanel.gosha-listening #goshaSphere{display:flex;animation:goshaFloat 1.1s ease-in-out infinite,goshaGlow 1.4s ease-in-out infinite}
-#goshaPanel.gosha-listening #goshaSphere:before{animation-duration:1.2s}
-@keyframes goshaFloat{50%{transform:scale(1.045) translateY(-4px)}}
-@keyframes goshaOrbit{to{transform:rotate(360deg)}}
-@keyframes goshaGlow{50%{box-shadow:0 0 42px color-mix(in srgb,var(--hi) 80%,transparent),inset 0 0 34px rgba(255,255,255,.55)}}
-</style><style id="gosha-detailed-avatar">#goshaFab{padding:0;overflow:hidden;background:#071a36}#goshaFab img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}.gosha-avatar{overflow:hidden;padding:0}.gosha-avatar img{width:100%;height:100%;display:block;object-fit:cover}#goshaSphere span{display:block;width:100%;height:100%}#goshaSphere span img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 12px #008cff77)}@media(prefers-reduced-motion:reduce){#goshaSphere,#goshaSphere:before,#goshaSphere:after,#goshaPanel.gosha-listening #goshaSphere{animation:none!important}}</style><style id="gosha-menu-fix">.gosha-menu-entry{border:2px solid var(--hi)!important;box-shadow:0 0 14px color-mix(in srgb,var(--hi) 28%,transparent)!important;font-weight:900!important}
-/* App and Gosha settings */
-#toolbar{position:relative;padding-right:52px!important}
-#settingsGear{position:absolute;right:4px;top:2px;width:42px;height:42px;padding:0;border-radius:13px;font-size:1.35rem;z-index:4}
-#settingsPage[hidden]{display:none!important}
-#settingsPage:not([hidden]){position:fixed;inset:0;z-index:1400;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 20px)}
-.settings-card{background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:15px;padding:14px;margin:12px 0}
-.settings-card h3{margin:0 0 10px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--acc) 20%,transparent)}.settings-row:last-child{border-bottom:0}.settings-row label{flex:1}.settings-row input[type=range]{width:46%;accent-color:var(--hi)}.settings-row select{max-width:58%;min-width:120px}.settings-note{font-size:.84rem;opacity:.76;line-height:1.4}.settings-action{width:100%;margin-top:8px}
-</style></head><body><main>
+
+<style id="assistant-removed">#goshaFab,#goshaPanel,[id^="gosha"],.gosha-menu-entry,#appSound{display:none!important}</style></head><body><main>
 <header id="topbar">
 <div id="snow"></div>
 <h1>Молния</h1>
@@ -307,22 +285,8 @@ for(const a of taskAreaDefs)if(!Array.isArray(taskAreas[a.id]))taskAreas[a.id]=[
 const themeNames={classic:'Классика',tech:'Технологии',aurora:'Аврора'};
 function applyTheme(name){if(!themeNames[name])name='tech';document.documentElement.dataset.theme=name;const picker=$('themeSelect');if(picker)picker.value=name;try{localStorage.setItem('molniyaTheme',name)}catch{}}
 applyTheme(localStorage.getItem('molniyaTheme')||'tech');
-const goshaPrefs=get('molniyaGoshaPrefs',{engine:'',voice:'',style:'companion',rate:0.98,pitch:1.02,volume:1,sound:true,wake:true});
-function saveGoshaPrefs(){set('molniyaGoshaPrefs',goshaPrefs)}
-function syncGoshaPrefs(){
- if($('settingsTheme'))$('settingsTheme').value=localStorage.getItem('molniyaTheme')||'tech';
- if($('appSound'))$('appSound').checked=goshaPrefs.sound!==false;
- if($('goshaEngineSelect'))$('goshaEngineSelect').value=goshaPrefs.engine||'';
- if($('goshaStyleSelect'))$('goshaStyleSelect').value=goshaPrefs.style||'companion';
- if($('goshaRate'))$('goshaRate').value=goshaPrefs.rate;
- if($('goshaPitch'))$('goshaPitch').value=goshaPrefs.pitch;
- if($('goshaVolume'))$('goshaVolume').value=goshaPrefs.volume;
- if($('goshaWakeSetting'))$('goshaWakeSetting').checked=goshaPrefs.wake!==false;
- $('goshaRateValue').textContent=Number(goshaPrefs.rate).toFixed(2)+'×';$('goshaPitchValue').textContent=Number(goshaPrefs.pitch).toFixed(2);$('goshaVolumeValue').textContent=Math.round(Number(goshaPrefs.volume)*100)+'%';
-}
-function applyGoshaPrefs(){try{if(goshaPrefs.engine)AndroidBridge?.setGoshaEngine?.(goshaPrefs.engine);AndroidBridge?.setGoshaSpeechSettings(Number(goshaPrefs.rate),Number(goshaPrefs.pitch),Number(goshaPrefs.volume));AndroidBridge?.setGoshaSoundEnabled(goshaPrefs.sound!==false);AndroidBridge?.setGoshaVoiceStyle?.(goshaPrefs.style||'companion');if(goshaPrefs.voice)AndroidBridge?.setGoshaVoice(goshaPrefs.voice)}catch(e){}}
-function loadGoshaVoices(){try{const engines=JSON.parse(AndroidBridge?.getGoshaEngines?.()||'[]'),list=JSON.parse(AndroidBridge?.getGoshaVoices?.()||'[]'),es=$('goshaEngineSelect'),sel=$('goshaVoiceSelect');es.replaceChildren(new Option('Системный по умолчанию',''));engines.forEach(v=>es.add(new Option(v.label||v.name,v.name)));es.value=goshaPrefs.engine||'';sel.replaceChildren(new Option('Голос по умолчанию',''));list.forEach(v=>sel.add(new Option(v.label||v.name,v.name)));if(list.some(v=>v.name===goshaPrefs.voice))sel.value=goshaPrefs.voice;else{sel.value='';if(goshaPrefs.voice){goshaPrefs.voice='';saveGoshaPrefs();try{AndroidBridge?.setGoshaVoice?.('')}catch(e){}}}$('goshaVoiceInfo').textContent=list.length?'Доступно голосов: '+list.length+'; движков: '+engines.length+'. Прослушай варианты — тембр зависит от установленного движка.':'Список пока пуст. Нажми «Обновить список голосов» после запуска синтеза речи или установи голосовые данные в Android.'}catch(e){$('goshaVoiceInfo').textContent='Не удалось получить каталог TTS. Проверь системный синтез речи Android.'}}
-$('settingsGear').onclick=()=>{$('settingsPage').hidden=false;syncGoshaPrefs();applyGoshaPrefs();loadGoshaVoices()};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};
+$('settingsGear').onclick=()=>{$('settingsPage').hidden=false;if($('settingsTheme'))$('settingsTheme').value=localStorage.getItem('molniyaTheme')||'tech'};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};$('settingsTheme').onchange=e=>applyTheme(e.target.value);
+applyGoshaPrefs();loadGoshaVoices()};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};
 $('settingsTheme').onchange=e=>{applyTheme(e.target.value);syncGoshaPrefs()};
 $('appSound').onchange=e=>{goshaPrefs.sound=e.target.checked;saveGoshaPrefs();applyGoshaPrefs()};
 $('goshaEngineSelect').onchange=e=>{goshaPrefs.engine=e.target.value;goshaPrefs.voice='';saveGoshaPrefs();try{AndroidBridge?.setGoshaEngine?.(goshaPrefs.engine)}catch(err){}};
@@ -555,7 +519,7 @@ if(cur==='Задачи'){
 $('taskHub').hidden=true;$('taskWorkspace').hidden=true;
 if(taskDetailIndex!==null&&cur==='Задачи'){renderTaskDetail();return}
 $('taskDetail').hidden=true;
-$('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}),(()=>{const b=document.createElement('button');b.textContent='🤖 Гоша';b.className='gosha-menu-entry';b.onclick=()=>window.Gosha?.open?.();return b})());
+$('nav').replaceChildren(...names.map(n=>{const b=document.createElement('button');const c=(data[n]||[]).length;b.textContent=c?`${icons[n]} ${n} (${c})`:`${icons[n]} ${n}`;b.onclick=()=>{cur=n;draw()};return b}));
 $('nav').hidden=!!cur;$('newYearBanner').hidden=!!cur;$('page').hidden=!cur;$('backPage').hidden=!cur;
 if(cur){$('page').classList.remove('anim');void $('page').offsetWidth;$('page').classList.add('anim')}else{$('nav').classList.remove('anim');void $('nav').offsetWidth;$('nav').classList.add('anim')}
 $('h').textContent=`${icons[cur]||''} ${cur}`;$('backPage').hidden=!cur;
@@ -712,113 +676,4 @@ $('wgeo').onclick=()=>{if(!navigator.geolocation){wset('wr','Геолокаци�
 $('wrefresh').onclick=()=>{if(weatherPoint)wfetchPoint(weatherPoint.lat,weatherPoint.lon,weatherPoint.name);else wset('wr','Сначала выбери точку.')};
 try{const saved=JSON.parse(localStorage.getItem('molniyaWeatherPoint')||'null');if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)){weatherPoint=saved;$('wc').value=saved.name||'';}}catch{}
 
-(()=>{const panel=$('goshaPanel'),messages=$('goshaMessages'),input=$('goshaInput'),mic=$('goshaMic'),status=$('goshaStatus'),wakeBtn=$('goshaWake');let wake=false,awaiting=false,pushToTalk=false,pendingVoiceText='';
-const add=(txt,who='bot')=>{const d=document.createElement('div');d.className='gosha-msg '+who;d.textContent=txt;messages.append(d);messages.scrollTop=messages.scrollHeight};
-const setListening=(on,label)=>{panel.classList.toggle('gosha-listening',!!on);wakeBtn.classList.toggle('listening',!!on&&wake);mic.classList.toggle('listening',!!on&&!wake);if(label)status.textContent=label};
-const say=(txt,mood='friendly')=>{add(txt);setListening(false,'Гоша отвечает…');try{if(window.AndroidBridge&&AndroidBridge.speakGosha)AndroidBridge.speakGosha(txt,mood,Number(goshaPrefs.volume??1),goshaPrefs.style||'companion')}catch(e){}};
-const open=()=>{panel.hidden=false;input.focus()};
-const closePanel=()=>{panel.hidden=true;};
-const stopWake=()=>{wake=false;awaiting=false;setListening(false,'Твой помощник-компаньон');try{if(window.AndroidBridge&&AndroidBridge.stopGoshaWake)AndroidBridge.stopGoshaWake()}catch(e){}};
-const sections=[['задач','Задачи'],['дела','Задачи'],['вылет','Вылеты'],['полет','Вылеты'],['полёт','Вылеты'],['летн','Вылеты'],['погод','Погода'],['прогноз','Погода'],['ветер','Погода'],['карт','Карта (AlpineQuest)'],['алпайн','Карта (AlpineQuest)'],['alpine','Карта (AlpineQuest)'],['статист','Статистика'],['отчет','Статистика'],['отчёт','Статистика'],['напомин','Напоминания'],['оборуд','Нужды по оборудованию'],['комплект','Нужды по оборудованию'],['журнал','Журнал'],['запис','Журнал'],['rf lab','RF LAB'],['радиочаст','RF LAB'],['радиолин','RF LAB'],['связ','RF LAB'],['частот','RF LAB']];
-const go=n=>{cur=n;taskArea=null;draw();panel.hidden=true;};
-const taskKinds=[['полёт','flight'],['полет','flight'],['обслуж','maintenance'],['ремонт','repair'],['оборуд','equipment'],['личн','personal'],['общ','general']];
-async function weatherCommand(q){
- go('Погода');setListening(false,'Получаю актуальную погоду…');
- let p=weatherPoint;
- if(/\b(сейчас|здесь|рядом|мо[её])\b/i.test(q)||!p){
-  if(navigator.geolocation){say('Сейчас определю местоположение и загружу прогноз.');navigator.geolocation.getCurrentPosition(async pos=>{await wfetchPoint(pos.coords.latitude,pos.coords.longitude,'Моё местоположение');weatherSummary()},async()=>{if(p){await wfetchPoint(p.lat,p.lon,p.name);weatherSummary()}else say('Не получилось определить местоположение. Открой погоду и введи город или координаты.')},{enableHighAccuracy:true,timeout:12000,maximumAge:300000});return}
- }
- if(p){await wfetchPoint(p.lat,p.lon,p.name);weatherSummary()}else say('Сначала укажи город или координаты в разделе погоды.');
-}
-function weatherSummary(){
- const place=$('wplace')?.textContent||'выбранной точке',temp=$('wtemp')?.textContent||'—',desc=$('wdesc')?.textContent||'',wind=$('wwind')?.textContent||'—',gust=$('wgust')?.textContent||'—',risk=$('wpilot')?.textContent||'нет данных',notes=$('wpilotnotes')?.textContent||'';
- say('Погода: '+place+'. '+desc+', температура '+temp+'. Ветер '+wind+' км/ч, порывы до '+gust+' км/ч. Для полёта: '+risk+'. '+notes);
-}
-function addVoiceTask(q){
- const t=q.toLowerCase().replace(/ё/g,'е');let area=taskKinds.find(([key])=>t.includes(key))?.[1]||'general';
- let title=q.replace(/^(пожалуйста\s*)?(добавь|создай|запиши|поставь)\s+(мне\s+)?(задачу|дело)\s*/i,'').replace(/\s+(в|для)\s+(пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)\s*$/i,'').trim();
- if(!title||title.length<2){say('Как назвать задачу? Скажи, например: добавь задачу проверить моторы в ремонт.');return}
- taskAreas[area].push({title,notes:'Добавлено голосом через Гошу',priority:'Обычный',due:'',done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=area;draw();
- const label=taskAreaDefs.find(a=>a.id===area)?.title||'Общие задачи';say('Добавил задачу «'+title+'» в раздел «'+label+'». Открываю её список.');
-}
-function saveVoiceEntry(section,text,label){
- const clean=text.trim().replace(/^[\s:,.—-]+|[\s:,.—-]+$/g,'');if(clean.length<2){say('Продиктуй сам текст после команды, и я аккуратно его сохраню.');return}
- data[section]=Array.isArray(data[section])?data[section]:[];
- data[section].push({text:clean,createdAt:Date.now(),date:new Date().toISOString().slice(0,10),source:'Гоша'});
- saveData();go(section);say('Готово! Записал в раздел «'+label+'»: '+clean,'happy');return true;
-}
-function routeVoiceEntry(q,t){
- const body=q.replace(/^(гоша[\s,.:;!?-]*)?/i,'').replace(/^(пожалуйста[\s,]*)?(запиши|записать|занеси|внеси|сохрани|добавь|добавить|надиктуй|оформи)( мне)?( пожалуйста)?[\s,:-]*/i,'').trim();
- if(/(напомни|напоминани|напомнить)/.test(t)){
-  const note=body.replace(/^(мне[\s,]*)?(напомни(ть)?|напоминани[ея]|что|о том что)[\s,:-]*/i,'').trim();
-  if(note.length>1)return saveVoiceEntry('Напоминания',note,'Напоминания');
- }
- if(/(журнал|заметк|запис(ь|и) в дневник)/.test(t)){
-  const note=body.replace(/^(в|для)\s+(мой\s+)?(журнал|дневник|заметк[уи])\s*/i,'').trim();
-  if(note.length>1)return saveVoiceEntry('Журнал',note,'Журнал');
- }
- if(/(оборудован|комплектующ|запчаст|купить|заказать|закуп)/.test(t)&&/(запиши|добавь|нужно|необходим|законч|заказать|купить)/.test(t)){
-  const note=body.replace(/^(в\s+)?(оборудовани[ея]|список оборудования|закупки)\s*/i,'').trim();
-  if(note.length>1)return saveVoiceEntry('Нужды по оборудованию',note,'Нужды по оборудованию');
- }
- if(/(задач|дело|сделать|проверить|заменить|починить|обслужить)/.test(t)&&/(запиши|добавь|создай|поставь|задач|сделать|проверить|заменить|починить)/.test(t)){
-  const kind=taskKinds.find(([key])=>t.includes(key))?.[1]||(/ремонт|почин|сломал|неисправ/.test(t)?'repair':/обслуж|регламент|осмотр/.test(t)?'maintenance':/аккумулятор|антенн|приемник|приёмник|передатчик|комплект/.test(t)?'equipment':/личн|магазин|домой/.test(t)?'personal':'general');
-  let title=body.replace(/^(мне\s+)?(в\s+)?(задач[уаи]|дело)\s*(?:(?:по|в)\s*)?(?:пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)?\s*[:—-]?\s*/i,'').trim();
-  let due='';const dueDate=new Date();const localDue=()=>[dueDate.getFullYear(),String(dueDate.getMonth()+1).padStart(2,'0'),String(dueDate.getDate()).padStart(2,'0')].join('-');
-  if(/послезавтра/.test(title)){dueDate.setDate(dueDate.getDate()+2);due=localDue();title=title.replace(/послезавтра/g,'')}
-  else if(/завтра/.test(title)){dueDate.setDate(dueDate.getDate()+1);due=localDue();title=title.replace(/на\s+завтра|завтра/g,'')}
-  else if(/сегодня/.test(title)){due=localDue();title=title.replace(/на\s+сегодня|сегодня/g,'')}
-  title=title.replace(/\b(срочно|срочная|срочный|важно|важная|важный)\b/gi,'').replace(/\s+(в|для|по)\s+(пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)\s*$/i,'').replace(/[,:;—-]+$/,'').trim();
-  if(title.length>1){taskAreas[kind].push({title,notes:'Продиктовано голосом через Гошу',priority:/срочн/.test(t)?'Срочно':/важн/.test(t)?'Важно':'Обычный',due,done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();const label=taskAreaDefs.find(a=>a.id===kind)?.title||'Общие задачи';say('Записал в «'+label+'»: '+title+'. Отличная работа, командир!','happy');return true}
- }
- if(/(запиши|записать|сохрани|добавь|занеси|внеси)/.test(t)&&body.length>2){pendingVoiceText=body;say('Я понял текст. Куда его сохранить: в задачи, журнал, напоминания или список оборудования?','calm');return true}
- return false;
-}
-function answer(q){
-const t=q.toLowerCase().replace(/ё/g,'е').trim();if(!t)return;
-if(pendingVoiceText){
- const textToSave=pendingVoiceText;pendingVoiceText='';
- if(/отмен[аи]|не надо|забудь/.test(t))return say('Хорошо, ничего не сохраняю.','calm');
- if(/задач|дело|ремонт|обслужив|пол[её]т/.test(t)){const kind=taskKinds.find(([key])=>t.includes(key))?.[1]||'general';taskAreas[kind].push({title:textToSave,notes:'Продиктовано голосом через Гошу',priority:'Обычный',due:'',done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();return say('Сохранил в задачах.','happy')}
- if(/журнал|заметк|дневник/.test(t))return saveVoiceEntry('Журнал',textToSave,'Журнал');
- if(/напомин/.test(t))return saveVoiceEntry('Напоминания',textToSave,'Напоминания');
- if(/оборуд|комплект|закуп/.test(t))return saveVoiceEntry('Нужды по оборудованию',textToSave,'Нужды по оборудованию');
- pendingVoiceText=textToSave;return say('Выбери раздел: задачи, журнал, напоминания или оборудование.','calm');
-}
-if(/(шутк|анекдот|рассмеши|пошути)/.test(t)){const jokes=['Почему дрон не опаздывает? Потому что всегда держит курс!','Пилот спрашивает Гошу: «Есть связь?» А я отвечаю: «С тобой — всегда, с радиолинией давай ещё проверим!»','У квадрокоптера плохая память: всё время теряет высоту. Но мы ему напомним!','Зачем дрону журнал? Чтобы не забывать, где он уже летал, а где только мечтал.'];return say(jokes[Math.floor(Math.random()*jokes.length)],'joke')}
-if(/(как дела|как настроение|ты кто|кто ты)/.test(t))return say('Я в отличном настроении и готов помогать. Моторы мысленно прогрел, системы проверил! Что делаем?','happy');
-if(/^(привет|здравствуй|добрый|салют)/.test(t))return say('Привет, командир! Рад тебя слышать. Чем займёмся?','happy');
-if(routeVoiceEntry(q,t))return;
-if(/(добавь|создай|запиши|поставь|создать).*(задач|дело)/.test(t))return addVoiceTask(q);
-if(/(какая|что там|узнай|покажи|скажи)?.*(погод|прогноз|ветер|дожд|температур)/.test(t))return weatherCommand(q);
-if(/(сколько|посчитай).*(задач|дел)/.test(t)){const total=taskAreaDefs.reduce((n,a)=>n+(taskAreas[a.id]||[]).filter(x=>!x.done).length,0)+(data['Задачи']||[]).length;go('Задачи');return say('Активных задач: '+total+'. Открыл задачи.')}
-if(/(сколько|посчитай).*(полет|вылет)/.test(t)){const n=(data['Вылеты']||[]).length;go('Статистика');return say('Записей о вылетах: '+n+'. Открыл статистику.')}
-if(/(мои дела|что у меня|планы на сегодня|задачи на сегодня)/.test(t)){const total=taskAreaDefs.reduce((n,a)=>n+(taskAreas[a.id]||[]).filter(x=>!x.done).length,0)+(data['Задачи']||[]).length;const rem=(data['Напоминания']||[]).length;go('Задачи');return say('Активных задач: '+total+'. Напоминаний: '+rem+'. Открыл задачи.')}
-const areaMatch=[['полёт','flight'],['полет','flight'],['обслуж','maintenance'],['ремонт','repair'],['оборуд','equipment'],['личн','personal'],['общ','general']].find(([k])=>t.includes(k));
-if(areaMatch&&/(открой|покажи|перейди|задач|дела)/.test(t)){go('Задачи');taskArea=areaMatch[1];draw();const label=taskAreaDefs.find(a=>a.id===taskArea)?.title||'Задачи';return say('Открыл задачи: '+label+'.')}
-const clean=t.replace(/^(пожалуйста\s*)?(открой|открывай|покажи|перейди|зайди в|перейти в|мне нужен|мне нужна|запусти|включи)\s+/,'');
-const target=sections.find(([key])=>clean.includes(key)||t.includes(key));
-if(target){go(target[1]);return say('Готово. Открыл «'+target[1]+'».')}
-if(/(помощ|что умеешь|команд|список функций)/.test(t)){return say('Я открываю все разделы, проверяю погоду, считаю задачи и вылеты, создаю задачи в нужной категории, записываю заметки в журнал, добавляю напоминания и пункты в список оборудования. Просто скажи: «Запиши в журнал — проверил антенну», «Напомни зарядить аккумуляторы завтра», «Добавь задачу заменить мотор в ремонт», «Открой RF LAB», «Пошути». Нажми микрофон и продиктуй запись целиком.','friendly')}
-const help={'Задачи':'Задачи разделены на шесть категорий. Могу открыть любую категорию или добавить задачу голосом.','Вылеты':'Журнал полётов: записи о борте, дате, месте, времени и дистанции.','Погода':'Погода: текущие условия, ветер, порывы и прогноз на неделю.','Карта (AlpineQuest)':'Карта открывает точки и переход к AlpineQuest.','Статистика':'Статистика показывает налёт, дистанцию, динамику и рекорды.','Напоминания':'Здесь хранятся важные события и контрольные даты.','Нужды по оборудованию':'Список оборудования, комплектующих и того, что нужно приобрести.','Журнал':'Журнал заметок и записей.','RF LAB':'Расчёт радиолиний видео и управления, запас связи и препятствия.'};
-if(cur&&help[cur])return say(help[cur]);
-return say('Не совсем понял команду. Скажи «помощь», и я перечислю команды. Например: «открой погоду» или «добавь задачу проверить аккумуляторы в обслуживание».');
-}
-function submit(q){if(!q.trim())return;add(q,'user');answer(q)}
-
-const fab=$('goshaFab');let dragState=null,moved=false;
-try{const p=JSON.parse(localStorage.getItem('molniyaGoshaFabPos')||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){fab.style.left=Math.max(0,Math.min(innerWidth-64,p.x))+'px';fab.style.top=Math.max(0,Math.min(innerHeight-64,p.y))+'px';fab.style.right='auto';fab.style.bottom='auto'}}catch(e){}
-fab.addEventListener('pointerdown',e=>{dragState={x:e.clientX,y:e.clientY,left:fab.getBoundingClientRect().left,top:fab.getBoundingClientRect().top};moved=false;fab.setPointerCapture(e.pointerId)});
-fab.addEventListener('pointermove',e=>{if(!dragState)return;const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){const x=Math.max(4,Math.min(innerWidth-fab.offsetWidth-4,dragState.left+dx)),y=Math.max(4,Math.min(innerHeight-fab.offsetHeight-4,dragState.top+dy));fab.style.left=x+'px';fab.style.top=y+'px';fab.style.right='auto';fab.style.bottom='auto'}});
-fab.addEventListener('pointerup',()=>{if(dragState&&moved){const r=fab.getBoundingClientRect();localStorage.setItem('molniyaGoshaFabPos',JSON.stringify({x:r.left,y:r.top}))}dragState=null});
-fab.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}},true);
-$('goshaFab').onclick=()=>open();$('goshaClose').onclick=()=>{closePanel();if(wake)setListening(true,'Слушаю имя «Гоша»…')};
-$('goshaForm').onsubmit=e=>{e.preventDefault();const q=input.value;input.value='';submit(q)};document.querySelectorAll('[data-gosha]').forEach(b=>b.onclick=()=>submit(b.dataset.gosha));
-mic.onclick=()=>{pushToTalk=true;if(!window.AndroidBridge||!AndroidBridge.listenGoshaOnce){say('Голосовой ввод недоступен. Можешь написать мне сообщение.');return}wake=false;setListening(true,'Диктовка: говори текст, я запишу его в нужный раздел…');try{AndroidBridge.listenGoshaOnce()}catch(e){setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}};
-wakeBtn.onclick=()=>{if(wake){stopWake();return}startWakeMode(true)};
-function startWakeMode(showPanel=false){if(!window.AndroidBridge||!AndroidBridge.startGoshaWake){setListening(false,'Голосовое пробуждение недоступно.');return}wake=true;awaiting=false;if(showPanel)open();setListening(true,'Слушаю имя «Гоша»…');try{AndroidBridge.startGoshaWake()}catch(e){wake=false;setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}}
-setTimeout(()=>{if(goshaPrefs.wake!==false)startWakeMode(false)},900);
-let goshaEngineApplied=false;
-window.Gosha={open,onTtsReady:()=>{if(goshaPrefs.engine&&!goshaEngineApplied){goshaEngineApplied=true;try{AndroidBridge?.setGoshaEngine?.(goshaPrefs.engine)}catch(e){}return}applyGoshaPrefs();if(!$('settingsPage').hidden)loadGoshaVoices()},onNativeMessage:message=>{const m=String(message||'');if(m.includes('Готово')){setListening(wake,'Слушаю имя «Гоша»…');return}if(m.includes('Не расслышал')){pushToTalk=false;setListening(wake,wake?'Слушаю имя «Гоша»…':m);return}setListening(wake,m)},onSpeech:heard=>{const t=String(heard||'').trim();if(!t)return;if(pushToTalk){pushToTalk=false;mic.classList.remove('listening');submit(t);return}if(!wake)return;const low=t.toLowerCase().replace(/ё/g,'е');if(!awaiting){const match=low.match(/гош[аеиу]?/);if(!match)return;const i=match.index;const rest=t.slice(i+match[0].length).replace(/^[\s,.:;!?-]+/,'');open();if(rest){submit(rest)}else{awaiting=true;setListening(true,'Гоша слушает команду…');say('Я здесь. Слушаю тебя!');setListening(true,'Говори, я слушаю…')}return}awaiting=false;submit(t);setListening(true,'Слушаю имя «Гоша»…')},onWakeError:()=>{if(wake)setListening(true,'Восстанавливаю голосовую связь…')}};
-window.MolniyaBack=()=>{if(!$('settingsPage').hidden){$('settingsPage').hidden=true;return true}if(!panel.hidden){closePanel();return true}if(taskArea){taskArea=null;draw();return true}if(cur){cur=null;draw();return true}return false};
-})();</script></body></html>
+window.MolniyaBack=()=>{if(!$('settingsPage').hidden){$('settingsPage').hidden=true;return true}if(taskArea){taskArea=null;draw();return true}if(cur){cur=null;draw();return true}return false};</script></body></html>
