@@ -58,7 +58,7 @@ private val sections=listOf(
  Section("Статистика","Сводки и динамика","stats"),Section("Напоминания","События и уведомления","reminder"),
  Section("Оборудование","Состояние и обслуживание","equipment"),Section("Журнал","История работ","journal"),
  Section("RF LAB","Радиочастоты и расчёты","rf"),Section("Медиа","Фото и файлы","media"),
- Section("3D-студия","Модели и визуализация","studio"),Section("Гоша","Голосовой помощник","gosha"),Section("Настройки","Параметры приложения","settings")
+ Section("3D-студия","Модели и визуализация","studio"),Section("Настройки","Параметры приложения","settings")
 )
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
@@ -180,7 +180,7 @@ class MainActivity:ComponentActivity(){
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
   NavigationBar(containerColor=androidx.compose.ui.graphics.Color(0xFF100E0B),modifier=Modifier.height(64.dp)){
    nav.forEach{n->NavigationBarItem(selected==n,{selected=n},
-    icon={TechIcon(when(n){"Обзор"->"home";"Задачи"->"task";"Вылеты"->"flight";"Меню"->"studio";else->"gosha"},Modifier.size(22.dp),if(selected==n) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))},
+    icon={TechIcon(when(n){"Обзор"->"home";"Задачи"->"task";"Вылеты"->"flight";"Меню"->"studio";else->"studio"},Modifier.size(22.dp),if(selected==n) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))},
     label={Text(n,fontSize=10.sp)},alwaysShowLabel=true)}
   }
  }){ pad->
@@ -219,8 +219,7 @@ class MainActivity:ComponentActivity(){
    }else if(page=="Вылеты"){item{FlightScreen(store)}
    }else if(page=="Напоминания"||page=="Оборудование"||page=="Журнал"){item{RecordScreen(store,selected)}
    }else if(page=="Настройки"){item{SettingsScreen(onBackup,onImport)}
-    }else if(page=="Гоша"){item{GoshaScreen(store,onNavigate={ destination -> selected=destination })}
-   }else if(page=="3D-студия"){item{AntennaStudioScreen()}
+       }else if(page=="3D-студия"){item{AntennaStudioScreen()}
    }else if(page=="Медиа"){item{MediaScreen(store)}
    }else if(page=="Карта"){item{NativeMapScreen()}
    }else if(page=="Погода"){item{WeatherScreen()}
@@ -257,11 +256,11 @@ class MainActivity:ComponentActivity(){
     }
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
      MiniInfo("ПОГОДА","Снег","weather",Modifier.weight(1f))
-     Gosha3DHero(Modifier.weight(1.25f).height(166.dp))
-     MiniInfo("СИСТЕМА","На связи","gosha",Modifier.weight(1f))
+     Box(Modifier.weight(1.25f).height(166.dp),contentAlignment=Alignment.Center){ Text("⚡",fontSize=54.sp,color=Color(0xFFFFC52E),fontWeight=FontWeight.Black) }
+     MiniInfo("СИСТЕМА","Активна","bolt",Modifier.weight(1f))
     }
     Text("ТВОИ ИНСТРУМЕНТЫ",color=Color(0xFFFFC52E),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp)
-    val homeSections=listOf("Задачи","Карта","RF LAB","Статистика","Напоминания","Оборудование","Медиа","Гоша","Вылеты","3D-студия","Настройки","Погода")
+    val homeSections=listOf("Задачи","Карта","RF LAB","Статистика","Напоминания","Оборудование","Медиа","Вылеты","3D-студия","Настройки","Погода")
     homeSections.chunked(3).forEach { group ->
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
       group.forEach { name ->
