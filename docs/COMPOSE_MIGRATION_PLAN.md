@@ -123,3 +123,7 @@ The export is JSON with format `molniya-backup`, version `1`, creation timestamp
 3. Implement native Room/DataStore repositories only after the JSON backup can be restored reliably; keep the backup archive as rollback source.
 4. Port the dashboard and one feature screen at a time into Compose, retaining LegacyActivity until feature parity is demonstrated.
 5. Capture real device crash logs before asserting the original crash cause is fixed.
+
+### Экспорт больших резервных копий
+
+Экспорт из WebView передаёт JSON в нативный мост порциями по 48 KiB, а не одним вызовом JavaScript-интерфейса. Нативная сторона проверяет последовательность и число частей, собирает JSON и только после полного получения открывает системный выбор места сохранения. Ошибка/пропуск части прерывает экспорт; файл не объявляется сохранённым до успешной записи через ContentResolver. Это уменьшает риск превышения лимита Binder на один вызов, но пока не является потоковой записью на диск: очень большие архивы всё ещё требуют памяти для собранного JSON. Перед переносом хранилища нужны реальные тесты на устройстве с крупной медиатекой.
