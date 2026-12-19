@@ -61,7 +61,7 @@ class MainActivity:ComponentActivity(){
       val report = BackupArchiveValidator.validate(bytes)
       if (report.valid) {
        pendingImport = bytes
-       report.message + "\\nЗаписей localStorage: ${report.localStorageEntries}\\nБаз IndexedDB: ${report.databases}\\nХранилищ: ${report.objectStores}\\nЗаписей: ${report.records}\\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)"
+       report.message + "\nЗаписей localStorage: ${report.localStorageEntries}\nБаз IndexedDB: ${report.databases}\nХранилищ: ${report.objectStores}\nЗаписей: ${report.records}\nМедиафайлов: ${report.mediaFiles} (${report.mediaBytes / 1024} КБ)"
       } else "Проверка не пройдена: ${report.message}"
      }
     } catch (e: Exception) { importStatus = "Не удалось проверить архив: ${e.message ?: "ошибка чтения"}" }
@@ -107,7 +107,8 @@ class MainActivity:ComponentActivity(){
    item{Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){
     (listOf("Обзор") + sections.map{it.name}).forEach{FilterChip(selected==it,{selected=it},label={Text(it)})}
    }}
-   if(selected=="Задачи"){ item{ TaskScreen(store) }\n   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   if(selected=="Задачи"){ item{ TaskScreen(store) }
+   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
    }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
    }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
