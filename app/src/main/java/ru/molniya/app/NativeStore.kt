@@ -14,6 +14,8 @@ data class NativeTask(
     val area: String = "general"
 )
 
+data class NativeRecord(val id: Long, val title: String, val detail: String = "", val date: String = "", val done: Boolean = false)
+
 data class NativeFlight(
     val id: Long,
     val date: String,
@@ -58,6 +60,19 @@ class NativeStore(context: Context) {
         items.forEach { f -> array.put(JSONObject().put("id", f.id).put("date", f.date)
             .put("durationMinutes", f.durationMinutes).put("distanceKm", f.distanceKm).put("notes", f.notes).put("board", f.board).put("pilot", f.pilot).put("location", f.location).put("status", f.status)) }
         prefs.edit().putString("flights", array.toString()).apply()
+    }
+
+    fun records(section: String): List<NativeRecord> = readArray("records_$section").let { array ->
+        (0 until array.length()).mapNotNull { i ->
+            val o = array.optJSONObject(i) ?: return@mapNotNull null
+            NativeRecord(o.optLong("id"), o.optString("title"), o.optString("detail"), o.optString("date"), o.optBoolean("done"))
+        }
+    }
+
+    fun saveRecords(section: String, items: List<NativeRecord>) {
+        val array = JSONArray()
+        items.forEach { r -> array.put(JSONObject().put("id", r.id).put("title", r.title).put("detail", r.detail).put("date", r.date).put("done", r.done)) }
+        prefs.edit().putString("records_$section", array.toString()).apply()
     }
 
     private fun readArray(key: String): JSONArray = try { JSONArray(prefs.getString(key, "[]")) } catch (_: Exception) { JSONArray() }
