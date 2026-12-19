@@ -319,7 +319,7 @@ function syncGoshaPrefs(){
 }
 function applyGoshaPrefs(){try{AndroidBridge?.setGoshaSpeechSettings(Number(goshaPrefs.rate),Number(goshaPrefs.pitch),Number(goshaPrefs.volume));AndroidBridge?.setGoshaSoundEnabled(goshaPrefs.sound!==false);if(goshaPrefs.voice)AndroidBridge?.setGoshaVoice(goshaPrefs.voice)}catch(e){}}
 function loadGoshaVoices(){try{const list=JSON.parse(AndroidBridge?.getGoshaVoices?.()||'[]');const sel=$('goshaVoiceSelect');sel.replaceChildren(new Option('Голос по умолчанию',''));list.forEach(v=>sel.add(new Option(v.label||v.name,v.name)));sel.value=goshaPrefs.voice||'';$('goshaVoiceInfo').textContent=list.length?'Найдено русских голосов: '+list.length+'. Выбери вариант и нажми «Прослушать голос».':'Русские голоса не обнаружены. Проверь установленный TTS-движок и голосовые данные Android.'}catch(e){$('goshaVoiceInfo').textContent='Список голосов доступен только в установленном Android-приложении.'}}
-$('settingsGear').onclick=()=>{$('settingsPage').hidden=false;syncGoshaPrefs();loadGoshaVoices()};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};
+$('settingsGear').onclick=()=>{$('settingsPage').hidden=false;syncGoshaPrefs();applyGoshaPrefs();loadGoshaVoices()};$('settingsBack').onclick=()=>{$('settingsPage').hidden=true};
 $('settingsTheme').onchange=e=>{applyTheme(e.target.value);syncGoshaPrefs()};
 $('appSound').onchange=e=>{goshaPrefs.sound=e.target.checked;saveGoshaPrefs();applyGoshaPrefs()};
 $('goshaVoiceSelect').onchange=e=>{goshaPrefs.voice=e.target.value;saveGoshaPrefs();applyGoshaPrefs()};
