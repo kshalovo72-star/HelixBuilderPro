@@ -200,8 +200,9 @@ class LegacyActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 const db = await new Promise((resolve,reject) => { const q=indexedDB.open(info.name); q.onsuccess=()=>resolve(q.result); q.onerror=()=>reject(q.error); });
                 const entry={name:db.name,version:db.version,stores:[]};
                 for (const name of Array.from(db.objectStoreNames)) {
-                  const records=await new Promise((resolve,reject) => { const tx=db.transaction(name,'readonly'); const q=tx.objectStore(name).getAll(); q.onsuccess=()=>resolve(q.result); q.onerror=()=>reject(q.error); });
-                  entry.stores.push({name,records:await plain(records)});
+                  const pair=await new Promise((resolve,reject) => { const tx=db.transaction(name,'readonly'); const store=tx.objectStore(name); const q=store.getAll(); const k=store.getAllKeys(); let values,keys; q.onsuccess=()=>{values=q.result;if(keys!==undefined)resolve([keys,values])}; k.onsuccess=()=>{keys=k.result;if(values!==undefined)resolve([keys,values])}; q.onerror=()=>reject(q.error); k.onerror=()=>reject(k.error); });
+                  const entries=[]; for(let i=0;i<pair[1].length;i++) entries.push({key:await plain(pair[0][i]),value:await plain(pair[1][i])});
+                  entry.stores.push({name,entries});
                 }
                 db.close(); snapshot.indexedDB.push(entry);
               }
