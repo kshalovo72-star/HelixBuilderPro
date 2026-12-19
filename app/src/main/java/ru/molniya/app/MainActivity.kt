@@ -146,8 +146,15 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun startGoshaWake() { runOnUiThread { wakeEnabled = true; oneShot = false; if (ensureAudioPermission()) startRecognition(true) } }
         @JavascriptInterface fun stopGoshaWake() { runOnUiThread { wakeEnabled = false; oneShot = false; stopRecognition() } }
         @JavascriptInterface fun listenGoshaOnce() { runOnUiThread { wakeEnabled = false; oneShot = true; stopRecognition(); if (ensureAudioPermission()) startRecognition(false) } }
-        @JavascriptInterface fun speakGosha(message: String) { runOnUiThread {
-            if (ttsReady && message.isNotBlank()) { if (wakeEnabled) stopRecognition(); tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, null, "gosha-${System.currentTimeMillis()}") }
+        @JavascriptInterface fun speakGosha(message: String, emotion: String) { runOnUiThread {
+            if (ttsReady && message.isNotBlank()) {
+                if (wakeEnabled) stopRecognition()
+                val mood = emotion.lowercase(Locale.ROOT)
+                val pitch = when (mood) { "happy" -> 1.08f; "joke" -> 1.13f; "calm" -> 0.96f; else -> 1.02f }
+                val rate = when (mood) { "happy" -> 1.02f; "joke" -> 1.07f; "calm" -> 0.94f; else -> 0.98f }
+                tts?.setPitch(pitch); tts?.setSpeechRate(rate)
+                tts?.speak(message.take(700), TextToSpeech.QUEUE_FLUSH, null, "gosha-${System.currentTimeMillis()}")
+            }
         } }
     }
 
