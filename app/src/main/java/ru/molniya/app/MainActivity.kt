@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.sceneview.SceneView
+import io.github.sceneview.rememberModelInstance
 
 private data class Section(val name:String,val detail:String,val glyph:String)
 private val sections=listOf(
@@ -1109,6 +1111,17 @@ private fun loadNativeWeather(query: String): WeatherReport {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("3D-СТУДИЯ • YAGI", color = primaryColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         Text("Модель направленной антенны", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("3D-ПРОСМОТР • FILAMENT", color = primaryColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                SceneView(modifier = Modifier.fillMaxWidth().height(250.dp)) {
+                    rememberModelInstance(modelLoader, "models/Box.glb")?.let { instance ->
+                        ModelNode(modelInstance = instance, scaleToUnits = 1.0f, autoAnimate = true)
+                    }
+                }
+                Text("Поверни модель одним пальцем, приблизь двумя. Это тестовая GLB-модель для проверки 3D-рендеринга.", fontSize = 11.sp, color = onSurfaceColor.copy(alpha = .65f))
+            }
+        }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Canvas(Modifier.fillMaxWidth().height(230.dp).padding(10.dp)) {
                 val cx = size.width / 2f
