@@ -211,7 +211,8 @@ class MainActivity:ComponentActivity(){
    }else if(page=="Задачи"){item{TaskScreen(store)}
    }else if(page=="Вылеты"){item{FlightScreen(store)}
    }else if(page=="Напоминания"||page=="Оборудование"||page=="Журнал"){item{RecordScreen(store,selected)}
-   }else if(page=="Настройки"){item{SettingsScreen(onBackup,onImport)}\n   }else if(page=="Гоша"){item{GoshaScreen(store,onNavigate={ destination -> selected=destination })}
+   }else if(page=="Настройки"){item{SettingsScreen(onBackup,onImport)}
+    }else if(page=="Гоша"){item{GoshaScreen(store,onNavigate={ destination -> selected=destination })}
    }else if(page=="3D-студия"){item{AntennaStudioScreen()}
    }else if(page=="Медиа"){item{MediaScreen(store)}
    }else if(page=="Карта"){item{NativeMapScreen()}
