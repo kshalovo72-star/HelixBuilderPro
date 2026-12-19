@@ -252,13 +252,14 @@ class MainActivity:ComponentActivity(){
 @Composable private fun FlightScreen(store: NativeStore) {
     val flights = remember { mutableStateListOf<NativeFlight>().apply { addAll(store.flights()) } }
     var showEditor by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<NativeFlight?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("ЖУРНАЛ ВЫЛЕТОВ", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text("${flights.size} записей • ${flights.sumOf { it.durationMinutes } / 60} ч полёта", fontSize = 13.sp)
             }
-            Button(onClick = { showEditor = true }) { Text("＋ Вылет") }
+            Button(onClick = { editing = null; showEditor = true }) { Text("＋ Вылет") }
         }
         if (flights.isEmpty()) Text("Записей пока нет. Добавь первый вылет.")
         flights.sortedByDescending { it.date }.forEach { flight ->
@@ -269,24 +270,31 @@ class MainActivity:ComponentActivity(){
                     Text("Борт: ${flight.board.ifBlank { "—" }} • Пилот: ${flight.pilot.ifBlank { "—" }}")
                     Text("Место: ${flight.location.ifBlank { "—" }} • Статус: ${flight.status}", fontSize = 12.sp)
                     if (flight.notes.isNotBlank()) Text(flight.notes, fontSize = 12.sp)
-                    TextButton(onClick = { flights.remove(flight); store.saveFlights(flights) }) { Text("Удалить запись") }
+                    Row {
+                        TextButton(onClick = { editing = flight; showEditor = true }) { Text("Изменить") }
+                        TextButton(onClick = { flights.remove(flight); store.saveFlights(flights) }) { Text("Удалить") }
+                    }
                 }
             }
         }
     }
-    if (showEditor) FlightEditor(onDismiss = { showEditor = false }, onSave = { flight -> flights.add(flight); store.saveFlights(flights); showEditor = false })
+    if (showEditor) FlightEditor(initial = editing, onDismiss = { showEditor = false }, onSave = { flight ->
+        val i = flights.indexOfFirst { it.id == flight.id }
+        if (i >= 0) flights[i] = flight else flights.add(flight)
+        store.saveFlights(flights); showEditor = false
+    })
 }
 
-@Composable private fun FlightEditor(onDismiss: () -> Unit, onSave: (NativeFlight) -> Unit) {
-    var date by remember { mutableStateOf(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())) }
-    var duration by remember { mutableStateOf("30") }
-    var distance by remember { mutableStateOf("0") }
-    var notes by remember { mutableStateOf("") }
-    var board by remember { mutableStateOf("") }
-    var pilot by remember { mutableStateOf("") }
-    var location by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Выполнено") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Новый вылет") },
+@Composable private fun FlightEditor(initial: NativeFlight?, onDismiss: () -> Unit, onSave: (NativeFlight) -> Unit) {
+    var date by remember(initial) { mutableStateOf(initial?.date ?: java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())) }
+    var duration by remember(initial) { mutableStateOf((initial?.durationMinutes ?: 30).toString()) }
+    var distance by remember(initial) { mutableStateOf((initial?.distanceKm ?: 0.0).toString()) }
+    var notes by remember(initial) { mutableStateOf(initial?.notes ?: "") }
+    var board by remember(initial) { mutableStateOf(initial?.board ?: "") }
+    var pilot by remember(initial) { mutableStateOf(initial?.pilot ?: "") }
+    var location by remember(initial) { mutableStateOf(initial?.location ?: "") }
+    var status by remember(initial) { mutableStateOf(initial?.status ?: "Выполнено") }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (initial == null) "Новый вылет" else "Редактировать вылет") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(date, { date = it }, label = { Text("Дата") }, singleLine = true)
             OutlinedTextField(duration, { duration = it.filter(Char::isDigit).take(5) }, label = { Text("Длительность, минут") }, singleLine = true)
@@ -298,7 +306,7 @@ class MainActivity:ComponentActivity(){
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf("Выполнено","Отменено","Перенесено").forEach { FilterChip(status == it, { status = it }, label = { Text(it, fontSize = 10.sp) }) } }
             OutlinedTextField(notes, { notes = it }, label = { Text("Заметки") }, minLines = 2)
         } },
-        confirmButton = { TextButton(enabled = date.isNotBlank() && (duration.toIntOrNull() ?: 0) > 0 && (distance.toDoubleOrNull() ?: -1.0) >= 0, onClick = { onSave(NativeFlight(System.currentTimeMillis(), date, duration.toInt(), distance.toDouble(), notes, board, pilot, location, status)) }) { Text("Сохранить") } },
+        confirmButton = { TextButton(enabled = date.isNotBlank() && (duration.toIntOrNull() ?: 0) > 0 && (distance.toDoubleOrNull() ?: -1.0) >= 0, onClick = { onSave(NativeFlight(initial?.id ?: System.currentTimeMillis(), date, duration.toInt(), distance.toDouble(), notes, board, pilot, location, status)) }) { Text("Сохранить") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
     )
 }
