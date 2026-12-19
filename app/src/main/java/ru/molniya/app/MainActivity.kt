@@ -578,7 +578,7 @@ private fun calculateRf(distanceKm: Double, frequencyMhz: Double, powerMw: Doubl
                 result = calculateRf(distance, f!!, p!!, tg!!, rg!!, s!!, loss!!, ah!!, gh!!)
                 error = null
             }
-        }, Modifier.fillMaxWidth()) { Text("Рассчитать радиолинию") }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Рассчитать радиолинию") }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         result?.let { r ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -945,7 +945,7 @@ private fun loadNativeWeather(query: String): WeatherReport {
                 Text("⚡ Гоша", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(reply)
                 if (transcript.isNotBlank()) Text("Распознано: $transcript", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
-                Button(enabled = recognizer != null && !listening, onClick = { permission.launch(android.Manifest.permission.RECORD_AUDIO) }, Modifier.fillMaxWidth()) {
+                Button(onClick = { permission.launch(android.Manifest.permission.RECORD_AUDIO) }, enabled = recognizer != null && !listening, modifier = Modifier.fillMaxWidth()) {
                     Text(if (listening) "Слушаю…" else if (recognizer == null) "Распознавание речи недоступно" else "🎙 Сказать команду")
                 }
                 OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth(), label = { Text("Или введи команду") })
