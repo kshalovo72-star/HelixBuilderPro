@@ -195,7 +195,7 @@ class MainActivity:ComponentActivity(){
             }
         }
     }
-    if (showEditor) TaskEditor(initial = editing, onDismiss = { showEditor = false }, onSave = { updated ->
+    if (showEditor) TaskEditor(initial = editing, defaultArea = if (area == "Все") "general" else area, onDismiss = { showEditor = false }, onSave = { updated ->
         val index = tasks.indexOfFirst { it.id == updated.id }
         if (index >= 0) tasks[index] = updated else tasks.add(updated)
         store.saveTasks(tasks); showEditor = false
@@ -204,11 +204,12 @@ class MainActivity:ComponentActivity(){
     })
 }
 
-@Composable private fun TaskEditor(initial: NativeTask?, onDismiss: () -> Unit, onSave: (NativeTask) -> Unit, onDelete: (NativeTask) -> Unit) {
+@Composable private fun TaskEditor(initial: NativeTask?, defaultArea: String, onDismiss: () -> Unit, onSave: (NativeTask) -> Unit, onDelete: (NativeTask) -> Unit) {
     var title by remember(initial) { mutableStateOf(initial?.title ?: "") }
     var notes by remember(initial) { mutableStateOf(initial?.notes ?: "") }
     var priority by remember(initial) { mutableStateOf(initial?.priority ?: "Обычный") }
     var due by remember(initial) { mutableStateOf(initial?.dueDate ?: "") }
+    var taskArea by remember(initial) { mutableStateOf(initial?.area ?: defaultArea) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(if (initial == null) "Новая задача" else "Редактировать задачу") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(title, { title = it }, label = { Text("Название") }, singleLine = true)
@@ -216,8 +217,10 @@ class MainActivity:ComponentActivity(){
             OutlinedTextField(due, { due = it }, label = { Text("Срок (например, 2026-12-25)") }, singleLine = true)
             Text("Приоритет")
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf("Низкий","Обычный","Высокий").forEach { FilterChip(priority == it, { priority = it }, label = { Text(it) }) } }
+            Text("Категория")
+            Column { listOf("flight" to "Полёты", "maintenance" to "Обслуживание", "repair" to "Ремонт", "equipment" to "Оборудование", "personal" to "Личные", "general" to "Общие").forEach { (key, label) -> FilterChip(taskArea == key, { taskArea = key }, label = { Text(label) }) } }
         } },
-        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { onSave(NativeTask(initial?.id ?: System.currentTimeMillis(), title.trim(), notes, priority, due, initial?.done ?: false, initial?.area ?: "general")) }) { Text("Сохранить") } },
+        confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = { onSave(NativeTask(initial?.id ?: System.currentTimeMillis(), title.trim(), notes, priority, due, initial?.done ?: false, taskArea)) }) { Text("Сохранить") } },
         dismissButton = { Row { if (initial != null) TextButton(onClick = { onDelete(initial) }) { Text("Удалить") }; TextButton(onClick = onDismiss) { Text("Отмена") } } }
     )
 }
