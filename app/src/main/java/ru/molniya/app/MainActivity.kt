@@ -70,7 +70,7 @@ class MainActivity:ComponentActivity(){
    }
   }
   setContent{
-   val colors=darkColorScheme(primary=androidx.compose.ui.graphics.Color(0xFF61E6D2),secondary=androidx.compose.ui.graphics.Color(0xFF91A9FF),background=androidx.compose.ui.graphics.Color(0xFF080D18),surface=androidx.compose.ui.graphics.Color(0xFF111A2A),surfaceVariant=androidx.compose.ui.graphics.Color(0xFF1B2940))
+   val colors=darkColorScheme(primary=androidx.compose.ui.graphics.Color(0xFFFFC928),secondary=androidx.compose.ui.graphics.Color(0xFFFFE08A),background=androidx.compose.ui.graphics.Color(0xFF090909),surface=androidx.compose.ui.graphics.Color(0xFF171513),surfaceVariant=androidx.compose.ui.graphics.Color(0xFF29231A),onPrimary=androidx.compose.ui.graphics.Color(0xFF17120A))
    MaterialTheme(colorScheme=colors){ Dashboard(
     store=nativeStore,
     onBackup={ backupPayload = NativeBackup.create(nativeStore); backupPicker.launch("Molniya-native-backup.json") },
@@ -93,16 +93,16 @@ class MainActivity:ComponentActivity(){
  )
  val nav=listOf("Обзор","Задачи","Вылеты","Гоша")
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
-  NavigationBar(containerColor=MaterialTheme.colorScheme.surface){nav.forEach{n->
+  NavigationBar(containerColor=androidx.compose.ui.graphics.Color(0xFF100E0B)){nav.forEach{n->
    NavigationBarItem(selected==n,{selected=n},icon={Text(when(n){"Обзор"->"⌂";"Задачи"->"✓";"Вылеты"->"✈";else->"◉"},fontSize=19.sp)},label={Text(n,fontSize=10.sp)})
   }}
  }){ pad->
   LazyColumn(Modifier.fillMaxSize().padding(pad),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
    item{
     Row(verticalAlignment=Alignment.CenterVertically){
-     Column(Modifier.weight(1f)){Text("МОЛНИЯ / CONTROL",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
+     Column(Modifier.weight(1f)){Text("⚡  МОЛНИЯ / PREMIUM",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
       Text(if(selected=="Обзор")"Центр управления" else selected,fontSize=27.sp,fontWeight=FontWeight.Bold)
-      Text("Новая нативная платформа",color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f),fontSize=13.sp)}
+      Text("Контроль • Планирование • Результат",color=MaterialTheme.colorScheme.onSurface.copy(alpha=.68f),fontSize=13.sp)}
      Box(Modifier.size(46.dp).background(MaterialTheme.colorScheme.surfaceVariant,CircleShape),contentAlignment=Alignment.Center){Text("⚡",fontSize=25.sp)}
     }
    }
@@ -122,16 +122,64 @@ class MainActivity:ComponentActivity(){
    }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant,MaterialTheme.colorScheme.surface))).padding(18.dp)){
-      Column{Text("НОВАЯ ВЕРСИЯ • PREVIEW",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
-       Spacer(Modifier.height(8.dp));Text("Всё важное — на одном экране",fontSize=21.sp,fontWeight=FontWeight.Bold)
-       Text("Новая оболочка на Compose. Прежние инструменты доступны, пока переносим функции и данные.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.7f))
-       Spacer(Modifier.height(15.dp));Text("Нативная версия. Перенос функций выполняется по разделам.",fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
+      Column{Text("PREMIUM CONTROL CENTER",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.6.sp)
+       Spacer(Modifier.height(8.dp));Text("Всё под контролем",fontSize=24.sp,fontWeight=FontWeight.Bold)
+       Text("Быстрый доступ к задачам, вылетам и инструментам Молнии.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.76f))
+       Spacer(Modifier.height(15.dp));Text("⚡  ГОТОВ К РАБОТЕ",fontSize=12.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
       }
      }
     }}
-    item{Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
-     Metric("ЗАДАЧИ","—","нет импорта",Modifier.weight(1f));Metric("ВЫЛЕТЫ","—","нет импорта",Modifier.weight(1f));Metric("СИСТЕМА","NEW","Compose",Modifier.weight(1f))
-    }}
+    item{
+     val taskCount=store.tasks().size
+     val openCount=store.tasks().count{!it.done}
+     val flightCount=store.flights().size
+     Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+      Metric("АКТИВНЫЕ ЗАДАЧИ",openCount.toString(),"из $taskCount всего",Modifier.weight(1f))
+      Metric("ВЫЛЕТЫ",flightCount.toString(),"в журнале",Modifier.weight(1f))
+     }
+    }
+    item{Text("БЫСТРЫЕ ДЕЙСТВИЯ",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)}
+    item{
+     Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
+      Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+       QuickAction("＋","Новая задача","Планирование",Modifier.weight(1f)){selected="Задачи"}
+       QuickAction("✈","Добавить вылет","Журнал полётов",Modifier.weight(1f)){selected="Вылеты"}
+      }
+      Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+       QuickAction("☼","Погода","Условия и прогноз",Modifier.weight(1f)){selected="Погода"}
+       QuickAction("⌖","Открыть карту","Точки и ориентиры",Modifier.weight(1f)){selected="Карта"}
+      }
+      Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+       QuickAction("〰","RF LAB","Радиорасчёты",Modifier.weight(1f)){selected="RF LAB"}
+       QuickAction("▧","Медиа","Фото и файлы",Modifier.weight(1f)){selected="Медиа"}
+      }
+     }
+    }
+    item{Text("ВИДЖЕТЫ",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)}
+    item{
+     Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
+      Column(Modifier.fillMaxWidth().padding(15.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+       Row(verticalAlignment=Alignment.CenterVertically){
+        Text("✓",fontSize=22.sp,color=MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)){Text("План задач",fontWeight=FontWeight.SemiBold);Text("Открытые задачи",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))}
+        Text("${store.tasks().count{!it.done}}",fontSize=22.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+       }
+       val total=store.tasks().size.coerceAtLeast(1)
+       val progress=store.tasks().count{it.done}.toFloat()/total.toFloat()
+       LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.primary,trackColor=MaterialTheme.colorScheme.surfaceVariant)
+       Text("${store.tasks().count{it.done}} выполнено из ${store.tasks().size}",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))
+      }
+     }
+    }
+    item{
+     Card(shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
+      Row(Modifier.fillMaxWidth().clickable{selected="Вылеты"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+       Text("✈",fontSize=23.sp,color=MaterialTheme.colorScheme.primary)
+       Column(Modifier.weight(1f).padding(start=12.dp)){Text("Журнал вылетов",fontWeight=FontWeight.SemiBold);Text("История и учёт полётов",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.6f))}
+       Text("Открыть  ›",color=MaterialTheme.colorScheme.primary,fontSize=12.sp)
+      }
+     }
+    }
     item{Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Column(Modifier.padding(16.dp)){Text("АКТИВНОСТЬ",color=MaterialTheme.colorScheme.primary,fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
       Text("Визуальная аналитика",fontSize=19.sp,fontWeight=FontWeight.SemiBold);Spacer(Modifier.height(12.dp));Graph()
@@ -164,6 +212,19 @@ class MainActivity:ComponentActivity(){
     if(importStatus!=null)item{Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){Text(importStatus,Modifier.padding(14.dp),fontSize=12.sp)}}
    }
    item{Text("MOLNIYA • TEST BUILD",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.35f),fontSize=10.sp,letterSpacing=1.5.sp)}
+  }
+ }
+}
+@Composable private fun QuickAction(icon:String,title:String,subtitle:String,modifier:Modifier,onClick:()->Unit){
+ Card(modifier.clickable{onClick()},shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
+  Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+   Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
+    Text(icon,fontSize=21.sp,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+   }
+   Column(Modifier.weight(1f).padding(start=9.dp)){
+    Text(title,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+    Text(subtitle,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.58f))
+   }
   }
  }
 }
