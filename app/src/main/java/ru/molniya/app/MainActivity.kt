@@ -107,7 +107,9 @@ class MainActivity:ComponentActivity(){
    item{Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){
     (listOf("Обзор") + sections.map{it.name}).forEach{FilterChip(selected==it,{selected=it},label={Text(it)})}
    }}
-   if(selected=="Задачи"){ item{ TaskScreen(store) }\n   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Обзор"){
+   if(selected=="Задачи"){ item{ TaskScreen(store) }\n   }else if(selected=="Вылеты"){ item{ FlightScreen(store) }\n   }else if(selected=="Напоминания" || selected=="Оборудование" || selected=="Журнал"){ item{ RecordScreen(store, selected) }
+   }else if(selected=="Статистика"){ item{ NativeStatsScreen(store) }
+   }else if(selected=="Обзор"){
     item{Card(shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){
      Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant,MaterialTheme.colorScheme.surface))).padding(18.dp)){
       Column{Text("НОВАЯ ВЕРСИЯ • PREVIEW",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
@@ -374,5 +376,84 @@ object NativeBackup {
         val flights = JSONArray()
         store.flights().forEach { flights.put(JSONObject().put("id", it.id).put("date", it.date).put("durationMinutes", it.durationMinutes).put("distanceKm", it.distanceKm).put("notes", it.notes).put("board", it.board).put("pilot", it.pilot).put("location", it.location).put("status", it.status)) }
         return root.put("tasks", tasks).put("flights", flights).toString(2)
+    }
+}
+
+
+@Composable private fun RecordScreen(store: NativeStore, section: String) {
+    val records = remember(section) { mutableStateListOf<NativeRecord>().apply { addAll(store.records(section)) } }
+    var editing by remember { mutableStateOf<NativeRecord?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(section.uppercase(), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("${records.size} записей", fontSize = 13.sp)
+            }
+            Button(onClick = { editing = null; showEditor = true }) { Text("＋ Добавить") }
+        }
+        if (records.isEmpty()) Text("Записей пока нет.")
+        records.sortedByDescending { it.id }.forEach { record ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (section == "Напоминания") Checkbox(record.done, { checked ->
+                        val i = records.indexOfFirst { it.id == record.id }
+                        if (i >= 0) { records[i] = record.copy(done = checked); store.saveRecords(section, records) }
+                    })
+                    Column(Modifier.weight(1f).clickable { editing = record; showEditor = true }) {
+                        Text(record.title, fontWeight = FontWeight.SemiBold)
+                        if (record.date.isNotBlank()) Text(record.date, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
+                        if (record.detail.isNotBlank()) Text(record.detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+                    }
+                    TextButton(onClick = { editing = record; showEditor = true }) { Text("Изменить") }
+                }
+            }
+        }
+    }
+    if (showEditor) {
+        var title by remember(editing) { mutableStateOf(editing?.title ?: "") }
+        var detail by remember(editing) { mutableStateOf(editing?.detail ?: "") }
+        var date by remember(editing) { mutableStateOf(editing?.date ?: "") }
+        AlertDialog(onDismissRequest = { showEditor = false }, title = { Text(if (editing == null) "Новая запись" else "Изменить запись") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(title, { title = it }, label = { Text("Название") }, singleLine = true)
+                OutlinedTextField(date, { date = it }, label = { Text(if (section == "Напоминания") "Дата / время" else "Дата") }, singleLine = true)
+                OutlinedTextField(detail, { detail = it }, label = { Text("Описание / заметки") }, minLines = 3)
+            } },
+            confirmButton = { TextButton(enabled = title.isNotBlank(), onClick = {
+                val value = NativeRecord(editing?.id ?: System.currentTimeMillis(), title.trim(), detail, date, editing?.done ?: false)
+                val i = records.indexOfFirst { it.id == value.id }
+                if (i >= 0) records[i] = value else records.add(value)
+                store.saveRecords(section, records); showEditor = false
+            }) { Text("Сохранить") } },
+            dismissButton = { Row {
+                if (editing != null) TextButton(onClick = { records.removeAll { it.id == editing!!.id }; store.saveRecords(section, records); showEditor = false }) { Text("Удалить") }
+                TextButton(onClick = { showEditor = false }) { Text("Отмена") }
+            } }
+        )
+    }
+}
+
+@Composable private fun NativeStatsScreen(store: NativeStore) {
+    val tasks = store.tasks()
+    val flights = store.flights()
+    val completed = flights.filter { it.status == "Выполнено" }
+    val totalMinutes = completed.sumOf { it.durationMinutes }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("СТАТИСТИКА", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Metric("ЗАДАЧИ", tasks.size.toString(), "${tasks.count { it.done }} выполнено", Modifier.weight(1f))
+            Metric("ВЫЛЕТЫ", completed.size.toString(), "выполнено", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Metric("НАЛЁТ", "${totalMinutes / 60} ч ${totalMinutes % 60} мин", "по завершённым вылетам", Modifier.weight(1f))
+            Metric("ДИСТАНЦИЯ", String.format(java.util.Locale.US, "%.1f км", completed.sumOf { it.distanceKm }), "по завершённым вылетам", Modifier.weight(1f))
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Динамика", fontWeight = FontWeight.SemiBold)
+                Text("Показатели рассчитываются из нативного журнала. По мере переноса других разделов сюда добавятся их метрики.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f))
+            }
+        }
     }
 }
