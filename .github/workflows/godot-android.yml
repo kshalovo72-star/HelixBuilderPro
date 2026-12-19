@@ -37,10 +37,18 @@ jobs:
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Import Godot project
         run: godot --headless --editor --path godot-prototype --quit
-      - name: Export Android APK
+      - name: Diagnose Android SDK and export APK
+        shell: bash
         run: |
+          set -o pipefail
+          echo "=== Android SDK layout ==="
+          ls -la /usr/lib/android-sdk || true
+          find /usr/lib/android-sdk -maxdepth 3 -type d 2>/dev/null | sort | head -200 || true
+          echo "=== Godot Android export settings ==="
+          cat "$HOME/.config/godot/editor_settings-4.tres"
           mkdir -p godot-prototype/build
-          godot --headless --path godot-prototype --export-debug "Android" godot-prototype/build/Molniya3D.apk
+          godot --headless --verbose --path godot-prototype --export-debug "Android" godot-prototype/build/Molniya3D.apk 2>&1 | tee /tmp/godot-export.log
+          test -s godot-prototype/build/Molniya3D.apk
       - name: Upload Godot APK
         uses: actions/upload-artifact@v4
         with:
