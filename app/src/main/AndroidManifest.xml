@@ -15,18 +15,5 @@
         android:label="Молния"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
-        <activity
-            android:name="ru.molniya.app.LegacyActivity"
-            android:exported="false"
-            android:screenOrientation="unspecified" />
-        <activity
-            android:name="ru.molniya.app.MainActivity"
-            android:exported="true"
-            android:screenOrientation="unspecified">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
+</application>
 </manifest>
