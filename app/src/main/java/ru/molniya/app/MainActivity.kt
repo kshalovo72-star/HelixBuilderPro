@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.settings.allowUniversalAccessFromFileURLs = true
-        web.settings.geolocationEnabled = true
+        web.settings.setGeolocationEnabled(true)
         web.settings.mediaPlaybackRequiresUserGesture = true
         web.addJavascriptInterface(AlpineBridge(), "AndroidBridge")
         web.webViewClient = WebViewClient()
