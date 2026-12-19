@@ -144,10 +144,24 @@ a{color:var(--hi)}
 #stats,#weather,#mapPanel{padding:14px!important}
 #back{margin-bottom:12px}
 @media(max-width:360px){#nav{grid-template-columns:1fr}#nav button{min-height:76px}}
+
+/* Launch splash: twin lightning bolts converge before the home screen */
+#launchSplash{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 50% 48%,#102b52 0%,#071326 48%,#030711 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;animation:splashFade .55s ease 1.65s forwards}
+#launchSplash .brand{position:absolute;top:43%;left:0;right:0;text-align:center;color:#eaf7ff;font-size:clamp(28px,8vw,42px);font-weight:900;letter-spacing:.22em;text-shadow:0 0 14px #55caff,0 0 34px #168cff;opacity:0;animation:brandReveal .55s ease 1.02s forwards}
+#launchSplash .bolt{position:absolute;width:44vw;height:76vh;max-width:230px;filter:drop-shadow(0 0 9px #35bfff) drop-shadow(0 0 24px #168cff);background:linear-gradient(180deg,#fff 0%,#b7f4ff 30%,#35aaff 65%,#1262ff 100%);clip-path:polygon(55% 0,18% 52%,43% 52%,25% 100%,84% 39%,56% 39%)}
+#launchSplash .left{left:-55%;transform:rotate(-9deg);animation:boltLeft .82s cubic-bezier(.18,.75,.22,1) .12s forwards}
+#launchSplash .right{right:-55%;transform:scaleX(-1) rotate(-9deg);animation:boltRight .82s cubic-bezier(.18,.75,.22,1) .12s forwards}
+#launchSplash .flash{position:absolute;width:22vmin;height:22vmin;border-radius:50%;background:#dffaff;box-shadow:0 0 30px 18px #65d8ff,0 0 100px 55px #167dff;opacity:0;animation:impactFlash .55s ease .78s forwards}
+@keyframes boltLeft{to{left:18%;transform:translateX(12%) rotate(-9deg)}}@keyframes boltRight{to{right:18%;transform:translateX(-12%) scaleX(-1) rotate(-9deg)}}
+@keyframes impactFlash{0%{opacity:0;transform:scale(.15)}25%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes brandReveal{to{opacity:1}}
+@keyframes splashFade{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#launchSplash{animation-duration:.15s;animation-delay:.2s}#launchSplash .bolt{animation-duration:.15s;animation-delay:0s}#launchSplash .brand,#launchSplash .flash{animation-duration:.1s;animation-delay:0s}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 </head><body>
 <div id="snow" aria-hidden="true"></div>
+<div id="launchSplash" aria-hidden="true"><div class="bolt left"></div><div class="bolt right"></div><div class="flash"></div><div class="brand">МОЛНИЯ</div></div>
 <main>
 <header id="topbar">
 <h1>Молния</h1>
