@@ -679,7 +679,7 @@ try{const saved=JSON.parse(localStorage.getItem('molniyaWeatherPoint')||'null');
 (()=>{const panel=$('goshaPanel'),messages=$('goshaMessages'),input=$('goshaInput'),mic=$('goshaMic'),status=$('goshaStatus'),wakeBtn=$('goshaWake');let wake=false,awaiting=false,pushToTalk=false;
 const add=(txt,who='bot')=>{const d=document.createElement('div');d.className='gosha-msg '+who;d.textContent=txt;messages.append(d);messages.scrollTop=messages.scrollHeight};
 const setListening=(on,label)=>{panel.classList.toggle('gosha-listening',!!on);wakeBtn.classList.toggle('listening',!!on&&wake);mic.classList.toggle('listening',!!on&&!wake);if(label)status.textContent=label};
-const say=txt=>{add(txt);setListening(false,'Гоша отвечает…');try{if(window.AndroidBridge&&AndroidBridge.speakGosha)AndroidBridge.speakGosha(txt)}catch(e){}};
+const say=(txt,mood='friendly')=>{add(txt);setListening(false,'Гоша отвечает…');try{if(window.AndroidBridge&&AndroidBridge.speakGosha)AndroidBridge.speakGosha(txt,mood)}catch(e){}};
 const open=()=>{panel.hidden=false;input.focus()};
 const closePanel=()=>{panel.hidden=true;};
 const stopWake=()=>{wake=false;awaiting=false;setListening(false,'Твой помощник-компаньон');try{if(window.AndroidBridge&&AndroidBridge.stopGoshaWake)AndroidBridge.stopGoshaWake()}catch(e){}};
@@ -705,9 +705,39 @@ function addVoiceTask(q){
  taskAreas[area].push({title,notes:'Добавлено голосом через Гошу',priority:'Обычный',due:'',done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=area;draw();
  const label=taskAreaDefs.find(a=>a.id===area)?.title||'Общие задачи';say('Добавил задачу «'+title+'» в раздел «'+label+'». Открываю её список.');
 }
+function saveVoiceEntry(section,text,label){
+ const clean=text.trim().replace(/^[\s:,.—-]+|[\s:,.—-]+$/g,'');if(clean.length<2){say('Продиктуй сам текст после команды, и я аккуратно его сохраню.');return}
+ data[section]=Array.isArray(data[section])?data[section]:[];
+ data[section].push({text:clean,createdAt:Date.now(),date:new Date().toISOString().slice(0,10),source:'Гоша'});
+ saveData();go(section);say('Готово! Записал в раздел «'+label+'»: '+clean,'happy');
+}
+function routeVoiceEntry(q,t){
+ const body=q.replace(/^(гоша[\s,.:;!?-]*)?/i,'').replace(/^(пожалуйста[\s,]*)?(запиши|записать|занеси|внеси|сохрани|добавь|добавить|надиктуй|оформи)( мне)?( пожалуйста)?[\s,:-]*/i,'').trim();
+ if(/(напомни|напоминани|напомнить)/.test(t)){
+  const note=body.replace(/^(мне[\s,]*)?(напомни(ть)?|что|о том что)[\s,:-]*/i,'').trim();
+  if(note.length>1)return saveVoiceEntry('Напоминания',note,'Напоминания');
+ }
+ if(/(журнал|заметк|запис(ь|и) в дневник)/.test(t)){
+  const note=body.replace(/^(в|для)\s+(мой\s+)?(журнал|дневник|заметк[уи])\s*/i,'').trim();
+  if(note.length>1)return saveVoiceEntry('Журнал',note,'Журнал');
+ }
+ if(/(оборудован|комплектующ|запчаст|купить|заказать|закуп)/.test(t)&&/(запиши|добавь|нужно|необходим|законч|заказать|купить)/.test(t)){
+  const note=body.replace(/^(в\s+)?(оборудовани[ея]|список оборудования|закупки)\s*/i,'').trim();
+  if(note.length>1)return saveVoiceEntry('Нужды по оборудованию',note,'Нужды по оборудованию');
+ }
+ if(/(задач|дело|сделать|проверить|заменить|починить|обслужить)/.test(t)&&/(запиши|добавь|создай|поставь|задач|сделать|проверить|заменить|починить)/.test(t)){
+  const kind=taskKinds.find(([key])=>t.includes(key))?.[1]||(/ремонт|почин|сломал|неисправ/.test(t)?'repair':/обслуж|регламент|осмотр/.test(t)?'maintenance':/аккумулятор|антенн|приемник|приёмник|передатчик|комплект/.test(t)?'equipment':/личн|магазин|домой/.test(t)?'personal':'general');
+  const title=body.replace(/^(мне\s+)?(задачу|дело|задача)\s*/i,'').replace(/\s+(в|для)\s+(пол[её]т\w*|обслуживани\w*|ремонт\w*|оборудовани\w*|личн\w*|общ\w*)\s*$/i,'').trim();
+  if(title.length>1){taskAreas[kind].push({title,notes:'Продиктовано голосом через Гошу',priority:/срочн|важн/.test(t)?'Срочная':'Обычный',due:'',done:false,createdAt:Date.now()});saveTaskAreas();go('Задачи');taskArea=kind;draw();const label=taskAreaDefs.find(a=>a.id===kind)?.title||'Общие задачи';say('Записал в «'+label+'»: '+title+'. Отличная работа, командир!','happy');return true}
+ }
+ return false;
+}
 function answer(q){
 const t=q.toLowerCase().replace(/ё/g,'е').trim();if(!t)return;
-if(/^(привет|здравствуй|добрый|салют)/.test(t))return say('Привет! Я на связи. Что открыть?');
+if(/(шутк|анекдот|рассмеши|пошути)/.test(t)){const jokes=['Почему дрон не опаздывает? Потому что всегда держит курс!','Пилот спрашивает Гошу: «Есть связь?» А я отвечаю: «С тобой — всегда, с радиолинией давай ещё проверим!»','У квадрокоптера плохая память: всё время теряет высоту. Но мы ему напомним!','Зачем дрону журнал? Чтобы не забывать, где он уже летал, а где только мечтал.'];return say(jokes[Math.floor(Math.random()*jokes.length)],'joke')}
+if(/(как дела|как настроение|ты кто|кто ты)/.test(t))return say('Я в отличном настроении и готов помогать. Моторы мысленно прогрел, системы проверил! Что делаем?','happy');
+if(/^(привет|здравствуй|добрый|салют)/.test(t))return say('Привет, командир! Рад тебя слышать. Чем займёмся?','happy');
+if(routeVoiceEntry(q,t))return;
 if(/(добавь|создай|запиши|поставь|создать).*(задач|дело)/.test(t))return addVoiceTask(q);
 if(/(какая|что там|узнай|покажи|скажи)?.*(погод|прогноз|ветер|дожд|температур)/.test(t))return weatherCommand(q);
 if(/(сколько|посчитай).*(задач|дел)/.test(t)){const total=taskAreaDefs.reduce((n,a)=>n+(taskAreas[a.id]||[]).filter(x=>!x.done).length,0)+(data['Задачи']||[]).length;go('Задачи');return say('Активных задач: '+total+'. Открыл задачи.')}
@@ -718,7 +748,7 @@ if(areaMatch&&/(открой|покажи|перейди|задач|дела)/.t
 const clean=t.replace(/^(пожалуйста\\s*)?(открой|открывай|покажи|перейди|зайди в|перейти в|мне нужен|мне нужна|запусти|включи)\\s+/,'');
 const target=sections.find(([key])=>clean.includes(key)||t.includes(key));
 if(target){go(target[1]);return say('Готово. Открыл «'+target[1]+'».')}
-if(/(помощ|что умеешь|команд|список функций)/.test(t)){return say('Могу открыть любой раздел, узнать погоду, добавить задачу, посчитать вылеты и задачи. Команды: открой вылеты; открой погоду; открой карту; открой статистику; открой напоминания; открой оборудование; открой журнал; открой RF LAB; открой обслуживание; добавь задачу проверить моторы в ремонт.')}
+if(/(помощ|что умеешь|команд|список функций)/.test(t)){return say('Я открываю все разделы, проверяю погоду, считаю задачи и вылеты, создаю задачи в нужной категории, записываю заметки в журнал, добавляю напоминания и пункты в список оборудования. Просто скажи: «Запиши в журнал — проверил антенну», «Напомни зарядить аккумуляторы завтра», «Добавь задачу заменить мотор в ремонт», «Открой RF LAB», «Пошути». Нажми микрофон и продиктуй запись целиком.','friendly')}
 const help={'Задачи':'Задачи разделены на шесть категорий. Могу открыть любую категорию или добавить задачу голосом.','Вылеты':'Журнал полётов: записи о борте, дате, месте, времени и дистанции.','Погода':'Погода: текущие условия, ветер, порывы и прогноз на неделю.','Карта (AlpineQuest)':'Карта открывает точки и переход к AlpineQuest.','Статистика':'Статистика показывает налёт, дистанцию, динамику и рекорды.','Напоминания':'Здесь хранятся важные события и контрольные даты.','Нужды по оборудованию':'Список оборудования, комплектующих и того, что нужно приобрести.','Журнал':'Журнал заметок и записей.','RF LAB':'Расчёт радиолиний видео и управления, запас связи и препятствия.'};
 if(cur&&help[cur])return say(help[cur]);
 return say('Не совсем понял команду. Скажи «помощь», и я перечислю команды. Например: «открой погоду» или «добавь задачу проверить аккумуляторы в обслуживание».');
@@ -733,7 +763,7 @@ fab.addEventListener('pointerup',()=>{if(dragState&&moved){const r=fab.getBoundi
 fab.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}},true);
 $('goshaFab').onclick=()=>open();$('goshaClose').onclick=()=>{closePanel();if(wake)setListening(true,'Слушаю имя «Гоша»…')};
 $('goshaForm').onsubmit=e=>{e.preventDefault();const q=input.value;input.value='';submit(q)};document.querySelectorAll('[data-gosha]').forEach(b=>b.onclick=()=>submit(b.dataset.gosha));
-mic.onclick=()=>{pushToTalk=true;if(!window.AndroidBridge||!AndroidBridge.listenGoshaOnce){say('Голосовой ввод недоступен. Можешь написать мне сообщение.');return}wake=false;setListening(true,'Говори, я слушаю…');try{AndroidBridge.listenGoshaOnce()}catch(e){setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}};
+mic.onclick=()=>{pushToTalk=true;if(!window.AndroidBridge||!AndroidBridge.listenGoshaOnce){say('Голосовой ввод недоступен. Можешь написать мне сообщение.');return}wake=false;setListening(true,'Диктовка: говори текст, я запишу его в нужный раздел…');try{AndroidBridge.listenGoshaOnce()}catch(e){setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}};
 wakeBtn.onclick=()=>{if(wake){stopWake();return}startWakeMode(true)};
 function startWakeMode(showPanel=false){if(!window.AndroidBridge||!AndroidBridge.startGoshaWake){setListening(false,'Голосовое пробуждение недоступно.');return}wake=true;awaiting=false;if(showPanel)open();setListening(true,'Слушаю имя «Гоша»…');try{AndroidBridge.startGoshaWake()}catch(e){wake=false;setListening(false,'Не удалось включить микрофон.');say('Проверь разрешение на запись звука.')}}
 setTimeout(()=>startWakeMode(false),900);
