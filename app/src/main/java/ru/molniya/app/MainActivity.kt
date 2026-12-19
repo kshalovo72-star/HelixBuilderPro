@@ -7,6 +7,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.infiniteRepeatable
@@ -171,20 +177,21 @@ class MainActivity:ComponentActivity(){
     label={Text(n,fontSize=10.sp)},alwaysShowLabel=true)}
   }
  }){ pad->
+  AnimatedContent(targetState=selected, transitionSpec={ (fadeIn(tween(240))+slideInHorizontally(tween(240)){it/12}) togetherWith (fadeOut(tween(160))+slideOutHorizontally(tween(160)){ -it/18 }) }, label="section-transition") { page ->
   LazyColumn(Modifier.fillMaxSize().padding(pad),contentPadding=PaddingValues(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
    item{
     Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
     Row(verticalAlignment=Alignment.CenterVertically){
      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
       Text("МОЛНИЯ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.5.sp)
-      Text(if(selected=="Обзор")"Центр управления" else selected,fontSize=23.sp,fontWeight=FontWeight.Bold)
+      Text(if(page=="Обзор")"Центр управления" else page,fontSize=23.sp,fontWeight=FontWeight.Bold)
      }
      Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(Color(0xFF3A2A0A),Color(0xFF17120A))),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){ TechIcon("bolt",Modifier.size(25.dp),MaterialTheme.colorScheme.primary) }
     }
     ClockPanel()
     }
    }
-   if(selected=="Меню"){
+   if(page=="Меню"){
     item{
      Text("ВСЕ РАЗДЕЛЫ",color=MaterialTheme.colorScheme.primary,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.6.sp)
      Text("Выбери нужный инструмент",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f))
@@ -201,17 +208,17 @@ class MainActivity:ComponentActivity(){
       OutlinedButton(onClick=onImport,modifier=Modifier.weight(1f),contentPadding=PaddingValues(horizontal=8.dp,vertical=8.dp)){Text("Импорт архива",fontSize=11.sp)}
      }
     }
-   }else if(selected=="Задачи"){item{TaskScreen(store)}
-   }else if(selected=="Вылеты"){item{FlightScreen(store)}
-   }else if(selected=="Напоминания"||selected=="Оборудование"||selected=="Журнал"){item{RecordScreen(store,selected)}
-   }else if(selected=="Настройки"){item{SettingsScreen(onBackup,onImport)}\n   }else if(selected=="Гоша"){item{GoshaScreen(store)}
-   }else if(selected=="3D-студия"){item{AntennaStudioScreen()}
-   }else if(selected=="Медиа"){item{MediaScreen(store)}
-   }else if(selected=="Карта"){item{NativeMapScreen()}
-   }else if(selected=="Погода"){item{WeatherScreen()}
-   }else if(selected=="RF LAB"){item{RfLabScreen()}
-   }else if(selected=="Статистика"){item{NativeStatsScreen(store)}
-   }else if(selected=="Обзор"){
+   }else if(page=="Задачи"){item{TaskScreen(store)}
+   }else if(page=="Вылеты"){item{FlightScreen(store)}
+   }else if(page=="Напоминания"||page=="Оборудование"||page=="Журнал"){item{RecordScreen(store,selected)}
+   }else if(page=="Настройки"){item{SettingsScreen(onBackup,onImport)}\n   }else if(page=="Гоша"){item{GoshaScreen(store,onNavigate={ destination -> selected=destination })}
+   }else if(page=="3D-студия"){item{AntennaStudioScreen()}
+   }else if(page=="Медиа"){item{MediaScreen(store)}
+   }else if(page=="Карта"){item{NativeMapScreen()}
+   }else if(page=="Погода"){item{WeatherScreen()}
+   }else if(page=="RF LAB"){item{RfLabScreen()}
+   }else if(page=="Статистика"){item{NativeStatsScreen(store)}
+   }else if(page=="Обзор"){
     item{
      val tasks=store.tasks()
      val flights=store.flights()
@@ -277,6 +284,7 @@ class MainActivity:ComponentActivity(){
    }
 
   }
+ }
  }
  SnowfallOverlay(Modifier.fillMaxSize())
 }
