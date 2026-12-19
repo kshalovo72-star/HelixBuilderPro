@@ -295,6 +295,70 @@ class MainActivity:ComponentActivity(){
 }
 
 object NativeBackup {
+    fun restore(bytes: ByteArray, store: NativeStore): String {
+        require(bytes.isNotEmpty() && bytes.size <= BackupArchiveValidator.MAX_ARCHIVE_BYTES) { "Размер архива недопустим." }
+        val root = JSONObject(String(bytes, Charsets.UTF_8))
+        val format = root.optString("format")
+        val restoredTasks = mutableListOf<NativeTask>()
+        val restoredFlights = mutableListOf<NativeFlight>()
+        if (format == "molniya-native-backup") {
+            require(root.optInt("version") == 1) { "Версия нативной копии не поддерживается." }
+            val ta = root.optJSONArray("tasks") ?: JSONArray()
+            for (i in 0 until ta.length()) {
+                val o = ta.getJSONObject(i)
+                restoredTasks += NativeTask(o.optLong("id", System.currentTimeMillis() + i), o.optString("title"),
+                    o.optString("notes"), o.optString("priority", "Обычный"), o.optString("dueDate"),
+                    o.optBoolean("done"), o.optString("area", "general"))
+            }
+            val fa = root.optJSONArray("flights") ?: JSONArray()
+            for (i in 0 until fa.length()) {
+                val o = fa.getJSONObject(i)
+                restoredFlights += NativeFlight(o.optLong("id", System.currentTimeMillis() + i), o.optString("date"),
+                    o.optInt("durationMinutes"), o.optDouble("distanceKm"), o.optString("notes"),
+                    o.optString("board"), o.optString("pilot"), o.optString("location"), o.optString("status", "Выполнено"))
+            }
+        } else {
+            require(format == "molniya-backup" && root.optInt("version") == 1) { "Формат архива не поддерживается." }
+            val local = root.getJSONObject("localStorage")
+            fun jsonObject(value: Any?): JSONObject = when (value) {
+                is JSONObject -> value
+                is String -> JSONObject(value)
+                else -> JSONObject()
+            }
+            val data = jsonObject(local.opt("zhuk"))
+            val areaData = jsonObject(local.opt("molniyaTaskAreas"))
+            val legacyTasks = data.optJSONArray("Задачи") ?: JSONArray()
+            for (i in 0 until legacyTasks.length()) {
+                val item = legacyTasks.opt(i)
+                val title = if (item is JSONObject) item.optString("text", item.optString("title")) else item?.toString().orEmpty()
+                if (title.isNotBlank()) restoredTasks += NativeTask(System.currentTimeMillis() + i, title,
+                    if (item is JSONObject) item.optString("notes") else "", "Обычный", "", false, "general")
+            }
+            val areas = listOf("flight", "maintenance", "repair", "equipment", "personal", "general")
+            areas.forEach { area ->
+                val array = areaData.optJSONArray(area) ?: JSONArray()
+                for (i in 0 until array.length()) {
+                    val item = array.optJSONObject(i) ?: continue
+                    val title = item.optString("title")
+                    if (title.isNotBlank()) restoredTasks += NativeTask(item.optLong("createdAt", System.currentTimeMillis()) + i,
+                        title, item.optString("notes"), item.optString("priority", "Обычный"),
+                        item.optString("due"), item.optBoolean("done"), area)
+                }
+            }
+            val legacyFlights = data.optJSONArray("Вылеты") ?: JSONArray()
+            for (i in 0 until legacyFlights.length()) {
+                val o = legacyFlights.optJSONObject(i) ?: continue
+                restoredFlights += NativeFlight(System.currentTimeMillis() + i, o.optString("d"),
+                    o.optInt("duration"), o.optDouble("distance"), o.optString("n"),
+                    o.optString("b"), o.optString("p"), o.optString("l"), o.optString("s", "Выполнено"))
+            }
+        }
+        require(restoredTasks.all { it.title.isNotBlank() }) { "В архиве обнаружена задача без названия." }
+        store.saveTasks(restoredTasks)
+        store.saveFlights(restoredFlights)
+        return "Восстановлено: задач — ${restoredTasks.size}, вылетов — ${restoredFlights.size}. Медиафайлы и прочие разделы пока не импортируются."
+    }
+
     fun create(store: NativeStore): String {
         val root = JSONObject().put("format", "molniya-native-backup").put("version", 1)
             .put("createdAt", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()))
