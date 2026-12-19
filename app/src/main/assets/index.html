@@ -113,8 +113,11 @@ h1:after{content:"";display:none!important}
 #clock{font-size:clamp(2.7rem,13vw,4.2rem)!important;font-weight:800;line-height:1.05;color:var(--hi)!important;text-align:left!important;text-shadow:0 0 20px var(--acc);margin:10px 0 4px}
 #date{font-size:.95rem;color:var(--ink);opacity:.86;text-align:left!important;padding-left:4px}
 #snow{display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:20!important;overflow:hidden!important}
-#snow span{position:absolute!important;top:-12%!important;color:#eaf8ff!important;opacity:.9!important;text-shadow:0 0 7px #65caff,0 0 15px #168cff!important;animation-name:snowFall!important;animation-duration:14s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;will-change:transform!important}
-@keyframes snowFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(22px,52vh,0) rotate(180deg)}100%{transform:translate3d(-12px,112vh,0) rotate(360deg)}}
+#snow span{position:absolute!important;top:-12%!important;color:#f5fbff!important;opacity:var(--flake-opacity,.8)!important;text-shadow:0 0 5px #bdeaff,0 0 12px #168cff!important;animation-name:snowFall!important;animation-duration:var(--flake-speed,14s)!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;will-change:transform!important;filter:blur(var(--flake-blur,0px))}
+#snow:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-1px;height:0;opacity:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(226,244,255,.62) 45%,rgba(255,255,255,.9));filter:drop-shadow(0 -3px 8px rgba(170,220,255,.35));animation:snowGather 28s ease-out forwards}
+@keyframes snowFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}25%{transform:translate3d(var(--flake-drift,18px),24vh,0) rotate(90deg)}55%{transform:translate3d(calc(var(--flake-drift,18px)*-0.7),58vh,0) rotate(220deg)}100%{transform:translate3d(var(--flake-drift,18px),112vh,0) rotate(360deg)}}
+@keyframes snowGather{0%{height:0;opacity:0}100%{height:4.5vh;opacity:.92}}
+@media(prefers-reduced-motion:reduce){#snow span{animation:none!important;display:none!important}#snow:after{animation:none!important;height:0!important}}
 #toolbar,#newYearBanner,#nav button,#page,#stats,#weather,#mapPanel,#taskDetail{background:var(--panel)!important;border:1px solid color-mix(in srgb,var(--acc) 75%,transparent)!important;border-radius:20px!important;box-shadow:0 8px 26px #0007,0 0 16px color-mix(in srgb,var(--acc) 35%,transparent)!important;color:var(--ink)!important}
 #toolbar{padding:10px;margin:0 0 12px!important;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #pilot{color:var(--hi);font-weight:700}
@@ -263,8 +266,8 @@ const $=i=>document.getElementById(i);
 $('app').hidden=false;
 window.addEventListener('error',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка загрузки разделов: '+(e.message||'неизвестная ошибка')+'. Перезапустите приложение; данные не удалены.';});
 window.addEventListener('unhandledrejection',e=>{let n=$('appError');if(!n){n=document.createElement('div');n.id='appError';n.style.cssText='margin:10px;padding:12px;border:1px solid #ff6b6b;border-radius:10px;background:#401820;color:#fff';$('toolbar').after(n)}n.textContent='Ошибка внутреннего хранилища: '+(e.reason?.message||'операция не выполнена')+'. Основные разделы должны оставаться доступны.';});
-const snowCount=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:12;
-for(let i=0;i<snowCount;i++){const sp=document.createElement('span');sp.textContent='❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=8+Math.random()*10+'px';sp.style.animationDuration=9+Math.random()*12+'s';sp.style.animationDelay=-Math.random()*10+'s';$('snow').append(sp)}
+const snowCount=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:42;
+for(let i=0;i<snowCount;i++){const sp=document.createElement('span');sp.textContent=i%7===0?'❅':'❄';sp.style.left=Math.random()*100+'%';sp.style.fontSize=(5+Math.random()*17)+'px';sp.style.setProperty('--flake-speed',(10+Math.random()*19)+'s');sp.style.setProperty('--flake-drift',(-35+Math.random()*70)+'px');sp.style.setProperty('--flake-opacity',(0.28+Math.random()*0.68).toFixed(2));sp.style.setProperty('--flake-blur',(Math.random()*1.1).toFixed(1)+'px');sp.style.animationDelay=(-Math.random()*24)+'s';$('snow').append(sp)}
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const names=['Задачи','Вылеты','Погода','Карта (AlpineQuest)','Статистика','Напоминания','Нужды по оборудованию','Журнал','RF LAB']
